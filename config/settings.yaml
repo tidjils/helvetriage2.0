@@ -1,0 +1,54 @@
+# Configuration générale de l'assistant
+
+langue: de                      # langue par défaut : de ; aussi fr et en (boutons DE / FR / EN)
+
+llm:
+  fournisseur: factice          # factice (tests) | claude | openai | local
+  modele: ""                    # ex. nom du modèle choisi
+  # La clé API se met dans la variable d'environnement LLM_API_KEY, jamais ici.
+
+fichiers:
+  # Script et textes : data/<langue>/script_recueil.yaml et textes.yaml
+  regles: data/regles_triage.yaml
+  symptomes: data/symptomes.yaml
+  numeros: config/numeros_urgence.yaml
+  localites: data/localites.csv                  # généré par scripts/construire_localites.py
+  localites_repli: data/localites_principales.yaml
+
+orientation:
+  source_etablissements: annuaire        # annuaire (recommandé) | openstreetmap (direct)
+  annuaire: data/annuaire_etablissements.csv
+  rayon_km: 25
+  nombre_max: 3
+  # En urgence vitale, montrer aussi les Notfallstationen (pour information) ?
+  # false par défaut : la consigne est d'appeler le 144, pas de se déplacer.
+  etablissements_en_rouge: false
+
+agenda:
+  # Créneaux de rappel proposés en fin d'échange (niveaux vert et non classé)
+  fuseau: Europe/Zurich
+  duree_minutes: 20
+  delai_minimum_minutes: 30      # pas de créneau dans les 30 prochaines minutes
+  propositions: 3
+  horizon_jours: 7
+  horaires:                      # null = fermé
+    lundi: ["08:00", "18:00"]
+    mardi: ["08:00", "18:00"]
+    mercredi: ["08:00", "18:00"]
+    jeudi: ["08:00", "18:00"]
+    vendredi: ["08:00", "18:00"]
+    samedi: ["09:00", "12:00"]
+    dimanche: null
+
+stockage:
+  # Base de données SQLite (un seul fichier). Ne jamais la mettre sur GitHub.
+  fichier: data/patients.db
+
+eligibilite:
+  # Décision d'audit : le service (rappel, fiche) est réservé aux personnes assurées
+  # en Suisse et aux touristes dans ces cantons (l'adresse de séjour remplace la carte).
+  # Les autres reçoivent seulement les numéros d'urgence (112 depuis l'étranger).
+  cantons_touristes: [VS]
+
+modules:
+  fiches_conseils_validees: false   # désactivé : n'afficher que des fiches validées par un médecin

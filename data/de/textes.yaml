@@ -1,0 +1,151 @@
+# =============================================================================
+#  Textes de l'assistant - ALLEMAND
+# =============================================================================
+#  Ce ne sont PAS des conseils médicaux : uniquement de l'orientation et des
+#  consignes de sécurité. {urgence} et {general} = 144 et 112.
+# =============================================================================
+
+avertissement: >-
+  Ich bin ein digitaler Empfangsassistent: Ich stelle keine Diagnose und ersetze
+  keine Ärztin und keinen Arzt.
+
+oui: [ja, jawohl, genau, stimmt, richtig]
+non: [nein, nö, nee, kein, keine, nicht]
+
+refus_lieu: [weiss nicht, weiß nicht, keine ahnung, keine angabe, möchte ich nicht, lieber nicht]
+
+refus_date: [weiss nicht, weiß nicht, keine ahnung, keine angabe]
+mois: [januar, februar, maerz, april, mai, juni, juli, august, september, oktober, november, dezember]
+
+refus_email: [keine, habe keine, kein, nicht, weiss nicht, weiß nicht]
+
+relances:
+  email: "Diese E-Mail-Adresse scheint nicht korrekt zu sein. Bitte prüfen Sie sie (z. B. name@beispiel.ch)."
+  date: "Entschuldigung, dieses Datum habe ich nicht verstanden. Bitte im Format TT.MM.JJJJ, z. B. 14.03.1965."
+  lieu_code_postal: "Entschuldigung, diesen Ort habe ich nicht erkannt. Wie lautet Ihre Postleitzahl (4 Ziffern, z. B. 3011)?"
+  lieu_ville: "Entschuldigung, diesen Ort habe ich nicht erkannt. Welche grössere Stadt ist in Ihrer Nähe (z. B. Bern, Zürich, Basel, Luzern, St. Gallen)?"
+  nombre: "Entschuldigung, ich habe die Zahl nicht verstanden."
+  oui_non: "Entschuldigung, bitte antworten Sie mit Ja oder Nein."
+  terminee: "Das Gespräch ist abgeschlossen. Wenn sich Ihr Zustand verschlechtert, rufen Sie die {urgence} an."
+
+alerte_orange: "Wichtig: Ihre Angaben werden vorrangig an eine Ärztin oder einen Arzt weitergeleitet. Wenn sich der Zustand verschlechtert, rufen Sie sofort die {urgence} an."
+alerte_numero: "Rufen Sie jetzt auch an: {numero} ({libelle})."
+
+creneau:
+  question: "Danke für Ihre Angaben. Wann soll die Ärztin oder der Arzt Sie zurückrufen? Bitte wählen Sie einen Termin:"
+  autres: "Andere Termine"
+  aucun: "Zurzeit sind leider keine Termine frei. Eine Fachperson meldet sich so bald wie möglich bei Ihnen."
+  pas_compris: "Bitte wählen Sie einen der vorgeschlagenen Termine (1, 2 oder 3)."
+  plus_disponible: "Dieser Termin ist leider gerade vergeben worden. Bitte wählen Sie einen anderen:"
+  confirme: "Ihr Termin für den ärztlichen Rückruf: {creneau}."
+  jours: [Mo, Di, Mi, Do, Fr, Sa, So]
+  format_date: "%d.%m."
+  format: "{jour}, {date} um {heure}"
+  rappel: "Termin: {creneau}"
+
+carte:
+  question: "Bitte geben Sie die Nummer Ihrer Versichertenkarte ein (20 Ziffern, beginnt mit 807560). Sie finden sie auf der Rückseite der Karte."
+  longueur: "Die Nummer muss genau 20 Ziffern haben. Sie haben {n} Ziffern eingegeben."
+  prefixe: "Die Nummer der Versichertenkarte beginnt immer mit 807560."
+  merci: "Danke, Ihre Versichertenkarte ist erfasst."
+  non_saisie: "In Ordnung, die Fachperson nimmt die Angaben zur Versicherung beim Rückruf auf."
+  pas_de_carte: [keine karte, habe keine, nicht dabei, weiss nicht, weiß nicht, später, finde sie nicht]
+
+non_eligible:
+  suisse: >-
+    Dieser Dienst steht nur Personen mit Schweizer Krankenversicherung sowie Feriengästen
+    im Wallis zur Verfügung. Bei einem Notfall erreichen Sie rund um die Uhr diese Nummern:
+  etranger: >-
+    Dieser Dienst steht nur Personen in der Schweiz zur Verfügung. Bei einem Notfall
+    wählen Sie die europäische Notrufnummer 112.
+  titre_112: "Europäischer Notruf 112"
+  description_112: "Funktioniert in ganz Europa, kostenlos, auch ohne Guthaben."
+  description_144: "Sanitätsnotruf bei Lebensgefahr."
+
+messages:
+  rouge: >-
+    Ihre Situation erfordert sofortige Hilfe. Rufen Sie jetzt die {urgence} an
+    (oder die {general}). Wenn jemand bei Ihnen ist, bitten Sie diese Person, bei Ihnen zu bleiben.
+  orange: >-
+    Danke. Ich habe Ihre Angaben vorrangig an eine Ärztin oder einen Arzt weitergeleitet.
+    Sie werden in Kürze kontaktiert. Wenn sich Ihr Zustand bis dahin verschlechtert,
+    rufen Sie die {urgence} an.
+  vert: >-
+    Danke, Ihre Angaben sind vollständig und wurden an die Ärztin oder den Arzt
+    weitergeleitet, die oder der Sie kontaktieren wird. Wenn neue Beschwerden auftreten
+    oder sich Ihr Zustand verschlechtert, rufen Sie die {urgence} an.
+  non_classe: >-
+    Danke. Eine Fachperson aus unserem Team prüft Ihre Anfrage und meldet sich bei Ihnen.
+    Wenn sich Ihr Zustand verschlechtert, rufen Sie die {urgence} an.
+
+orientation:
+  rouge: "Rufen Sie sofort die {urgence} an. Fahren Sie nicht selbst ins Spital."
+  aggravation: "Wenn sich Ihr Zustand verschlechtert, rufen Sie die {urgence} an."
+  garde: "Ärztlicher Notfalldienst: {numero} ({libelle})."
+  medecin_traitant: "Kontaktieren Sie zuerst Ihre Hausärztin oder Ihren Hausarzt."
+  intro_orange: "Falls Ihr Zustand es erlaubt, sich in Begleitung fortzubewegen, hier die nächstgelegenen Notfallstationen:"
+  intro_autres: "Nächstgelegene Spitäler mit Notfallstation:"
+  telephone: "Tel."
+  horaires: "Öffnungszeiten"
+  attente: "geschätzte Wartezeit"
+  autre_numero: "Weitere Hilfe: {numero} ({libelle})."
+  appeler_avant: "Bitte rufen Sie vor dem Hingehen kurz an."
+
+options:
+  appel_144_titre: "Sanitätsnotruf {urgence}"
+  appel_144_rouge: "Rufen Sie jetzt an. Bleiben Sie am Telefon – die Notrufzentrale leitet Sie an."
+  appel_144_aggravation: "Wenn sich der Zustand verschlechtert."
+  attente_titre: "Während Sie auf die Sanität warten"
+  attente:
+    - "Bleiben Sie nicht allein: Rufen Sie jemanden zu sich."
+    - "Öffnen Sie die Haustür und schalten Sie das Licht ein, damit die Sanität Sie schnell findet."
+    - "Legen Sie Ihre Medikamentenliste und Ihre Versichertenkarte bereit."
+  numero_utile: "Rufen Sie zusätzlich an."
+  rappel_prioritaire_titre: "Vorrangiger ärztlicher Rückruf"
+  rappel_prioritaire: "Ihre Angaben wurden vorrangig weitergeleitet. Eine Ärztin oder ein Arzt ruft Sie in Kürze zurück."
+  rappel_titre: "Ärztlicher Rückruf"
+  rappel: "Ihre Angaben wurden weitergeleitet. Eine Fachperson meldet sich bei Ihnen."
+  medecin_traitant_titre: "Ihre Hausärztin / Ihr Hausarzt"
+  medecin_traitant: "Während der Praxiszeiten die erste Anlaufstelle."
+  garde_titre: "Ärztlicher Notfalldienst"
+  etablissement: "Notfallstation · {distance} km"
+  etablissement_non_confirme: "Spital · {distance} km · Notfallstation nicht bestätigt, bitte vorher anrufen"
+  etablissement_info_rouge: "nur zur Information, rufen Sie zuerst die {urgence} an"
+  localisation_manquante_titre: "Nächste Notfallstation"
+  localisation_manquante: "Nennen Sie Ihre Postleitzahl oder Ihren Ort, damit ich Ihnen die nächstgelegenen Notfallstationen anzeigen kann."
+
+niveaux:
+  rouge: {libelle: "ROT", action: "Sofort an 144 / 112 verweisen"}
+  orange: {libelle: "ORANGE", action: "Vorrangig an Ärztin/Arzt + Sicherheitshinweise"}
+  vert: {libelle: "GRÜN", action: "Normale Warteschlange + Sicherheitshinweise"}
+  non_classe: {libelle: "NICHT EINGESTUFT", action: "Prüfung durch eine Fachperson"}
+
+fiche:
+  titre: "VORKONSULTATIONSBERICHT"
+  niveau: "Dringlichkeit"
+  regles: "Ausgelöste Regeln"
+  aucune: "keine"
+  non_renseigne: "keine Angabe"
+  nom: "Name"
+  email: "E-Mail"
+  date_naissance: "Geburtsdatum"
+  patient: "Patient/in"
+  ans: "Jahre"
+  localisation: "Adresse"
+  eligibilite: "Zugang"
+  resident: "Wohnhaft in der Schweiz, versichert"
+  touriste: "Feriengast (Kanton {canton})"
+  motif: "Grund"
+  debut: "Beginn"
+  intensite: "Intensität"
+  evolution: "Verlauf"
+  constantes: "Vitalwerte"
+  antecedents: "Vorerkrankungen"
+  traitements: "Medikamente"
+  allergies: "Allergien"
+  symptomes: "Erkannte Symptome"
+  rendez_vous: "Rückruftermin"
+  carte_assurance: "Versichertenkarte"
+  remarques: "Weitere Angaben"
+  grossesse: "Schwangerschaft"
+  pied: "Automatisch erstellt von einem Empfangsassistenten - von der Ärztin / vom Arzt zu prüfen."

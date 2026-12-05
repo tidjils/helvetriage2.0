@@ -1,0 +1,149 @@
+# =============================================================================
+#  Textes de l'assistant - FRANÇAIS
+# =============================================================================
+#  Ce ne sont PAS des conseils médicaux : uniquement de l'orientation et des
+#  consignes de sécurité. {urgence} et {general} = 144 et 112.
+# =============================================================================
+
+avertissement: >-
+  Je suis un assistant d'accueil : je ne pose pas de diagnostic et je ne
+  remplace pas un médecin.
+
+oui: [oui, ouais, exact, absolument]
+non: [non, pas, aucun, aucune]
+
+refus_lieu: [sais pas, sait pas, aucune idée, préfère pas, prefere pas, pas envie]
+
+refus_date: [sais pas, sait pas, aucune idée, préfère pas]
+mois: [janvier, fevrier, mars, avril, mai, juin, juillet, aout, septembre, octobre, novembre, decembre]
+
+refus_email: [aucune, pas de, pas d, n'en ai pas, sais pas]
+
+relances:
+  email: "Cette adresse e-mail ne semble pas correcte. Vérifiez-la (par ex. nom@exemple.ch)."
+  date: "Excusez-moi, je n'ai pas compris cette date. Merci de l'écrire au format JJ.MM.AAAA, par ex. 14.03.1965."
+  lieu_code_postal: "Excusez-moi, je n'ai pas reconnu ce lieu. Quel est votre code postal (4 chiffres, par ex. 1004) ?"
+  lieu_ville: "Excusez-moi, je n'ai pas reconnu ce lieu. Quelle est la grande ville la plus proche (par ex. Lausanne, Genève, Fribourg, Neuchâtel, Sion) ?"
+  nombre: "Excusez-moi, je n'ai pas compris le chiffre."
+  oui_non: "Excusez-moi, pouvez-vous répondre par oui ou par non ?"
+  terminee: "L'échange est terminé. Si votre état s'aggrave, appelez le {urgence}."
+
+alerte_orange: "Important : vos informations sont transmises en priorité à un médecin. Si l'état s'aggrave, appelez immédiatement le {urgence}."
+alerte_numero: "Appelez aussi maintenant le {numero} ({libelle})."
+
+creneau:
+  question: "Merci pour vos réponses. Quand le médecin doit-il vous rappeler ? Choisissez un créneau :"
+  autres: "Autres créneaux"
+  aucun: "Il n'y a malheureusement plus de créneau libre. Un professionnel vous recontacte dès que possible."
+  pas_compris: "Choisissez l'un des créneaux proposés (1, 2 ou 3)."
+  plus_disponible: "Ce créneau vient d'être pris. Choisissez-en un autre :"
+  confirme: "Votre rendez-vous de rappel : {creneau}."
+  jours: [lun., mar., mer., jeu., ven., sam., dim.]
+  format_date: "%d.%m"
+  format: "{jour} {date} à {heure}"
+  rappel: "Rendez-vous : {creneau}"
+
+carte:
+  question: "Indiquez le numéro de votre carte d'assurance (20 chiffres, commence par 807560). Il figure au dos de la carte."
+  longueur: "Le numéro doit comporter exactement 20 chiffres. Vous en avez saisi {n}."
+  prefixe: "Le numéro de la carte d'assurance commence toujours par 807560."
+  merci: "Merci, votre carte d'assurance est enregistrée."
+  non_saisie: "D'accord, le professionnel notera vos informations d'assurance lors du rappel."
+  pas_de_carte: [pas de carte, pas sur moi, sais pas, plus tard, trouve pas]
+
+non_eligible:
+  suisse: >-
+    Ce service est réservé aux personnes assurées en Suisse et aux vacanciers en Valais.
+    En cas d'urgence, ces numéros sont disponibles 24h/24 :
+  etranger: >-
+    Ce service est réservé aux personnes se trouvant en Suisse. En cas d'urgence,
+    composez le numéro d'urgence européen 112.
+  titre_112: "Numéro d'urgence européen 112"
+  description_112: "Fonctionne dans toute l'Europe, gratuit, même sans crédit."
+  description_144: "Urgences sanitaires en cas de danger de mort."
+
+messages:
+  rouge: >-
+    Votre situation nécessite une prise en charge immédiate. Appelez le {urgence}
+    (ou le {general}) maintenant. Si vous êtes avec quelqu'un, demandez-lui de rester à vos côtés.
+  orange: >-
+    Merci, j'ai transmis vos informations à un médecin en priorité. Il vous recontacte
+    rapidement. Si votre état s'aggrave d'ici là, appelez le {urgence}.
+  vert: >-
+    Merci, votre dossier est complet et a été transmis au médecin, qui vous recontactera.
+    Si de nouveaux symptômes apparaissent ou si votre état s'aggrave, appelez le {urgence}.
+  non_classe: >-
+    Merci, un membre de l'équipe va examiner votre demande et revenir vers vous.
+    Si votre état s'aggrave, appelez le {urgence}.
+
+orientation:
+  rouge: "Appelez immédiatement le {urgence}. Ne vous rendez pas seul à l'hôpital."
+  aggravation: "En cas d'aggravation, appelez le {urgence}."
+  garde: "Médecin de garde : {numero} ({libelle})."
+  medecin_traitant: "Contactez d'abord votre médecin traitant."
+  intro_orange: "Si votre état vous permet de vous déplacer, accompagné, voici les urgences les plus proches :"
+  intro_autres: "Établissements avec service d'urgences les plus proches :"
+  telephone: "tél."
+  horaires: "horaires"
+  attente: "attente estimée"
+  autre_numero: "Autre aide : {numero} ({libelle})."
+  appeler_avant: "Pensez à appeler l'établissement avant de vous déplacer."
+
+options:
+  appel_144_titre: "Urgences sanitaires {urgence}"
+  appel_144_rouge: "Appelez maintenant. Restez au téléphone : la centrale d'urgence vous guide."
+  appel_144_aggravation: "Si l'état s'aggrave."
+  attente_titre: "En attendant l'ambulance"
+  attente:
+    - "Ne restez pas seul : faites venir quelqu'un."
+    - "Ouvrez la porte d'entrée et allumez la lumière pour que l'ambulance vous trouve vite."
+    - "Préparez la liste de vos médicaments et votre carte d'assurance."
+  numero_utile: "Appelez aussi ce numéro."
+  rappel_prioritaire_titre: "Rappel prioritaire par un médecin"
+  rappel_prioritaire: "Vos informations ont été transmises en priorité. Un médecin vous rappelle rapidement."
+  rappel_titre: "Rappel par un médecin"
+  rappel: "Vos informations ont été transmises. Un professionnel vous recontacte."
+  medecin_traitant_titre: "Votre médecin traitant"
+  medecin_traitant: "Pendant les heures d'ouverture, le premier interlocuteur."
+  garde_titre: "Médecin de garde"
+  etablissement: "Service d'urgences · {distance} km"
+  etablissement_non_confirme: "Hôpital · {distance} km · service d'urgences non confirmé, appelez avant"
+  etablissement_info_rouge: "pour information, appelez d'abord le {urgence}"
+  localisation_manquante_titre: "Urgences les plus proches"
+  localisation_manquante: "Indiquez votre code postal ou votre localité pour voir les services d'urgences les plus proches."
+
+niveaux:
+  rouge: {libelle: "ROUGE", action: "Orienter immédiatement vers le 144 / 112"}
+  orange: {libelle: "ORANGE", action: "Médecin en priorité + consignes de sécurité"}
+  vert: {libelle: "VERT", action: "File d'attente normale + consignes de sécurité"}
+  non_classe: {libelle: "NON CLASSÉ", action: "Revue par un humain"}
+
+fiche:
+  titre: "FICHE DE PRÉ-CONSULTATION"
+  niveau: "Niveau"
+  regles: "Règles déclenchées"
+  aucune: "aucune"
+  non_renseigne: "non renseigné"
+  nom: "Nom"
+  email: "E-mail"
+  date_naissance: "Date de naissance"
+  patient: "Patient"
+  ans: "ans"
+  localisation: "Adresse"
+  eligibilite: "Accès"
+  resident: "Résident·e assuré·e en Suisse"
+  touriste: "Vacancier·ère (canton {canton})"
+  motif: "Motif"
+  debut: "Début"
+  intensite: "Intensité"
+  evolution: "Évolution"
+  constantes: "Constantes"
+  antecedents: "Antécédents"
+  traitements: "Traitements"
+  allergies: "Allergies"
+  symptomes: "Symptômes repérés"
+  rendez_vous: "Rendez-vous de rappel"
+  carte_assurance: "Carte d'assurance"
+  remarques: "Autres informations"
+  grossesse: "Grossesse"
+  pied: "Fiche générée automatiquement par un assistant d'accueil, à vérifier par le médecin."

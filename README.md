@@ -14,9 +14,29 @@ Un assistant d'accueil pour la télémédecine en **Suisse**. Il fait le travail
 
 ## Aperçu
 
-| Tableau de bord médecin | Chat patient (mobile), urgence détectée |
-|---|---|
-| ![](docs/tableau_de_bord_medecin.png) | ![](docs/chat_mobile_urgence.png) |
+*Captures réalisées avec des données entièrement fictives (`scripts/generer_cas_demo.py`).*
+
+### Côté patient (mobile)
+
+| Conversation (DE) | Urgence détectée (FR) | Créneau de rappel (EN) | Hors service : numéros d'urgence |
+|:---:|:---:|:---:|:---:|
+| <img src="docs/captures/01_chat.png" width="200"> | <img src="docs/captures/02_urgence_rouge.png" width="200"> | <img src="docs/captures/03_creneaux.png" width="200"> | <img src="docs/captures/04_numeros_urgence.png" width="200"> |
+
+Les signes d'alerte sont repérés dès la 2e question : une douleur thoracique déclenche immédiatement le niveau ROUGE et le 144. Une personne hors du périmètre (touriste hors Valais) ne reçoit que les numéros d'urgence ; depuis l'étranger, seulement le 112.
+
+### Côté équipe (connexion obligatoire)
+
+**Cas et fiche du patient** : niveau d'urgence, règles déclenchées avec leur source, statut, rendez-vous, carte d'assurance, identité, réponses, notes, demandes précédentes, transcription.
+
+![Cas et fiche](docs/captures/06_cas_et_fiche.png)
+
+| Agenda des rappels | Statistiques |
+|:---:|:---:|
+| ![Agenda](docs/captures/07_agenda.png) | ![Statistiques](docs/captures/08_statistiques.png) |
+
+| Connexion | Gestion des comptes (admin) |
+|:---:|:---:|
+| ![Connexion](docs/captures/05_connexion.png) | ![Comptes](docs/captures/09_comptes.png) |
 
 ## Principes de conception
 

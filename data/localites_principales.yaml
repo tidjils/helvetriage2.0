@@ -1,0 +1,55 @@
+# =============================================================================
+#  Localités principales (repli si data/localites.csv n'a pas été généré)
+# =============================================================================
+#  Coordonnées approximatives du centre-ville (WGS84). Pour couvrir toute la
+#  Suisse et les codes postaux, lancer : python scripts/construire_localites.py
+#  (source officielle : swisstopo, Amtliches Ortschaftenverzeichnis).
+# =============================================================================
+
+localites:
+  - {nom: Zürich, alias: [zuerich, zurich, zurigo], canton: ZH, latitude: 47.3769, longitude: 8.5417}
+  - {nom: Winterthur, canton: ZH, latitude: 47.4988, longitude: 8.7237}
+  - {nom: Bern, alias: [berne, berna], canton: BE, latitude: 46.9480, longitude: 7.4474}
+  - {nom: Biel/Bienne, alias: [biel, bienne], canton: BE, latitude: 47.1368, longitude: 7.2468}
+  - {nom: Thun, alias: [thoune], canton: BE, latitude: 46.7580, longitude: 7.6280}
+  - {nom: Basel, alias: [bale, basilea, basle], canton: BS, latitude: 47.5596, longitude: 7.5886}
+  - {nom: Luzern, alias: [lucerne], canton: LU, latitude: 47.0502, longitude: 8.3093}
+  - {nom: St. Gallen, alias: [st gallen, sankt gallen, saint gall, saint gallen], canton: SG, latitude: 47.4245, longitude: 9.3767}
+  - {nom: Aarau, canton: AG, latitude: 47.3925, longitude: 8.0442}
+  - {nom: Baden, canton: AG, latitude: 47.4733, longitude: 8.3059}
+  - {nom: Solothurn, alias: [soleure], canton: SO, latitude: 47.2088, longitude: 7.5323}
+  - {nom: Schaffhausen, alias: [schaffhouse], canton: SH, latitude: 47.6973, longitude: 8.6349}
+  - {nom: Zug, alias: [zoug], canton: ZG, latitude: 47.1662, longitude: 8.5155}
+  - {nom: Chur, alias: [coire], canton: GR, latitude: 46.8508, longitude: 9.5320}
+  - {nom: Frauenfeld, canton: TG, latitude: 47.5536, longitude: 8.8987}
+  - {nom: Liestal, canton: BL, latitude: 47.4839, longitude: 7.7347}
+  - {nom: Lausanne, canton: VD, latitude: 46.5197, longitude: 6.6323}
+  - {nom: Genève, alias: [geneve, genf, ginevra, geneva], canton: GE, latitude: 46.2044, longitude: 6.1432}
+  - {nom: Fribourg, alias: [freiburg], canton: FR, latitude: 46.8065, longitude: 7.1620}
+  - {nom: Neuchâtel, alias: [neuchatel, neuenburg], canton: NE, latitude: 46.9900, longitude: 6.9293}
+  - {nom: La Chaux-de-Fonds, alias: [la chaux de fonds], canton: NE, latitude: 47.1035, longitude: 6.8328}
+  - {nom: Sion, alias: [sitten], canton: VS, latitude: 46.2331, longitude: 7.3606}
+  # Valais : villes et stations (touristes acceptés, décision d'audit). Coordonnées approximatives.
+  - {nom: Sierre, alias: [siders], canton: VS, latitude: 46.2920, longitude: 7.5350}
+  - {nom: Martigny, canton: VS, latitude: 46.1029, longitude: 7.0727}
+  - {nom: Monthey, canton: VS, latitude: 46.2550, longitude: 6.9540}
+  - {nom: Brig, alias: [brigue, brig-glis, brig glis], canton: VS, latitude: 46.3159, longitude: 7.9875}
+  - {nom: Visp, alias: [viège, viege], canton: VS, latitude: 46.2937, longitude: 7.8815}
+  - {nom: Zermatt, canton: VS, latitude: 46.0207, longitude: 7.7491}
+  - {nom: Saas-Fee, alias: [saas fee], canton: VS, latitude: 46.1081, longitude: 7.9278}
+  - {nom: Verbier, canton: VS, latitude: 46.0961, longitude: 7.2286}
+  - {nom: Crans-Montana, alias: [crans montana, crans, montana], canton: VS, latitude: 46.3072, longitude: 7.4814}
+  - {nom: Leukerbad, alias: [loèche-les-bains, loeche les bains], canton: VS, latitude: 46.3794, longitude: 7.6266}
+  - {nom: Champéry, alias: [champery], canton: VS, latitude: 46.1776, longitude: 6.8696}
+  - {nom: Nendaz, alias: [haute-nendaz, haute nendaz], canton: VS, latitude: 46.1870, longitude: 7.2930}
+  - {nom: Grächen, alias: [graechen, grachen], canton: VS, latitude: 46.1953, longitude: 7.8375}
+  - {nom: Fiesch, canton: VS, latitude: 46.4000, longitude: 8.1350}
+  - {nom: Delémont, alias: [delemont, delsberg], canton: JU, latitude: 47.3653, longitude: 7.3445}
+  - {nom: Lugano, canton: TI, latitude: 46.0037, longitude: 8.9511}
+  - {nom: Bellinzona, alias: [bellinzone], canton: TI, latitude: 46.1955, longitude: 9.0234}
+  # Autres lieux très touristiques
+  - {nom: Interlaken, canton: BE, latitude: 46.6863, longitude: 7.8632}
+  - {nom: Grindelwald, canton: BE, latitude: 46.6242, longitude: 8.0414}
+  - {nom: Montreux, canton: VD, latitude: 46.4312, longitude: 6.9107}
+  - {nom: Davos, canton: GR, latitude: 46.8027, longitude: 9.8360}
+  - {nom: St. Moritz, alias: [st moritz, sankt moritz, saint-moritz, saint moritz], canton: GR, latitude: 46.4908, longitude: 9.8355}

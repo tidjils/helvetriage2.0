@@ -1,0 +1,39 @@
+# =============================================================================
+#  Numéros d'urgence - Suisse
+# =============================================================================
+#  ⚠️ Les numéros changent : à revérifier régulièrement sur les sites officiels.
+#  Dernière vérification : 2 décembre 2026.
+# =============================================================================
+
+national:
+  sources: ["https://www.ch.ch/fr/police"]
+  urgence_medicale: {numero: "144", libelle: {fr: "Urgences sanitaires / ambulance", de: "Sanitätsnotruf / Ambulanz", en: "Ambulance / medical emergency"}}
+  general: {numero: "112", libelle: {fr: "Numéro d'urgence européen", de: "Europäische Notrufnummer", en: "European emergency number"}}
+  autres:
+    - {numero: "145", libelle: {fr: "Tox Info Suisse (intoxications)", de: "Tox Info Suisse (Vergiftungen)", en: "Tox Info Suisse (poisoning)"}}
+    - {numero: "1414", libelle: {fr: "Rega (sauvetage aérien)", de: "Rega (Luftrettung)", en: "Rega (air rescue)"}}
+    - {numero: "143", libelle: {fr: "La Main Tendue (écoute)", de: "Die Dargebotene Hand", en: "Die Dargebotene Hand (helpline)"}}
+    - {numero: "147", libelle: {fr: "Pro Juventute (enfants et jeunes)", de: "Pro Juventute (Kinder und Jugendliche)", en: "Pro Juventute (children and young people)"}}
+
+# Médecin de garde : il n'y a pas de numéro national, chaque canton s'organise.
+# Ne renseigner un canton qu'avec une source officielle (site du canton,
+# société médicale cantonale). Canton absent = l'assistant ne donne pas de
+# numéro de garde et oriente vers le médecin traitant ou le 144.
+garde_par_canton:
+  VD:
+    numero: "058 6 116 116"
+    libelle: {fr: "Centrale santé (Vaud et Neuchâtel), 24h/24", de: "Centrale santé (Waadt und Neuenburg), 24 Std.", en: "Centrale santé (Vaud and Neuchâtel), 24/7"}
+    source: "https://www.vd.ch/centrale-sante/ (nouveau numéro annoncé le 2 novembre 2026)"
+  NE:
+    numero: "058 6 116 116"
+    libelle: {fr: "Centrale santé (Vaud et Neuchâtel), 24h/24", de: "Centrale santé (Waadt und Neuenburg), 24 Std.", en: "Centrale santé (Vaud and Neuchâtel), 24/7"}
+    source: "https://www.vd.ch/centrale-sante/"
+  VS:
+    numero: "0900 144 033"
+    libelle: {fr: "Medi24, urgences non vitales (numéro payant)", de: "Medi24, nicht lebensbedrohliche Notfälle (kostenpflichtig)", en: "Medi24, non-life-threatening emergencies (charged)"}
+    source: "Flyer communal Crans-Montana - à confirmer sur le site du canton"
+  ZH:
+    numero: "0800 33 66 55"
+    libelle: {fr: "AERZTEFON, urgences non vitales (gratuit)", de: "AERZTEFON, nicht lebensbedrohliche Notfälle (gratis)", en: "AERZTEFON, non-life-threatening emergencies (free)"}
+    source: "https://www.zh.ch/de/gesundheit/notfall-rettung.html"
+  # GE, FR, JU, BE, BS, … : à compléter avec une source officielle

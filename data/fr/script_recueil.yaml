@@ -1,0 +1,80 @@
+# =============================================================================
+#  Script de recueil - FRANÇAIS
+# =============================================================================
+#  Même format que data/de/script_recueil.yaml (voir les explications là-bas).
+# =============================================================================
+
+questions:
+  - champ: urgence_immediate
+    type: oui_non
+    urgence_si: non
+    question: "Avant tout : la personne respire-t-elle normalement et est-elle consciente ? (Oui/Non)"
+
+  # Le motif tout de suite : les signes d'alerte sont repérés le plus tôt possible
+  - {champ: motif_texte, type: texte, question: "Qu'est-ce qui vous amène aujourd'hui ? Décrivez vos symptômes."}
+
+  # Éligibilité (audit) : en Suisse ? sinon seulement le 112
+  - {champ: en_suisse, type: oui_non, eligibilite: pays, question: "Vous trouvez-vous actuellement en Suisse ? (Oui/Non)"}
+
+  - champ: localisation_texte
+    type: texte
+    question: "Quelle est votre adresse (rue et numéro, NPA, localité) ? Vacanciers : l'adresse de votre logement."
+
+  # Résident assuré en Suisse, ou touriste dans un canton accepté (settings.yaml)
+  - {champ: assure_suisse, type: oui_non, eligibilite: assurance, question: "Êtes-vous assuré·e auprès d'une caisse maladie suisse (carte d'assurance suisse) ? (Oui/Non)"}
+
+  - {champ: nom, type: texte, question: "Quel est le nom de famille de la personne concernée ?"}
+  - {champ: prenom, type: texte, question: "Et son prénom ?"}
+  - {champ: date_naissance, type: date, question: "Quelle est sa date de naissance ? (JJ.MM.AAAA, par ex. 14.03.1965)"}
+  # Posée seulement si la date de naissance n'a pas pu être enregistrée
+  - {champ: age, type: nombre, question: "Quel âge a-t-elle environ ? (pour un bébé, en mois ou en semaines)"}
+  - {champ: sexe, type: texte, question: "S'agit-il d'une femme, d'un homme ou d'un enfant (fille/garçon) ?"}
+  - {champ: email, type: email, question: "Quelle est votre adresse e-mail ? Elle sert à vous envoyer la confirmation. (Si vous n'en avez pas : « aucune »)"}
+
+  - {champ: debut, type: texte, question: "Depuis quand avez-vous ces symptômes ?"}
+  - {champ: intensite, type: nombre, question: "Sur une échelle de 0 à 10, quelle est l'intensité ?"}
+  - {champ: evolution, type: texte, question: "Est-ce que ça s'aggrave, reste stable ou s'améliore ?"}
+
+  - champ: appareils
+    type: texte
+    question: "Avez-vous chez vous un tensiomètre, un thermomètre, un oxymètre ou un lecteur de glycémie ? Si oui, lesquels ?"
+
+  - champ: pas
+    type: nombre
+    constante: true
+    si: {champ: appareils, contient: [tensiom]}
+    question: "Quelle est votre tension ? Donnez d'abord le chiffre du haut."
+  - champ: pad
+    type: nombre
+    constante: true
+    si: {champ: appareils, contient: [tensiom]}
+    question: "Et le chiffre du bas ?"
+  - champ: fc
+    type: nombre
+    constante: true
+    si: {champ: appareils, contient: [tensiom, pouls]}
+    question: "Quel est votre pouls (battements par minute) ?"
+  - champ: temperature
+    type: nombre
+    constante: true
+    si: {champ: appareils, contient: [thermom]}
+    question: "Quelle est votre température ?"
+  - champ: spo2
+    type: nombre
+    constante: true
+    si: {champ: appareils, contient: [oxym, saturation]}
+    question: "Quelle saturation en oxygène affiche l'oxymètre (en %) ?"
+  - champ: glycemie
+    type: nombre
+    constante: true
+    si: {champ: appareils, contient: [glyc]}
+    question: "Quel est votre taux de glycémie (en mmol/l) ?"
+
+  - {champ: antecedents, type: texte, question: "Avez-vous des maladies connues ?"}
+  - {champ: traitements, type: texte, question: "Prenez-vous des médicaments actuellement ? Si oui, lesquels ?"}
+  - {champ: allergies, type: texte, question: "Avez-vous des allergies ?"}
+  - champ: grossesse
+    type: oui_non
+    si: {champ: sexe, contient: [femme]}
+    question: "Êtes-vous enceinte ou pourriez-vous l'être ?"
+  - {champ: remarques, type: texte, question: "Y a-t-il autre chose que le médecin devrait savoir ?"}

@@ -1,0 +1,152 @@
+# =============================================================================
+#  Textes de l'assistant - ANGLAIS
+# =============================================================================
+#  Ce ne sont PAS des conseils médicaux : uniquement de l'orientation et des
+#  consignes de sécurité. {urgence} et {general} = 144 et 112.
+#  Mêmes clés que data/de/textes.yaml.
+# =============================================================================
+
+avertissement: >-
+  I am a digital reception assistant: I do not make diagnoses and I do not
+  replace a doctor.
+
+oui: ["yes", yeah, yep, correct, right, sure]
+non: ["no", nope, not, none, dont, don]   # « don't » est découpé en « don » + « t »
+
+refus_lieu: [don't know, dont know, no idea, rather not, prefer not, not sure]
+
+refus_date: [don't know, dont know, no idea, not sure, rather not]
+mois: [january, february, march, april, may, june, july, august, september, october, november, december]
+
+refus_email: [none, "no", "don't have", dont have, no email, don't know, dont know]
+
+relances:
+  email: "This email address does not seem to be correct. Please check it (e.g. name@example.ch)."
+  date: "Sorry, I did not understand this date. Please use the format DD.MM.YYYY, e.g. 14.03.1965."
+  lieu_code_postal: "Sorry, I did not recognise this place. What is your postcode (4 digits, e.g. 3011)?"
+  lieu_ville: "Sorry, I did not recognise this place. Which larger town is near you (e.g. Bern, Zurich, Geneva, Lausanne, Basel)?"
+  nombre: "Sorry, I did not understand the number."
+  oui_non: "Sorry, please answer with yes or no."
+  terminee: "The conversation is closed. If your condition gets worse, call {urgence}."
+
+alerte_orange: "Important: your details are being passed on to a doctor as a priority. If the condition gets worse, call {urgence} immediately."
+alerte_numero: "Please also call now: {numero} ({libelle})."
+
+creneau:
+  question: "Thank you for your answers. When should the doctor call you back? Please choose a time:"
+  autres: "Other times"
+  aucun: "Unfortunately no times are available at the moment. A healthcare professional will contact you as soon as possible."
+  pas_compris: "Please choose one of the proposed times (1, 2 or 3)."
+  plus_disponible: "Sorry, this time has just been taken. Please choose another one:"
+  confirme: "Your appointment for the doctor's call-back: {creneau}."
+  jours: [Mon, Tue, Wed, Thu, Fri, Sat, Sun]
+  format_date: "%d.%m."
+  format: "{jour}, {date} at {heure}"
+  rappel: "Appointment: {creneau}"
+
+carte:
+  question: "Please enter the number of your health insurance card (20 digits, starts with 807560). You will find it on the back of the card."
+  longueur: "The number must have exactly 20 digits. You entered {n} digits."
+  prefixe: "The insurance card number always starts with 807560."
+  merci: "Thank you, your insurance card has been recorded."
+  non_saisie: "All right, the healthcare professional will take your insurance details during the call-back."
+  pas_de_carte: [no card, "don't have", dont have, not with me, "don't know", dont know, later, "can't find", cant find]
+
+non_eligible:
+  suisse: >-
+    This service is only available to people with Swiss health insurance and to holiday
+    guests in Valais. In an emergency, these numbers are available 24/7:
+  etranger: >-
+    This service is only available to people in Switzerland. In an emergency,
+    call the European emergency number 112.
+  titre_112: "European emergency number 112"
+  description_112: "Works throughout Europe, free of charge, even without credit."
+  description_144: "Ambulance in case of danger to life."
+
+messages:
+  rouge: >-
+    Your situation needs immediate help. Call {urgence} now (or {general}).
+    If someone is with you, ask them to stay with you.
+  orange: >-
+    Thank you. I have passed your details on to a doctor as a priority.
+    You will be contacted shortly. If your condition gets worse in the meantime,
+    call {urgence}.
+  vert: >-
+    Thank you, your details are complete and have been passed on to the doctor,
+    who will contact you. If new symptoms appear or your condition gets worse,
+    call {urgence}.
+  non_classe: >-
+    Thank you. A healthcare professional from our team will review your request and contact you.
+    If your condition gets worse, call {urgence}.
+
+orientation:
+  rouge: "Call {urgence} immediately. Do not drive yourself to hospital."
+  aggravation: "If your condition gets worse, call {urgence}."
+  garde: "Out-of-hours medical service: {numero} ({libelle})."
+  medecin_traitant: "First contact your family doctor (GP)."
+  intro_orange: "If your condition allows you to travel with someone, here are the nearest emergency departments:"
+  intro_autres: "Nearest hospitals with an emergency department:"
+  telephone: "Tel."
+  horaires: "Opening hours"
+  attente: "estimated waiting time"
+  autre_numero: "Further help: {numero} ({libelle})."
+  appeler_avant: "Please call briefly before going there."
+
+options:
+  appel_144_titre: "Ambulance emergency number {urgence}"
+  appel_144_rouge: "Call now. Stay on the line – the emergency centre will guide you."
+  appel_144_aggravation: "If the condition gets worse."
+  attente_titre: "While you wait for the ambulance"
+  attente:
+    - "Do not stay alone: ask someone to come to you."
+    - "Open the front door and switch on the lights so the ambulance can find you quickly."
+    - "Have your list of medication and your insurance card ready."
+  numero_utile: "Please also call."
+  rappel_prioritaire_titre: "Priority call-back from a doctor"
+  rappel_prioritaire: "Your details were passed on as a priority. A doctor will call you back shortly."
+  rappel_titre: "Call-back from a doctor"
+  rappel: "Your details were passed on. A healthcare professional will contact you."
+  medecin_traitant_titre: "Your family doctor (GP)"
+  medecin_traitant: "The first point of contact during surgery hours."
+  garde_titre: "Out-of-hours medical service"
+  etablissement: "Emergency department · {distance} km"
+  etablissement_non_confirme: "Hospital · {distance} km · emergency department not confirmed, please call first"
+  etablissement_info_rouge: "for information only, call {urgence} first"
+  localisation_manquante_titre: "Nearest emergency department"
+  localisation_manquante: "Tell me your postcode or town so that I can show you the nearest emergency departments."
+
+niveaux:
+  rouge: {libelle: "RED", action: "Refer to 144 / 112 immediately"}
+  orange: {libelle: "ORANGE", action: "Priority to doctor + safety advice"}
+  vert: {libelle: "GREEN", action: "Normal queue + safety advice"}
+  non_classe: {libelle: "NOT CLASSIFIED", action: "Review by a healthcare professional"}
+
+fiche:
+  titre: "PRE-CONSULTATION REPORT"
+  niveau: "Urgency"
+  regles: "Triggered rules"
+  aucune: "none"
+  non_renseigne: "not provided"
+  nom: "Name"
+  email: "Email"
+  date_naissance: "Date of birth"
+  patient: "Patient"
+  ans: "years"
+  localisation: "Address"
+  eligibilite: "Access"
+  resident: "Resident, insured in Switzerland"
+  touriste: "Holiday guest (canton {canton})"
+  motif: "Reason"
+  debut: "Onset"
+  intensite: "Intensity"
+  evolution: "Course"
+  constantes: "Vital signs"
+  antecedents: "Medical history"
+  traitements: "Medication"
+  allergies: "Allergies"
+  symptomes: "Detected symptoms"
+  rendez_vous: "Call-back appointment"
+  carte_assurance: "Insurance card"
+  remarques: "Additional information"
+  grossesse: "Pregnancy"
+  pied: "Automatically generated by a reception assistant - to be checked by the doctor."

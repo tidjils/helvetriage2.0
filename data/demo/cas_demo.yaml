@@ -1,0 +1,1600 @@
+# Cas FICTIFS générés par scripts/generer_cas_demo.py le 02.12.2026 23:53
+# 50 cas. Modifiable à la main. Rejouer : python scripts/remplir_demo.py
+
+cas:
+- scenario: enfant_somnolent
+  langue: de
+  jours_passes: 4
+  reponses:
+    urgence_immediate: ja
+    motif_texte: Mein Sohn ist sehr schläfrig und trinkt nichts
+    en_suisse: ja
+    localisation_texte: Seestrasse 21, 8002 Zürich
+    assure_suisse: ja
+    nom: Baumann
+    prenom: Simon
+    date_naissance: 14.10.2018
+    age: '40'
+    sexe: Junge
+    email: keine
+    debut: seit gestern
+    intensite: '6'
+    evolution: schlimmer
+    appareils: keine
+    pas: '125'
+    pad: '80'
+    fc: '78'
+    temperature: '37.2'
+    spo2: '97'
+    glycemie: '5.5'
+    antecedents: keine
+    traitements: keine
+    allergies: keine
+    grossesse: nein
+    remarques: nein
+  carte: '80756089083863794026'
+  statut: a_rappeler
+  note: Termin in der Praxis vereinbart.
+- scenario: mal_de_gorge
+  langue: de
+  jours_passes: 5
+  reponses:
+    urgence_immediate: ja
+    motif_texte: Halsweh und Schluckbeschwerden
+    en_suisse: ja
+    localisation_texte: Rue de Berne 5, 1201 Genève
+    assure_suisse: ja
+    nom: Zimmermann
+    prenom: Lukas
+    date_naissance: 28.10.1960
+    age: '40'
+    sexe: Mann
+    email: lukas.zimmermann@beispiel.ch
+    debut: seit einer Woche
+    intensite: '2'
+    evolution: besser
+    appareils: keine
+    pas: '125'
+    pad: '80'
+    fc: '78'
+    temperature: '37.2'
+    spo2: '97'
+    glycemie: '5.5'
+    antecedents: Diabetes Typ 2
+    traitements: Metformin
+    allergies: Penicillin
+    grossesse: nein
+    remarques: nein
+  carte: '80756010341316475255'
+  statut: en_cours
+- scenario: ventre_intense
+  langue: de
+  jours_passes: 10
+  reponses:
+    urgence_immediate: ja
+    motif_texte: Starke Bauchschmerzen
+    en_suisse: ja
+    localisation_texte: Freie Strasse 7, Basel
+    assure_suisse: ja
+    nom: Frei
+    prenom: Emma
+    date_naissance: 18.09.1984
+    age: '40'
+    sexe: Frau
+    email: keine
+    debut: seit 3 Tagen
+    intensite: '9'
+    evolution: gleich
+    appareils: keine
+    pas: '125'
+    pad: '80'
+    fc: '78'
+    temperature: '37.2'
+    spo2: '97'
+    glycemie: '5.5'
+    antecedents: Asthma
+    traitements: keine
+    allergies: keine
+    grossesse: nein
+    remarques: nein
+  carte: '80756013953767242388'
+  statut: traite
+- scenario: eruption
+  langue: de
+  jours_passes: 2
+  reponses:
+    urgence_immediate: ja
+    motif_texte: Hautausschlag am Arm
+    en_suisse: ja
+    localisation_texte: Bundesgasse 12, 3011 Bern
+    assure_suisse: ja
+    nom: Meier
+    prenom: James
+    date_naissance: 22.03.1995
+    age: '40'
+    sexe: Mann
+    email: james.meier@beispiel.ch
+    debut: seit einer Woche
+    intensite: '6'
+    evolution: gleich
+    appareils: keine
+    pas: '125'
+    pad: '80'
+    fc: '78'
+    temperature: '37.2'
+    spo2: '97'
+    glycemie: '5.5'
+    antecedents: Bluthochdruck
+    traitements: keine
+    allergies: Penicillin
+    grossesse: nein
+    remarques: nein
+  carte: nicht dabei
+- scenario: etranger
+  langue: de
+  jours_passes: 10
+  reponses:
+    urgence_immediate: ja
+    motif_texte: Halsweh
+    en_suisse: nein
+    localisation_texte: Pilatusstrasse 9, Luzern
+    assure_suisse: ja
+    nom: Steiner
+    prenom: Daniel
+    date_naissance: 04.12.1998
+    age: '40'
+    sexe: Mann
+    email: daniel.steiner@beispiel.ch
+    debut: seit 3 Tagen
+    intensite: '5'
+    evolution: gleich
+    appareils: keine
+    pas: '125'
+    pad: '80'
+    fc: '78'
+    temperature: '37.2'
+    spo2: '97'
+    glycemie: '5.5'
+    antecedents: Diabetes Typ 2
+    traitements: Ibuprofen
+    allergies: Penicillin
+    grossesse: nein
+    remarques: nein
+  carte: nicht dabei
+  note: Called back, appointment booked.
+- scenario: mal_de_tete_leger
+  langue: de
+  jours_passes: 5
+  reponses:
+    urgence_immediate: ja
+    motif_texte: Leichte Kopfschmerzen
+    en_suisse: ja
+    localisation_texte: Rue du Lac 4, 1003 Lausanne
+    assure_suisse: ja
+    nom: Steiner
+    prenom: Elias
+    date_naissance: 14.03.1955
+    age: '40'
+    sexe: Mann
+    email: elias.steiner@beispiel.ch
+    debut: seit gestern
+    intensite: '2'
+    evolution: schlimmer
+    appareils: keine
+    pas: '125'
+    pad: '80'
+    fc: '78'
+    temperature: '37.2'
+    spo2: '97'
+    glycemie: '5.5'
+    antecedents: Diabetes Typ 2
+    traitements: Ibuprofen
+    allergies: keine
+    grossesse: nein
+    remarques: nein
+  carte: '80756091171822782489'
+  statut: a_rappeler
+- scenario: douleur_thoracique
+  langue: fr
+  jours_passes: 11
+  reponses:
+    urgence_immediate: oui
+    motif_texte: Douleur dans la poitrine qui irradie dans le bras
+    en_suisse: oui
+    localisation_texte: Kantonsstrasse 15, Brig
+    assure_suisse: oui
+    nom: Bianchi
+    prenom: Julie
+    date_naissance: 02.07.1962
+    age: '40'
+    sexe: Femme
+    email: julie.bianchi@beispiel.ch
+    debut: depuis 3 jours
+    intensite: '3'
+    evolution: pareil
+    appareils: aucun
+    pas: '125'
+    pad: '80'
+    fc: '78'
+    temperature: '37.2'
+    spo2: '97'
+    glycemie: '5.5'
+    antecedents: Diabetes Typ 2
+    traitements: aucun
+    allergies: Penicillin
+    grossesse: non
+    remarques: non
+  carte: '80756093010310518347'
+  statut: a_rappeler
+- scenario: etranger
+  langue: fr
+  jours_passes: 12
+  reponses:
+    urgence_immediate: oui
+    motif_texte: Mal de gorge
+    en_suisse: non
+    localisation_texte: Grand-Rue 18, Montreux
+    assure_suisse: oui
+    nom: Brunner
+    prenom: Lea
+    date_naissance: 23.02.1977
+    age: '40'
+    sexe: Femme
+    email: lea.brunner@beispiel.ch
+    debut: depuis une semaine
+    intensite: '2'
+    evolution: mieux
+    appareils: aucun
+    pas: '125'
+    pad: '80'
+    fc: '78'
+    temperature: '37.2'
+    spo2: '97'
+    glycemie: '5.5'
+    antecedents: aucun
+    traitements: aucun
+    allergies: aucun
+    grossesse: non
+    remarques: non
+  carte: '80756013338726247317'
+- scenario: mal_de_gorge
+  langue: fr
+  jours_passes: 8
+  reponses:
+    urgence_immediate: oui
+    motif_texte: Mal de gorge
+    en_suisse: oui
+    localisation_texte: Bahnhofstrasse 2, Zermatt
+    assure_suisse: oui
+    nom: Pittet
+    prenom: Pierre
+    date_naissance: 05.01.1994
+    age: '40'
+    sexe: Homme
+    email: pierre.pittet@beispiel.ch
+    debut: depuis une semaine
+    intensite: '3'
+    evolution: pire
+    appareils: aucun
+    pas: '125'
+    pad: '80'
+    fc: '78'
+    temperature: '37.2'
+    spo2: '97'
+    glycemie: '5.5'
+    antecedents: aucun
+    traitements: Ibuprofen
+    allergies: aucun
+    grossesse: non
+    remarques: non
+  carte: '80756064746872343098'
+  statut: en_cours
+  note: Rappel effectué, conseils donnés par le médecin.
+- scenario: genou_ski
+  langue: en
+  jours_passes: 8
+  reponses:
+    urgence_immediate: 'yes'
+    motif_texte: Twisted my knee skiing
+    en_suisse: 'yes'
+    localisation_texte: Bahnhofstrasse 2, Zermatt
+    assure_suisse: 'yes'
+    nom: Keller
+    prenom: Sophie
+    date_naissance: 14.10.2002
+    age: '40'
+    sexe: Woman
+    email: sophie.keller@beispiel.ch
+    debut: for 3 days
+    intensite: '6'
+    evolution: the same
+    appareils: none
+    pas: '125'
+    pad: '80'
+    fc: '78'
+    temperature: '37.2'
+    spo2: '97'
+    glycemie: '5.5'
+    antecedents: none
+    traitements: Ibuprofen
+    allergies: Penicillin
+    grossesse: 'no'
+    remarques: 'no'
+  carte: '80756091699854353462'
+  note: Termin in der Praxis vereinbart.
+- scenario: touriste_valais
+  langue: de
+  jours_passes: 7
+  reponses:
+    urgence_immediate: ja
+    motif_texte: Knöchel verstaucht beim Wandern
+    en_suisse: ja
+    localisation_texte: Avenue de la Gare 10, 1950 Sion
+    assure_suisse: nein
+    nom: Taylor
+    prenom: Noah
+    date_naissance: 12.09.1960
+    age: '40'
+    sexe: Mann
+    email: noah.taylor@beispiel.ch
+    debut: seit heute Morgen
+    intensite: '3'
+    evolution: schlimmer
+    appareils: keine
+    pas: '125'
+    pad: '80'
+    fc: '78'
+    temperature: '37.2'
+    spo2: '97'
+    glycemie: '5.5'
+    antecedents: keine
+    traitements: Ibuprofen
+    allergies: keine
+    grossesse: nein
+    remarques: nein
+  carte: '80756078498084124118'
+  statut: en_cours
+- scenario: nuque_raide
+  langue: de
+  jours_passes: 10
+  reponses:
+    urgence_immediate: ja
+    motif_texte: Kopfschmerzen und steifer Nacken
+    en_suisse: ja
+    localisation_texte: Rue du Lac 4, 1003 Lausanne
+    assure_suisse: ja
+    nom: Moser
+    prenom: Elias
+    date_naissance: 26.08.2000
+    age: '40'
+    sexe: Mann
+    email: elias.moser@beispiel.ch
+    debut: seit heute Morgen
+    intensite: '2'
+    evolution: gleich
+    appareils: keine
+    pas: '125'
+    pad: '80'
+    fc: '78'
+    temperature: '37.2'
+    spo2: '97'
+    glycemie: '5.5'
+    antecedents: Diabetes Typ 2
+    traitements: Ibuprofen
+    allergies: Penicillin
+    grossesse: nein
+    remarques: nein
+  carte: nicht dabei
+  statut: traite
+- scenario: eruption
+  langue: de
+  jours_passes: 1
+  reponses:
+    urgence_immediate: ja
+    motif_texte: Hautausschlag am Arm
+    en_suisse: ja
+    localisation_texte: Freie Strasse 7, Basel
+    assure_suisse: ja
+    nom: Baumann
+    prenom: Hugo
+    date_naissance: 23.10.1975
+    age: '40'
+    sexe: Mann
+    email: hugo.baumann@beispiel.ch
+    debut: seit 3 Tagen
+    intensite: '5'
+    evolution: gleich
+    appareils: keine
+    pas: '125'
+    pad: '80'
+    fc: '78'
+    temperature: '37.2'
+    spo2: '97'
+    glycemie: '5.5'
+    antecedents: keine
+    traitements: Metformin
+    allergies: keine
+    grossesse: nein
+    remarques: nein
+  carte: nicht dabei
+- scenario: touriste_valais
+  langue: fr
+  jours_passes: 10
+  reponses:
+    urgence_immediate: oui
+    motif_texte: Cheville tordue en randonnée
+    en_suisse: oui
+    localisation_texte: Kantonsstrasse 15, Brig
+    assure_suisse: non
+    nom: Steiner
+    prenom: Chloé
+    date_naissance: 02.04.1953
+    age: '40'
+    sexe: Femme
+    email: aucun
+    debut: depuis 3 jours
+    intensite: '3'
+    evolution: pareil
+    appareils: aucun
+    pas: '125'
+    pad: '80'
+    fc: '78'
+    temperature: '37.2'
+    spo2: '97'
+    glycemie: '5.5'
+    antecedents: Bluthochdruck
+    traitements: aucun
+    allergies: aucun
+    grossesse: non
+    remarques: non
+  carte: '80756056342160733754'
+- scenario: dos
+  langue: fr
+  jours_passes: 6
+  reponses:
+    urgence_immediate: oui
+    motif_texte: Mal de dos
+    en_suisse: oui
+    localisation_texte: Rue du Bourg 6, Martigny
+    assure_suisse: oui
+    nom: Steiner
+    prenom: Nina
+    date_naissance: 20.05.1951
+    age: '40'
+    sexe: Femme
+    email: nina.steiner@beispiel.ch
+    debut: depuis ce matin
+    intensite: '5'
+    evolution: pareil
+    appareils: aucun
+    pas: '125'
+    pad: '80'
+    fc: '78'
+    temperature: '37.2'
+    spo2: '97'
+    glycemie: '5.5'
+    antecedents: Diabetes Typ 2
+    traitements: Ibuprofen
+    allergies: Penicillin
+    grossesse: non
+    remarques: non
+  carte: je ne l'ai pas sur moi
+  statut: nouveau
+- scenario: oreille
+  langue: fr
+  jours_passes: 6
+  reponses:
+    urgence_immediate: oui
+    motif_texte: Mal à l'oreille
+    en_suisse: oui
+    localisation_texte: Rue du Lac 4, 1003 Lausanne
+    assure_suisse: oui
+    nom: Girard
+    prenom: Elias
+    date_naissance: 30.01.1986
+    age: '40'
+    sexe: Homme
+    email: elias.girard@beispiel.ch
+    debut: depuis une semaine
+    intensite: '2'
+    evolution: mieux
+    appareils: aucun
+    pas: '125'
+    pad: '80'
+    fc: '78'
+    temperature: '37.2'
+    spo2: '97'
+    glycemie: '5.5'
+    antecedents: aucun
+    traitements: Ibuprofen
+    allergies: aucun
+    grossesse: non
+    remarques: non
+  carte: '80756059514846564823'
+  statut: traite
+- scenario: touriste_valais
+  langue: en
+  jours_passes: 6
+  reponses:
+    urgence_immediate: 'yes'
+    motif_texte: Sprained ankle while hiking
+    en_suisse: 'yes'
+    localisation_texte: Rue du Bourg 6, Martigny
+    assure_suisse: 'no'
+    nom: Muster
+    prenom: Thomas
+    date_naissance: 28.01.1990
+    age: '40'
+    sexe: Man
+    email: thomas.muster@beispiel.ch
+    debut: since this morning
+    intensite: '5'
+    evolution: worse
+    appareils: none
+    pas: '125'
+    pad: '80'
+    fc: '78'
+    temperature: '37.2'
+    spo2: '97'
+    glycemie: '5.5'
+    antecedents: Bluthochdruck
+    traitements: Ibuprofen
+    allergies: Penicillin
+    grossesse: 'no'
+    remarques: 'no'
+  carte: '80756021489513433200'
+  statut: traite
+- scenario: douleur_thoracique
+  langue: de
+  jours_passes: 10
+  reponses:
+    urgence_immediate: ja
+    motif_texte: Starke Brustschmerzen, strahlt in den linken Arm
+    en_suisse: ja
+    localisation_texte: Freie Strasse 7, Basel
+    assure_suisse: ja
+    nom: Girard
+    prenom: Nicolas
+    date_naissance: 17.01.1987
+    age: '40'
+    sexe: Mann
+    email: nicolas.girard@beispiel.ch
+    debut: seit gestern
+    intensite: '2'
+    evolution: schlimmer
+    appareils: keine
+    pas: '125'
+    pad: '80'
+    fc: '78'
+    temperature: '37.2'
+    spo2: '97'
+    glycemie: '5.5'
+    antecedents: Asthma
+    traitements: Ibuprofen
+    allergies: Penicillin
+    grossesse: nein
+    remarques: nein
+  carte: '80756008317278895798'
+  statut: traite
+- scenario: tension_basse_pouls_rapide
+  langue: de
+  jours_passes: 4
+  reponses:
+    urgence_immediate: ja
+    motif_texte: Schwindel und schwach
+    en_suisse: ja
+    localisation_texte: Pilatusstrasse 9, Luzern
+    assure_suisse: ja
+    nom: Moser
+    prenom: Pierre
+    date_naissance: 14.09.1952
+    age: '40'
+    sexe: Mann
+    email: pierre.moser@beispiel.ch
+    debut: seit einer Woche
+    intensite: '2'
+    evolution: besser
+    appareils: Ja, ein Blutdruckmessgerät
+    pas: '95'
+    pad: '80'
+    fc: '118'
+    temperature: '37.2'
+    spo2: '97'
+    glycemie: '5.5'
+    antecedents: Diabetes Typ 2
+    traitements: Ibuprofen
+    allergies: keine
+    grossesse: nein
+    remarques: nein
+  carte: '80756081223623166587'
+  statut: a_rappeler
+- scenario: eruption
+  langue: fr
+  jours_passes: 11
+  reponses:
+    urgence_immediate: oui
+    motif_texte: Plaques rouges sur le bras
+    en_suisse: oui
+    localisation_texte: Kantonsstrasse 15, Brig
+    assure_suisse: oui
+    nom: Taylor
+    prenom: Camille
+    date_naissance: 27.05.2008
+    age: '40'
+    sexe: Femme
+    email: aucun
+    debut: depuis ce matin
+    intensite: '5'
+    evolution: pire
+    appareils: aucun
+    pas: '125'
+    pad: '80'
+    fc: '78'
+    temperature: '37.2'
+    spo2: '97'
+    glycemie: '5.5'
+    antecedents: aucun
+    traitements: Ibuprofen
+    allergies: aucun
+    grossesse: non
+    remarques: non
+  carte: '80756067065627298069'
+  note: Called back, appointment booked.
+- scenario: genou_ski
+  langue: fr
+  jours_passes: 2
+  reponses:
+    urgence_immediate: oui
+    motif_texte: Entorse du genou au ski
+    en_suisse: oui
+    localisation_texte: Stadthausstrasse 3, Winterthur
+    assure_suisse: oui
+    nom: Huber
+    prenom: Emma
+    date_naissance: 27.08.1978
+    age: '40'
+    sexe: Femme
+    email: aucun
+    debut: depuis une semaine
+    intensite: '6'
+    evolution: pire
+    appareils: aucun
+    pas: '125'
+    pad: '80'
+    fc: '78'
+    temperature: '37.2'
+    spo2: '97'
+    glycemie: '5.5'
+    antecedents: Diabetes Typ 2
+    traitements: aucun
+    allergies: aucun
+    grossesse: non
+    remarques: non
+  carte: '80756080531003309232'
+  statut: nouveau
+- scenario: dos
+  langue: fr
+  jours_passes: 12
+  reponses:
+    urgence_immediate: oui
+    motif_texte: Mal de dos
+    en_suisse: oui
+    localisation_texte: Rue de Berne 5, 1201 Genève
+    assure_suisse: oui
+    nom: Lehmann
+    prenom: Elena
+    date_naissance: 26.02.1939
+    age: '40'
+    sexe: Femme
+    email: aucun
+    debut: depuis ce matin
+    intensite: '5'
+    evolution: mieux
+    appareils: aucun
+    pas: '125'
+    pad: '80'
+    fc: '78'
+    temperature: '37.2'
+    spo2: '97'
+    glycemie: '5.5'
+    antecedents: aucun
+    traitements: Metformin
+    allergies: Penicillin
+    grossesse: non
+    remarques: non
+  carte: '80756066319314919058'
+  statut: en_cours
+  note: Called back, appointment booked.
+- scenario: oreille
+  langue: fr
+  jours_passes: 13
+  reponses:
+    urgence_immediate: oui
+    motif_texte: Mal à l'oreille
+    en_suisse: oui
+    localisation_texte: Grand-Rue 18, Montreux
+    assure_suisse: oui
+    nom: Rochat
+    prenom: Sofia
+    date_naissance: 23.06.1945
+    age: '40'
+    sexe: Femme
+    email: sofia.rochat@beispiel.ch
+    debut: depuis 3 jours
+    intensite: '6'
+    evolution: mieux
+    appareils: aucun
+    pas: '125'
+    pad: '80'
+    fc: '78'
+    temperature: '37.2'
+    spo2: '97'
+    glycemie: '5.5'
+    antecedents: Diabetes Typ 2
+    traitements: aucun
+    allergies: aucun
+    grossesse: non
+    remarques: non
+  carte: '80756094531473799650'
+  statut: en_cours
+  note: Rezept an Apotheke geschickt.
+- scenario: oreille
+  langue: de
+  jours_passes: 4
+  reponses:
+    urgence_immediate: ja
+    motif_texte: Ohrenschmerzen links
+    en_suisse: ja
+    localisation_texte: Freie Strasse 7, Basel
+    assure_suisse: ja
+    nom: Moser
+    prenom: Hugo
+    date_naissance: 02.08.1962
+    age: '40'
+    sexe: Mann
+    email: keine
+    debut: seit gestern
+    intensite: '3'
+    evolution: besser
+    appareils: keine
+    pas: '125'
+    pad: '80'
+    fc: '78'
+    temperature: '37.2'
+    spo2: '97'
+    glycemie: '5.5'
+    antecedents: Bluthochdruck
+    traitements: keine
+    allergies: Penicillin
+    grossesse: nein
+    remarques: nein
+  carte: '80756077701436349578'
+- scenario: tension_basse_pouls_rapide
+  langue: de
+  jours_passes: 11
+  reponses:
+    urgence_immediate: ja
+    motif_texte: Schwindel und schwach
+    en_suisse: ja
+    localisation_texte: Seestrasse 21, 8002 Zürich
+    assure_suisse: ja
+    nom: Gerber
+    prenom: Lea
+    date_naissance: 16.08.1980
+    age: '40'
+    sexe: Frau
+    email: lea.gerber@beispiel.ch
+    debut: seit 3 Tagen
+    intensite: '3'
+    evolution: gleich
+    appareils: Ja, ein Blutdruckmessgerät
+    pas: '95'
+    pad: '80'
+    fc: '118'
+    temperature: '37.2'
+    spo2: '97'
+    glycemie: '5.5'
+    antecedents: Bluthochdruck
+    traitements: Metformin
+    allergies: Penicillin
+    grossesse: nein
+    remarques: nein
+  carte: '80756089413435240824'
+  statut: nouveau
+- scenario: intoxication_enfant
+  langue: de
+  jours_passes: 13
+  reponses:
+    urgence_immediate: ja
+    motif_texte: Meine Tochter hat Putzmittel getrunken
+    en_suisse: ja
+    localisation_texte: Pilatusstrasse 9, Luzern
+    assure_suisse: ja
+    nom: Brunner
+    prenom: Sophie
+    date_naissance: 08.12.2019
+    age: '40'
+    sexe: Mädchen
+    email: sophie.brunner@beispiel.ch
+    debut: seit einer Woche
+    intensite: '5'
+    evolution: schlimmer
+    appareils: keine
+    pas: '125'
+    pad: '80'
+    fc: '78'
+    temperature: '37.2'
+    spo2: '97'
+    glycemie: '5.5'
+    antecedents: Asthma
+    traitements: keine
+    allergies: keine
+    grossesse: nein
+    remarques: nein
+  carte: nicht dabei
+  statut: nouveau
+- scenario: mal_de_gorge
+  langue: fr
+  jours_passes: 0
+  reponses:
+    urgence_immediate: oui
+    motif_texte: Mal de gorge
+    en_suisse: oui
+    localisation_texte: Pilatusstrasse 9, Luzern
+    assure_suisse: oui
+    nom: Widmer
+    prenom: Lea
+    date_naissance: 22.04.1998
+    age: '40'
+    sexe: Femme
+    email: lea.widmer@beispiel.ch
+    debut: depuis une semaine
+    intensite: '6'
+    evolution: mieux
+    appareils: aucun
+    pas: '125'
+    pad: '80'
+    fc: '78'
+    temperature: '37.2'
+    spo2: '97'
+    glycemie: '5.5'
+    antecedents: aucun
+    traitements: Ibuprofen
+    allergies: Penicillin
+    grossesse: non
+    remarques: non
+  carte: '80756074964990913341'
+  statut: a_rappeler
+- scenario: dos
+  langue: de
+  jours_passes: 11
+  reponses:
+    urgence_immediate: ja
+    motif_texte: Rückenschmerzen nach dem Heben
+    en_suisse: ja
+    localisation_texte: Stadthausstrasse 3, Winterthur
+    assure_suisse: ja
+    nom: Gerber
+    prenom: Thomas
+    date_naissance: 12.11.1945
+    age: '40'
+    sexe: Mann
+    email: keine
+    debut: seit gestern
+    intensite: '5'
+    evolution: schlimmer
+    appareils: keine
+    pas: '125'
+    pad: '80'
+    fc: '78'
+    temperature: '37.2'
+    spo2: '97'
+    glycemie: '5.5'
+    antecedents: keine
+    traitements: Ibuprofen
+    allergies: keine
+    grossesse: nein
+    remarques: nein
+  carte: '80756032421024994717'
+- scenario: touriste_valais
+  langue: en
+  jours_passes: 7
+  reponses:
+    urgence_immediate: 'yes'
+    motif_texte: Sprained ankle while hiking
+    en_suisse: 'yes'
+    localisation_texte: Kantonsstrasse 15, Brig
+    assure_suisse: 'no'
+    nom: Meier
+    prenom: Lina
+    date_naissance: 13.01.1943
+    age: '40'
+    sexe: Woman
+    email: lina.meier@beispiel.ch
+    debut: since this morning
+    intensite: '2'
+    evolution: the same
+    appareils: none
+    pas: '125'
+    pad: '80'
+    fc: '78'
+    temperature: '37.2'
+    spo2: '97'
+    glycemie: '5.5'
+    antecedents: Asthma
+    traitements: none
+    allergies: Penicillin
+    grossesse: 'no'
+    remarques: 'no'
+  carte: not with me
+- scenario: dos
+  langue: de
+  jours_passes: 7
+  reponses:
+    urgence_immediate: ja
+    motif_texte: Rückenschmerzen nach dem Heben
+    en_suisse: ja
+    localisation_texte: Bahnhofstrasse 8, Biel
+    assure_suisse: ja
+    nom: Taylor
+    prenom: Julien
+    date_naissance: 26.10.1964
+    age: '40'
+    sexe: Mann
+    email: keine
+    debut: seit einer Woche
+    intensite: '5'
+    evolution: schlimmer
+    appareils: keine
+    pas: '125'
+    pad: '80'
+    fc: '78'
+    temperature: '37.2'
+    spo2: '97'
+    glycemie: '5.5'
+    antecedents: Diabetes Typ 2
+    traitements: Metformin
+    allergies: Penicillin
+    grossesse: nein
+    remarques: nein
+  carte: '80756025674680715451'
+- scenario: mal_de_tete_leger
+  langue: en
+  jours_passes: 10
+  reponses:
+    urgence_immediate: 'yes'
+    motif_texte: Mild headache
+    en_suisse: 'yes'
+    localisation_texte: Grand-Rue 18, Montreux
+    assure_suisse: 'yes'
+    nom: Meier
+    prenom: Marco
+    date_naissance: 27.01.1953
+    age: '40'
+    sexe: Man
+    email: none
+    debut: for a week
+    intensite: '2'
+    evolution: the same
+    appareils: none
+    pas: '125'
+    pad: '80'
+    fc: '78'
+    temperature: '37.2'
+    spo2: '97'
+    glycemie: '5.5'
+    antecedents: Diabetes Typ 2
+    traitements: Ibuprofen
+    allergies: none
+    grossesse: 'no'
+    remarques: 'no'
+  carte: '80756071093248086131'
+  statut: nouveau
+- scenario: dos
+  langue: en
+  jours_passes: 4
+  reponses:
+    urgence_immediate: 'yes'
+    motif_texte: Back pain
+    en_suisse: 'yes'
+    localisation_texte: Stadthausstrasse 3, Winterthur
+    assure_suisse: 'yes'
+    nom: Bühler
+    prenom: Nicolas
+    date_naissance: 25.01.1987
+    age: '40'
+    sexe: Man
+    email: nicolas.bühler@beispiel.ch
+    debut: for 3 days
+    intensite: '5'
+    evolution: the same
+    appareils: none
+    pas: '125'
+    pad: '80'
+    fc: '78'
+    temperature: '37.2'
+    spo2: '97'
+    glycemie: '5.5'
+    antecedents: none
+    traitements: Ibuprofen
+    allergies: none
+    grossesse: 'no'
+    remarques: 'no'
+  carte: '80756065840449972787'
+  statut: traite
+- scenario: oreille
+  langue: de
+  jours_passes: 11
+  reponses:
+    urgence_immediate: ja
+    motif_texte: Ohrenschmerzen links
+    en_suisse: ja
+    localisation_texte: Stadthausstrasse 3, Winterthur
+    assure_suisse: ja
+    nom: Roth
+    prenom: Claire
+    date_naissance: 06.01.2005
+    age: '40'
+    sexe: Frau
+    email: claire.roth@beispiel.ch
+    debut: seit einer Woche
+    intensite: '5'
+    evolution: schlimmer
+    appareils: keine
+    pas: '125'
+    pad: '80'
+    fc: '78'
+    temperature: '37.2'
+    spo2: '97'
+    glycemie: '5.5'
+    antecedents: Asthma
+    traitements: keine
+    allergies: keine
+    grossesse: nein
+    remarques: nein
+  carte: '80756095171870262174'
+  statut: traite
+- scenario: ne_respire_pas
+  langue: fr
+  jours_passes: 13
+  reponses:
+    urgence_immediate: non
+    motif_texte: '?'
+    en_suisse: oui
+    localisation_texte: Kantonsstrasse 15, Brig
+    assure_suisse: oui
+    nom: Bianchi
+    prenom: Simon
+    date_naissance: 24.05.1960
+    age: '40'
+    sexe: Homme
+    email: simon.bianchi@beispiel.ch
+    debut: depuis hier
+    intensite: '3'
+    evolution: mieux
+    appareils: aucun
+    pas: '125'
+    pad: '80'
+    fc: '78'
+    temperature: '37.2'
+    spo2: '97'
+    glycemie: '5.5'
+    antecedents: Diabetes Typ 2
+    traitements: Ibuprofen
+    allergies: Penicillin
+    grossesse: non
+    remarques: non
+  carte: '80756011724005045562'
+  statut: traite
+- scenario: douleur_thoracique
+  langue: de
+  jours_passes: 1
+  reponses:
+    urgence_immediate: ja
+    motif_texte: Starke Brustschmerzen, strahlt in den linken Arm
+    en_suisse: ja
+    localisation_texte: Stadthausstrasse 3, Winterthur
+    assure_suisse: ja
+    nom: Schmid
+    prenom: Marco
+    date_naissance: 13.08.1956
+    age: '40'
+    sexe: Mann
+    email: marco.schmid@beispiel.ch
+    debut: seit einer Woche
+    intensite: '4'
+    evolution: schlimmer
+    appareils: keine
+    pas: '125'
+    pad: '80'
+    fc: '78'
+    temperature: '37.2'
+    spo2: '97'
+    glycemie: '5.5'
+    antecedents: Diabetes Typ 2
+    traitements: keine
+    allergies: keine
+    grossesse: nein
+    remarques: nein
+  carte: nicht dabei
+  note: Keine Antwort, erneut versuchen.
+- scenario: touriste_valais
+  langue: en
+  jours_passes: 10
+  reponses:
+    urgence_immediate: 'yes'
+    motif_texte: Sprained ankle while hiking
+    en_suisse: 'yes'
+    localisation_texte: Kantonsstrasse 15, Brig
+    assure_suisse: 'no'
+    nom: Graf
+    prenom: Thomas
+    date_naissance: 30.10.1981
+    age: '40'
+    sexe: Man
+    email: thomas.graf@beispiel.ch
+    debut: for a week
+    intensite: '5'
+    evolution: the same
+    appareils: none
+    pas: '125'
+    pad: '80'
+    fc: '78'
+    temperature: '37.2'
+    spo2: '97'
+    glycemie: '5.5'
+    antecedents: Asthma
+    traitements: none
+    allergies: Penicillin
+    grossesse: 'no'
+    remarques: 'no'
+  carte: '80756044064090974395'
+  statut: a_rappeler
+- scenario: ventre_intense
+  langue: fr
+  jours_passes: 10
+  reponses:
+    urgence_immediate: oui
+    motif_texte: Très forte douleur au ventre
+    en_suisse: oui
+    localisation_texte: Bahnhofstrasse 8, Biel
+    assure_suisse: oui
+    nom: Brunner
+    prenom: Elias
+    date_naissance: 12.12.1950
+    age: '40'
+    sexe: Homme
+    email: elias.brunner@beispiel.ch
+    debut: depuis une semaine
+    intensite: '9'
+    evolution: mieux
+    appareils: aucun
+    pas: '125'
+    pad: '80'
+    fc: '78'
+    temperature: '37.2'
+    spo2: '97'
+    glycemie: '5.5'
+    antecedents: Diabetes Typ 2
+    traitements: Ibuprofen
+    allergies: aucun
+    grossesse: non
+    remarques: non
+  carte: je ne l'ai pas sur moi
+  statut: traite
+  note: Rezept an Apotheke geschickt.
+- scenario: douleur_thoracique
+  langue: fr
+  jours_passes: 5
+  reponses:
+    urgence_immediate: oui
+    motif_texte: Douleur dans la poitrine qui irradie dans le bras
+    en_suisse: oui
+    localisation_texte: Rue du Bourg 6, Martigny
+    assure_suisse: oui
+    nom: Bühler
+    prenom: David
+    date_naissance: 14.09.1965
+    age: '40'
+    sexe: Homme
+    email: aucun
+    debut: depuis ce matin
+    intensite: '4'
+    evolution: pareil
+    appareils: aucun
+    pas: '125'
+    pad: '80'
+    fc: '78'
+    temperature: '37.2'
+    spo2: '97'
+    glycemie: '5.5'
+    antecedents: Bluthochdruck
+    traitements: aucun
+    allergies: aucun
+    grossesse: non
+    remarques: non
+  carte: '80756036851604817549'
+  statut: en_cours
+  note: Rezept an Apotheke geschickt.
+- scenario: genou_ski
+  langue: fr
+  jours_passes: 8
+  reponses:
+    urgence_immediate: oui
+    motif_texte: Entorse du genou au ski
+    en_suisse: oui
+    localisation_texte: Rue de Berne 5, 1201 Genève
+    assure_suisse: oui
+    nom: Bianchi
+    prenom: Lea
+    date_naissance: 14.01.1946
+    age: '40'
+    sexe: Femme
+    email: lea.bianchi@beispiel.ch
+    debut: depuis une semaine
+    intensite: '6'
+    evolution: pareil
+    appareils: aucun
+    pas: '125'
+    pad: '80'
+    fc: '78'
+    temperature: '37.2'
+    spo2: '97'
+    glycemie: '5.5'
+    antecedents: aucun
+    traitements: aucun
+    allergies: aucun
+    grossesse: non
+    remarques: non
+  carte: je ne l'ai pas sur moi
+  statut: a_rappeler
+- scenario: dos
+  langue: de
+  jours_passes: 10
+  reponses:
+    urgence_immediate: ja
+    motif_texte: Rückenschmerzen nach dem Heben
+    en_suisse: ja
+    localisation_texte: Freie Strasse 7, Basel
+    assure_suisse: ja
+    nom: Smith
+    prenom: Julien
+    date_naissance: 18.09.1971
+    age: '40'
+    sexe: Mann
+    email: julien.smith@beispiel.ch
+    debut: seit einer Woche
+    intensite: '5'
+    evolution: schlimmer
+    appareils: keine
+    pas: '125'
+    pad: '80'
+    fc: '78'
+    temperature: '37.2'
+    spo2: '97'
+    glycemie: '5.5'
+    antecedents: Diabetes Typ 2
+    traitements: keine
+    allergies: Penicillin
+    grossesse: nein
+    remarques: nein
+  carte: '80756077351585064317'
+  statut: a_rappeler
+- scenario: urinaire
+  langue: de
+  jours_passes: 12
+  reponses:
+    urgence_immediate: ja
+    motif_texte: Brennen beim Wasserlösen
+    en_suisse: ja
+    localisation_texte: Seestrasse 21, 8002 Zürich
+    assure_suisse: ja
+    nom: Baumann
+    prenom: Claire
+    date_naissance: 11.10.2002
+    age: '40'
+    sexe: Frau
+    email: keine
+    debut: seit 3 Tagen
+    intensite: '6'
+    evolution: gleich
+    appareils: keine
+    pas: '125'
+    pad: '80'
+    fc: '78'
+    temperature: '37.2'
+    spo2: '97'
+    glycemie: '5.5'
+    antecedents: Asthma
+    traitements: Metformin
+    allergies: keine
+    grossesse: nein
+    remarques: nein
+  carte: '80756090422842102053'
+  note: Termin in der Praxis vereinbart.
+- scenario: mal_de_gorge
+  langue: fr
+  jours_passes: 8
+  reponses:
+    urgence_immediate: oui
+    motif_texte: Mal de gorge
+    en_suisse: oui
+    localisation_texte: Marktgasse 4, 3800 Interlaken
+    assure_suisse: oui
+    nom: Bonvin
+    prenom: Claire
+    date_naissance: 21.11.1962
+    age: '40'
+    sexe: Femme
+    email: claire.bonvin@beispiel.ch
+    debut: depuis une semaine
+    intensite: '6'
+    evolution: pareil
+    appareils: aucun
+    pas: '125'
+    pad: '80'
+    fc: '78'
+    temperature: '37.2'
+    spo2: '97'
+    glycemie: '5.5'
+    antecedents: aucun
+    traitements: aucun
+    allergies: Penicillin
+    grossesse: non
+    remarques: non
+  carte: '80756084700766177115'
+  note: Termin in der Praxis vereinbart.
+- scenario: enfant_somnolent
+  langue: de
+  jours_passes: 11
+  reponses:
+    urgence_immediate: ja
+    motif_texte: Mein Sohn ist sehr schläfrig und trinkt nichts
+    en_suisse: ja
+    localisation_texte: Stadthausstrasse 3, Winterthur
+    assure_suisse: ja
+    nom: Rossi
+    prenom: Hugo
+    date_naissance: 14.04.2021
+    age: '40'
+    sexe: Junge
+    email: hugo.rossi@beispiel.ch
+    debut: seit einer Woche
+    intensite: '2'
+    evolution: besser
+    appareils: keine
+    pas: '125'
+    pad: '80'
+    fc: '78'
+    temperature: '37.2'
+    spo2: '97'
+    glycemie: '5.5'
+    antecedents: keine
+    traitements: Ibuprofen
+    allergies: keine
+    grossesse: nein
+    remarques: nein
+  carte: '80756036576615654527'
+  statut: nouveau
+  note: Patient/in zurückgerufen, Zustand stabil.
+- scenario: tension_basse_pouls_rapide
+  langue: de
+  jours_passes: 2
+  reponses:
+    urgence_immediate: ja
+    motif_texte: Schwindel und schwach
+    en_suisse: ja
+    localisation_texte: Rue de Berne 5, 1201 Genève
+    assure_suisse: ja
+    nom: Smith
+    prenom: Hugo
+    date_naissance: 28.10.1948
+    age: '40'
+    sexe: Mann
+    email: hugo.smith@beispiel.ch
+    debut: seit heute Morgen
+    intensite: '5'
+    evolution: besser
+    appareils: Ja, ein Blutdruckmessgerät
+    pas: '95'
+    pad: '80'
+    fc: '118'
+    temperature: '37.2'
+    spo2: '97'
+    glycemie: '5.5'
+    antecedents: keine
+    traitements: Metformin
+    allergies: Penicillin
+    grossesse: nein
+    remarques: nein
+  carte: '80756019832731585149'
+  statut: traite
+- scenario: touriste_zurich
+  langue: de
+  jours_passes: 9
+  reponses:
+    urgence_immediate: ja
+    motif_texte: Magen-Darm-Grippe
+    en_suisse: ja
+    localisation_texte: Stadthausstrasse 3, Winterthur
+    assure_suisse: nein
+    nom: Bühler
+    prenom: Simon
+    date_naissance: 03.05.2006
+    age: '40'
+    sexe: Mann
+    email: simon.bühler@beispiel.ch
+    debut: seit heute Morgen
+    intensite: '4'
+    evolution: schlimmer
+    appareils: keine
+    pas: '125'
+    pad: '80'
+    fc: '78'
+    temperature: '37.2'
+    spo2: '97'
+    glycemie: '5.5'
+    antecedents: keine
+    traitements: Ibuprofen
+    allergies: keine
+    grossesse: nein
+    remarques: nein
+  carte: '80756061201836675254'
+- scenario: fievre
+  langue: de
+  jours_passes: 0
+  reponses:
+    urgence_immediate: ja
+    motif_texte: Fieber seit gestern
+    en_suisse: ja
+    localisation_texte: Pilatusstrasse 9, Luzern
+    assure_suisse: ja
+    nom: Meier
+    prenom: Sofia
+    date_naissance: 09.07.1984
+    age: '40'
+    sexe: Frau
+    email: sofia.meier@beispiel.ch
+    debut: seit einer Woche
+    intensite: '5'
+    evolution: besser
+    appareils: ein Fieberthermometer
+    pas: '125'
+    pad: '80'
+    fc: '78'
+    temperature: '38.6'
+    spo2: '97'
+    glycemie: '5.5'
+    antecedents: Bluthochdruck
+    traitements: keine
+    allergies: keine
+    grossesse: nein
+    remarques: nein
+  carte: '80756081561497840369'
+  statut: a_rappeler
+- scenario: dos
+  langue: de
+  jours_passes: 4
+  reponses:
+    urgence_immediate: ja
+    motif_texte: Rückenschmerzen nach dem Heben
+    en_suisse: ja
+    localisation_texte: Marktgasse 4, 3800 Interlaken
+    assure_suisse: ja
+    nom: Rey
+    prenom: Elena
+    date_naissance: 03.03.1993
+    age: '40'
+    sexe: Frau
+    email: elena.rey@beispiel.ch
+    debut: seit 3 Tagen
+    intensite: '5'
+    evolution: besser
+    appareils: keine
+    pas: '125'
+    pad: '80'
+    fc: '78'
+    temperature: '37.2'
+    spo2: '97'
+    glycemie: '5.5'
+    antecedents: Diabetes Typ 2
+    traitements: keine
+    allergies: keine
+    grossesse: nein
+    remarques: nein
+  carte: nicht dabei
+  statut: nouveau
+- scenario: mal_de_gorge
+  langue: de
+  jours_passes: 6
+  reponses:
+    urgence_immediate: ja
+    motif_texte: Halsweh und Schluckbeschwerden
+    en_suisse: ja
+    localisation_texte: Freie Strasse 7, Basel
+    assure_suisse: ja
+    nom: Perret
+    prenom: Thomas
+    date_naissance: 05.08.1972
+    age: '40'
+    sexe: Mann
+    email: thomas.perret@beispiel.ch
+    debut: seit heute Morgen
+    intensite: '3'
+    evolution: besser
+    appareils: keine
+    pas: '125'
+    pad: '80'
+    fc: '78'
+    temperature: '37.2'
+    spo2: '97'
+    glycemie: '5.5'
+    antecedents: Bluthochdruck
+    traitements: Metformin
+    allergies: keine
+    grossesse: nein
+    remarques: nein
+  carte: '80756013696816453521'
+  note: Rappel effectué, conseils donnés par le médecin.
+- scenario: dos
+  langue: fr
+  jours_passes: 5
+  reponses:
+    urgence_immediate: oui
+    motif_texte: Mal de dos
+    en_suisse: oui
+    localisation_texte: Pilatusstrasse 9, Luzern
+    assure_suisse: oui
+    nom: Bühler
+    prenom: David
+    date_naissance: 17.09.1999
+    age: '40'
+    sexe: Homme
+    email: david.bühler@beispiel.ch
+    debut: depuis 3 jours
+    intensite: '5'
+    evolution: mieux
+    appareils: aucun
+    pas: '125'
+    pad: '80'
+    fc: '78'
+    temperature: '37.2'
+    spo2: '97'
+    glycemie: '5.5'
+    antecedents: Asthma
+    traitements: aucun
+    allergies: aucun
+    grossesse: non
+    remarques: non
+  carte: je ne l'ai pas sur moi
+- scenario: fievre
+  langue: de
+  jours_passes: 10
+  reponses:
+    urgence_immediate: ja
+    motif_texte: Fieber seit gestern
+    en_suisse: ja
+    localisation_texte: Rue de Berne 5, 1201 Genève
+    assure_suisse: ja
+    nom: Bianchi
+    prenom: Leon
+    date_naissance: 30.08.1952
+    age: '40'
+    sexe: Mann
+    email: leon.bianchi@beispiel.ch
+    debut: seit einer Woche
+    intensite: '2'
+    evolution: schlimmer
+    appareils: ein Fieberthermometer
+    pas: '125'
+    pad: '80'
+    fc: '78'
+    temperature: '38.6'
+    spo2: '97'
+    glycemie: '5.5'
+    antecedents: Bluthochdruck
+    traitements: Metformin
+    allergies: keine
+    grossesse: nein
+    remarques: nein
+  carte: '80756058147700541199'

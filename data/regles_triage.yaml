@@ -1,0 +1,213 @@
+# =============================================================================
+#  Règles de triage
+# =============================================================================
+#  Le moteur évalue TOUTES les règles et retient le niveau le plus grave.
+#  Si aucune règle ne s'applique : « non_classe » -> revue humaine,
+#  jamais « vert » par défaut.
+#
+#  Conditions possibles dans « si » (toutes doivent être vraies) :
+#  - motif: identifiant
+#  - symptomes: [a, b]          -> tous présents (voir data/symptomes.yaml)
+#  - un_des_symptomes: [a, b]   -> au moins un présent
+#  - valeurs: [{nom, operateur, valeur}]
+#        nom = constante (pas, pad, fc, temperature, spo2, glycemie)
+#              ou champ du dossier (age, intensite)
+#  Autres champs :
+#  - numeros: numéros à donner en plus (ex. 143, 145)
+#  - statut: source   -> repris d'une source publique citée
+#            a_valider -> proposition, à faire valider par un médecin
+#
+#  ⚠️ Démonstrateur non validé cliniquement. Toutes les règles doivent être
+#  relues et validées par un médecin avant toute utilisation réelle.
+# =============================================================================
+
+# (libellés et actions affichés : data/<langue>/textes.yaml)
+niveaux:
+  rouge: {ordre: 3}
+  orange: {ordre: 2}
+  vert: {ordre: 1}
+  non_classe: {ordre: 0}
+
+sources:
+  herzstiftung: &herzstiftung
+    "Schweizerische Herzstiftung, «Richtig handeln bei Herz-Kreislauf-Stillstand, Herzinfarkt und Hirnschlag» (2023)"
+  zuerich: &zuerich
+    "Stadt Zürich, «Medizinischer Notfall» (stadt-zuerich.ch)"
+  kispi: &kispi
+    "Notfallstation Kinderspital Zürich, Entscheidhilfe für Eltern (familienleben.ch)"
+  basel_kind: &basel_kind
+    "Kanton Basel-Stadt, «Mein Kind ist krank» (bs.ch)"
+  kispi_fieber: &kispi_fieber
+    "Kinderspital Zürich, Merkblatt Fieber / Leitfaden Krippen"
+  suizid: &suizid
+    "Kanton Basel-Stadt, Suizidprävention (bs.ch) ; BAG, reden-kann-retten.ch (143)"
+  helsana: &helsana
+    "Helsana, «Erste Hilfe: Notfälle von A bis Z» (source secondaire)"
+  french: &french
+    "SFMU, échelle FRENCH v1.1 (2018)"
+
+regles:
+  # ===========================================================================
+  # ROUGE : appeler le 144
+  # ===========================================================================
+  - id: inconscience
+    description: {fr: "Inconscience / ne répond pas", de: "Bewusstlos / nicht ansprechbar",
+                  en: "Unconscious / not responding"}
+    si: {un_des_symptomes: [inconscience, arret_respiratoire]}
+    niveau: rouge
+    statut: source
+    source: *herzstiftung
+
+  - id: douleur_thoracique
+    description: {fr: "Douleur ou oppression thoracique (suspicion d'infarctus)",
+                  de: "Schmerzen oder Druck in der Brust (Verdacht auf Herzinfarkt)",
+                  en: "Chest pain or pressure (suspected heart attack)"}
+    si: {symptomes: [douleur_thoracique]}
+    niveau: rouge
+    statut: source
+    source: *herzstiftung
+
+  - id: detresse_respiratoire
+    description: {fr: "Difficulté à respirer", de: "Atemnot",
+                  en: "Difficulty breathing"}
+    si: {symptomes: [detresse_respiratoire]}
+    niveau: rouge
+    statut: source
+    source: *zuerich
+
+  - id: cyanose
+    description: {fr: "Coloration bleue des lèvres ou de la peau", de: "Blaufärbung von Lippen oder Haut",
+                  en: "Blue colour of lips or skin"}
+    si: {symptomes: [cyanose]}
+    niveau: rouge
+    statut: source
+    source: *kispi
+
+  - id: signes_avc
+    description: {fr: "Signes d'AVC (paralysie, parole, vision, vertige violent, céphalée brutale)",
+                  de: "Hirnschlag-Zeichen (Lähmung, Sprache, Sehen, heftiger Schwindel, Kopfschmerz)",
+                  en: "Stroke signs (paralysis, speech, vision, severe dizziness, headache)"}
+    si: {un_des_symptomes: [signes_avc, vertige_grave, cephalee_brutale]}
+    niveau: rouge
+    statut: source
+    source: *herzstiftung
+
+  - id: anaphylaxie
+    description: {fr: "Réaction allergique grave (gonflement visage/gorge)",
+                  de: "Schwere allergische Reaktion (Schwellung Gesicht/Hals)",
+                  en: "Severe allergic reaction (swelling of face/throat)"}
+    si: {symptomes: [anaphylaxie]}
+    niveau: rouge
+    statut: source
+    source: *kispi
+
+  - id: hemorragie_grave
+    description: {fr: "Saignement important", de: "Starke Blutung",
+                  en: "Heavy bleeding"}
+    si: {symptomes: [hemorragie_grave]}
+    niveau: rouge
+    statut: source
+    source: *kispi
+
+  - id: convulsions
+    description: {fr: "Convulsions", de: "Krampfanfall",
+                  en: "Seizure"}
+    si: {symptomes: [convulsions]}
+    niveau: rouge
+    statut: source     # la source précise : sans antécédent connu, ou crise inhabituelle / longue
+    source: *helsana
+
+  - id: brulure_grave
+    description: {fr: "Brûlure étendue", de: "Grossflächige Verbrennung",
+                  en: "Extensive burn"}
+    si: {symptomes: [brulure_grave]}
+    niveau: rouge
+    statut: source
+    source: *basel_kind
+
+  - id: idees_suicidaires
+    description: {fr: "Idées suicidaires", de: "Suizidgedanken",
+                  en: "Suicidal thoughts"}
+    si: {symptomes: [idees_suicidaires]}
+    niveau: rouge
+    numeros: ["143"]
+    statut: source
+    source: *suizid
+
+  - id: hypotension_severe
+    description: {fr: "Pression artérielle systolique ≤ 70 mmHg", de: "Systolischer Blutdruck ≤ 70 mmHg",
+                  en: "Systolic blood pressure ≤ 70 mmHg"}
+    si: {valeurs: [{nom: pas, operateur: "<=", valeur: 70}]}
+    niveau: rouge
+    statut: source
+    source: *french
+
+  - id: hypotension_tachycardie
+    description: {fr: "PAS ≤ 100 mmHg et FC > 100/min", de: "Systolischer Blutdruck ≤ 100 mmHg und Puls > 100/min",
+                  en: "Systolic BP ≤ 100 mmHg and pulse > 100/min"}
+    si: {valeurs: [{nom: pas, operateur: "<=", valeur: 100}, {nom: fc, operateur: ">", valeur: 100}]}
+    niveau: rouge
+    statut: source
+    source: *french
+
+  # ===========================================================================
+  # ORANGE : médecin en priorité / service d'urgences
+  # ===========================================================================
+  - id: intoxication
+    description: {fr: "Intoxication ou surdose (sans signe de gravité signalé)",
+                  de: "Vergiftung oder Überdosis (ohne gemeldete Alarmzeichen)",
+                  en: "Poisoning or overdose (no warning signs reported)"}
+    si: {symptomes: [intoxication]}
+    niveau: orange       # passe en rouge si atemnot / inconscience (règles ci-dessus)
+    numeros: ["145"]
+    statut: source
+    source: *zuerich
+
+  - id: raideur_nuque
+    description: {fr: "Raideur de la nuque", de: "Nackensteifigkeit",
+                  en: "Stiff neck"}
+    si: {symptomes: [raideur_nuque]}
+    niveau: orange
+    statut: source
+    source: *kispi
+
+  - id: somnolence
+    description: {fr: "Somnolence importante / apathie", de: "Starke Schläfrigkeit / Apathie",
+                  en: "Very drowsy / apathetic"}
+    si: {symptomes: [somnolence]}
+    niveau: orange
+    statut: source
+    source: *kispi
+
+  - id: deshydratation
+    description: {fr: "Ne boit plus / vomissements continus", de: "Kann nicht trinken / ständiges Erbrechen",
+                  en: "Cannot drink / constant vomiting"}
+    si: {symptomes: [deshydratation]}
+    niveau: orange
+    statut: source
+    source: *kispi_fieber
+
+  - id: fievre_tres_elevee
+    description: {fr: "Fièvre ≥ 41 °C", de: "Fieber ≥ 41 °C",
+                  en: "Fever ≥ 41 °C"}
+    si: {valeurs: [{nom: temperature, operateur: ">=", valeur: 41}]}
+    niveau: orange
+    statut: a_valider    # source : Kinderspital Zürich (enfants), à valider pour l'adulte
+    source: "Kinderspital Zürich, «Wann zum Arzt?» (Sprechstunde, 2009) - à valider"
+
+  - id: fievre_nourrisson
+    description: {fr: "Nourrisson de moins de 3 mois avec fièvre ≥ 38 °C",
+                  de: "Säugling unter 3 Monaten mit Fieber ≥ 38 °C",
+                  en: "Infant under 3 months with fever ≥ 38 °C"}
+    si: {valeurs: [{nom: age, operateur: "<", valeur: 0.25}, {nom: temperature, operateur: ">=", valeur: 38}]}
+    niveau: orange
+    statut: a_valider    # la source donne le seuil de fièvre, pas le niveau d'urgence
+    source: "Kinderspital Zürich, seuil de fièvre < 3 mois - à valider"
+
+  - id: douleur_tres_forte
+    description: {fr: "Douleur très forte (≥ 8/10)", de: "Sehr starke Schmerzen (≥ 8/10)",
+                  en: "Very severe pain (≥ 8/10)"}
+    si: {valeurs: [{nom: intensite, operateur: ">=", valeur: 8}]}
+    niveau: orange
+    statut: a_valider    # la source parle de « douleurs fortes persistantes » chez l'enfant
+    source: "Notfallstation Kinderspital Zürich (anhaltende starke Schmerzen) - à valider"

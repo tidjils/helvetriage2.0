@@ -1,0 +1,83 @@
+# =============================================================================
+#  Script de recueil - ANGLAIS (expatriés, touristes)
+# =============================================================================
+#  Même structure et même ordre que data/de/script_recueil.yaml.
+#  - type      : texte | nombre | oui_non | date | email
+#  - constante : true -> la valeur va dans dossier.constantes (pour le triage)
+#  - urgence_si: réponse (oui/non) qui déclenche immédiatement le niveau rouge
+#  - si        : la question n'est posée que si la réponse à un autre champ
+#                contient l'un des mots indiqués (minuscules)
+# =============================================================================
+
+questions:
+  - champ: urgence_immediate
+    type: oui_non
+    urgence_si: non
+    question: "Before we start: is the person breathing normally and conscious? (Yes/No)"
+
+  - {champ: motif_texte, type: texte, question: "What brings you to us today? Please describe your symptoms."}
+
+  # Éligibilité (audit) : en Suisse ? sinon seulement le 112
+  - {champ: en_suisse, type: oui_non, eligibilite: pays, question: "Are you currently in Switzerland? (Yes/No)"}
+
+  - champ: localisation_texte
+    type: texte
+    question: "What is your address (street and number, postcode, town)? Holiday guests: the address where you are staying."
+
+  # Résident assuré en Suisse, ou touriste dans un canton accepté (settings.yaml)
+  - {champ: assure_suisse, type: oui_non, eligibilite: assurance, question: "Do you have Swiss health insurance (Swiss insurance card)? (Yes/No)"}
+
+  - {champ: nom, type: texte, question: "What is the patient's last name?"}
+  - {champ: prenom, type: texte, question: "And the first name?"}
+  - {champ: date_naissance, type: date, question: "What is the date of birth? (DD.MM.YYYY, e.g. 14.03.1965)"}
+  - {champ: age, type: nombre, question: "Roughly how old is the patient? (for babies, in months or weeks)"}
+  - {champ: sexe, type: texte, question: "Is the patient a woman, a man or a child (girl/boy)?"}
+  - {champ: email, type: email, question: "What is your email address? We will send you the confirmation. (If you don't have one: «none»)"}
+
+  - {champ: debut, type: texte, question: "Since when have you had these symptoms?"}
+  - {champ: intensite, type: nombre, question: "How severe are the symptoms on a scale from 0 to 10?"}
+  - {champ: evolution, type: texte, question: "Are the symptoms getting worse, staying the same or getting better?"}
+
+  - champ: appareils
+    type: texte
+    question: "Do you have a blood pressure monitor, a thermometer, a pulse oximeter or a blood glucose meter at home? If so, which ones?"
+
+  - champ: pas
+    type: nombre
+    constante: true
+    si: {champ: appareils, contient: [blood pressure, pressure, bp]}
+    question: "What is your blood pressure? Please give the upper value first."
+  - champ: pad
+    type: nombre
+    constante: true
+    si: {champ: appareils, contient: [blood pressure, pressure, bp]}
+    question: "And the lower value?"
+  - champ: fc
+    type: nombre
+    constante: true
+    si: {champ: appareils, contient: [blood pressure, pressure, bp, pulse, heart rate]}
+    question: "What is your pulse (beats per minute)?"
+  - champ: temperature
+    type: nombre
+    constante: true
+    si: {champ: appareils, contient: [thermometer, fever, temperature]}
+    question: "What is your temperature (in °C)?"
+  - champ: spo2
+    type: nombre
+    constante: true
+    si: {champ: appareils, contient: [oximeter, saturation, oxygen]}
+    question: "What oxygen saturation does the pulse oximeter show (in %)?"
+  - champ: glycemie
+    type: nombre
+    constante: true
+    si: {champ: appareils, contient: [glucose, sugar, diabet]}
+    question: "What is your blood sugar (in mmol/l)?"
+
+  - {champ: antecedents, type: texte, question: "Do you have any known medical conditions?"}
+  - {champ: traitements, type: texte, question: "Are you currently taking any medication? If so, which?"}
+  - {champ: allergies, type: texte, question: "Do you have any allergies?"}
+  - champ: grossesse
+    type: oui_non
+    si: {champ: sexe, contient: [woman, female, lady]}
+    question: "Are you pregnant or could you be pregnant?"
+  - {champ: remarques, type: texte, question: "Is there anything else the doctor should know?"}

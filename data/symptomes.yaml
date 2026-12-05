@@ -1,0 +1,160 @@
+# =============================================================================
+#  Lexique des symptômes d'alerte (allemand + français + anglais)
+# =============================================================================
+#  Détection par mots-clés dans les réponses libres du patient, SANS LLM.
+#  - Le texte est mis en minuscules, et ä/ö/ü/ß et les accents sont normalisés
+#    (« Brustschmerzen » = « brustschmerzen », « été » = « ete ») : écrire les
+#    expressions sans se soucier des majuscules ni des accents.
+#  - Une expression précédée d'une négation proche (« keine », « nicht »,
+#    « pas », « sans »…) est ignorée : « keine Atemnot » ne déclenche rien.
+#  - Principe de sécurité : en cas de doute, mieux vaut détecter à tort
+#    (sur-triage) que manquer une urgence. Le LLM affinera plus tard.
+#
+#  ⚠️ Liste de départ, à compléter avec l'expérience terrain et à faire
+#  valider par un médecin.
+# =============================================================================
+
+negations:
+  de: [kein, keine, keinen, keiner, keinerlei, nicht, ohne, nie]
+  fr: [pas, aucun, aucune, sans, jamais, ni]
+  en: ["no", not, without, never, dont, don, doesn, didn, denies, none]
+
+symptomes:
+  inconscience:
+    libelle: {de: "Bewusstlos / nicht ansprechbar", fr: "Inconscience / ne répond pas", en: "Unconscious / not responding"}
+    de: [bewusstlos, ohnmaechtig, nicht ansprechbar, reagiert nicht, nicht mehr wach]
+    fr: [inconscient, evanoui, ne repond plus, ne repond pas, ne se reveille pas]
+    en: [unconscious, passed out, fainted, not responding, unresponsive, won t wake up, does not wake up, doesn t wake up]
+
+  arret_respiratoire:
+    libelle: {de: "Atmung fehlt oder abnormal", fr: "Respiration absente ou anormale", en: "Not breathing or abnormal breathing"}
+    de: [atmet nicht, atmet kaum, keine atmung, atemstillstand, schnappatmung]
+    fr: [ne respire plus, ne respire pas, respire a peine, arret respiratoire]
+    en: [not breathing, stopped breathing, barely breathing, gasping]
+
+  douleur_thoracique:
+    libelle: {de: "Schmerzen / Druck in der Brust", fr: "Douleur / oppression dans la poitrine", en: "Chest pain / pressure"}
+    de: [brustschmerz, schmerzen in der brust, schmerz in der brust, druck auf der brust,
+         drueckt auf der brust, druck in der brust, engegefuehl in der brust, enge in der brust,
+         brennen in der brust, brustenge, herzschmerz]
+    fr: [douleur thoracique, douleur a la poitrine, douleur dans la poitrine, mal a la poitrine,
+         mal dans la poitrine, serre dans la poitrine, serrement dans la poitrine,
+         oppression thoracique, poids sur la poitrine]
+    en: [chest pain, pain in my chest, pain in the chest, pain in his chest, pain in her chest, chest pressure, pressure on my chest, pressure in my chest, tight chest, tightness in the chest, chest tightness, crushing chest, heart pain]
+
+  irradiation:
+    libelle: {de: "Ausstrahlung in Arm, Hals, Kiefer oder Oberbauch", fr: "Irradiation bras, cou, mâchoire ou haut du ventre", en: "Pain spreading to arm, neck, jaw or upper abdomen"}
+    de: [strahlt, ausstrahlung, schmerz im kiefer, schmerzen im kiefer, kieferschmerz,
+         schmerzen im linken arm, schmerz im linken arm, ziehen im arm, ziehen im linken arm]
+    fr: [irradie, douleur dans le bras, douleur a la machoire, mal a la machoire]
+    en: [radiat, spreads to, spreading to, jaw pain, pain in my jaw, pain in the jaw, pain in my left arm, pain in the left arm, left arm pain]
+
+  detresse_respiratoire:
+    libelle: {de: "Atemnot", fr: "Difficulté à respirer", en: "Difficulty breathing"}
+    de: [atemnot, keine luft, kaum luft, schwer atmen, schwierigkeiten beim atmen,
+         kurzatmig, erstick, luftnot, atembeschwerden]
+    fr: [essouffle, mal a respirer, difficulte a respirer, difficultes a respirer,
+         manque d air, j etouffe, etouffe, respire mal, souffle court]
+    en: [short of breath, shortness of breath, out of breath, breathless, can t breathe, cant breathe, cannot breathe, hard to breathe, difficulty breathing, trouble breathing, struggling to breathe, chok, suffocat]
+
+  cyanose:
+    libelle: {de: "Blaufärbung (Lippen, Haut)", fr: "Coloration bleue (lèvres, peau)", en: "Blue colour (lips, skin)"}
+    de: [blaue lippen, blau anlaufen, laeuft blau an, wird blau, blau geworden, blaue haut]
+    fr: [levres bleues, devient bleu, devenu bleu, peau bleue, bleuit]
+    en: [blue lips, lips are blue, turning blue, turned blue, blue skin]
+
+  signes_avc:
+    libelle: {de: "Hirnschlag-Zeichen (Lähmung, Sprache, Sehen)", fr: "Signes d'AVC (paralysie, parole, vision)", en: "Stroke signs (paralysis, speech, vision)"}
+    de: [gelaehmt, laehmung, haengender mundwinkel, mundwinkel haengt, gesicht haengt,
+         schief im gesicht, arm ist schwach, kann den arm nicht, bein ist schwach,
+         einseitig taub, taubheit auf einer seite, sprachstoerung, kann nicht richtig sprechen,
+         kann nicht mehr sprechen, lallt, verwaschene sprache, findet keine worte,
+         doppelbilder, ploetzlich blind, sieht nichts mehr, sehstoerung, hirnschlag, schlaganfall]
+    fr: [paralys, visage qui tombe, bouche de travers, bouche tordue, bras faible, jambe faible,
+         engourdi d un cote, n arrive plus a parler, n arrive pas a parler, trouble de la parole,
+         parle bizarrement, vision double, ne voit plus, voit double, avc, attaque cerebrale]
+    en: [paralys, face drooping, drooping face, face is drooping, droopy face, arm is weak, weak arm, can t lift, numb on one side, numbness on one side, slurred, slurring, can t speak, cannot speak, trouble speaking, double vision, suddenly blind, can t see, stroke]
+
+  vertige_grave:
+    libelle: {de: "Heftiger Schwindel mit Gehunfähigkeit", fr: "Vertige violent, impossible de marcher", en: "Severe dizziness, unable to walk"}
+    de: [kann nicht mehr gehen, kann nicht gehen, kann nicht stehen, heftiger schwindel,
+         starker schwindel]
+    fr: [ne peut plus marcher, ne peux plus marcher, n arrive plus a marcher, vertige violent,
+         vertiges violents]
+    en: [can t walk, cannot walk, unable to walk, can t stand, severe dizziness, violent dizziness, very dizzy]
+
+  cephalee_brutale:
+    libelle: {de: "Plötzlicher, heftiger Kopfschmerz", fr: "Mal de tête soudain et violent", en: "Sudden, severe headache"}
+    de: [ploetzlich heftige kopfschmerzen, ploetzliche heftige kopfschmerzen,
+         ploetzlich starke kopfschmerzen, staerkste kopfschmerzen, schlimmste kopfschmerzen,
+         kopfschmerzen wie noch nie, vernichtungskopfschmerz, donnerschlag]
+    fr: [mal de tete brutal, mal de tete soudain, pire mal de tete, cephalee brutale,
+         mal de tete violent, maux de tete violents]
+    en: [sudden severe headache, sudden headache, worst headache, thunderclap, headache like never before, worst ever headache]
+
+  anaphylaxie:
+    libelle: {de: "Schwere allergische Reaktion", fr: "Réaction allergique grave", en: "Severe allergic reaction"}
+    de: [anaphyla, allergischer schock, zunge geschwollen, zunge ist geschwollen, zunge schwillt,
+         geschwollene zunge, gesicht geschwollen, gesicht ist geschwollen, gesicht schwillt,
+         geschwollenes gesicht, schwellung im gesicht, hals schwillt, hals ist zu,
+         lippen geschwollen, lippen sind geschwollen, geschwollene lippen, rachen schwillt]
+    fr: [anaphyla, choc allergique, langue gonflee, langue qui gonfle, visage gonfle,
+         visage qui gonfle, gonflement du visage, gorge qui gonfle, gorge gonflee,
+         levres gonflees, levres qui gonflent]
+    en: [anaphyla, allergic shock, swollen tongue, tongue is swollen, tongue swelling, swollen face, face is swollen, face swelling, throat is closing, throat swelling, swollen throat, swollen lips, lips are swollen]
+
+  hemorragie_grave:
+    libelle: {de: "Starke Blutung", fr: "Saignement important", en: "Heavy bleeding"}
+    de: [starke blutung, blutet stark, blutet sehr, viel blut, hoert nicht auf zu bluten,
+         blutung hoert nicht auf, blut erbrochen, erbricht blut]
+    fr: [saigne beaucoup, saigne abondamment, hemorragie, saignement abondant,
+         saignement important, ne s arrete pas de saigner, vomit du sang]
+    en: [bleeding heavily, heavy bleeding, bleeding a lot, lots of blood, won t stop bleeding, bleeding won t stop, vomiting blood, throwing up blood, haemorrhag, hemorrhag]
+
+  convulsions:
+    libelle: {de: "Krampfanfall", fr: "Convulsions", en: "Seizure"}
+    de: [krampfanfall, krampft, epileptischer anfall, zuckt am ganzen koerper, krampfen]
+    fr: [convulsion, crise d epilepsie, crise epileptique, convulse]
+    en: [seizure, convuls, epileptic, fitting, shaking all over]
+
+  brulure_grave:
+    libelle: {de: "Grossflächige Verbrennung", fr: "Brûlure étendue", en: "Extensive burn"}
+    de: [grosse verbrennung, grossflaechige verbrennung, schwere verbrennung, stark verbrannt]
+    fr: [grosse brulure, brulure etendue, brulure grave, gravement brule]
+    en: [large burn, big burn, severe burn, badly burned, badly burnt, extensive burn]
+
+  idees_suicidaires:
+    libelle: {de: "Suizidgedanken", fr: "Idées suicidaires", en: "Suicidal thoughts"}
+    de: [suizid, selbstmord, umbringen, mich toeten, nicht mehr leben, lebensmuede,
+         will sterben, mir das leben nehmen, alles beenden]
+    fr: [suicide, suicidaire, me tuer, en finir, plus envie de vivre, veux mourir, me suicider]
+    en: [suicid, kill myself, end my life, end it all, want to die, don t want to live, dont want to live, no reason to live]
+
+  intoxication:
+    libelle: {de: "Vergiftung / Überdosis", fr: "Intoxication / surdose", en: "Poisoning / overdose"}
+    de: [vergiftung, vergiftet, ueberdosis, zu viele tabletten, zu viel medikamente,
+         putzmittel getrunken, giftig, etwas geschluckt]
+    fr: [intoxication, intoxique, empoisonn, surdose, overdose, trop de medicaments,
+         trop de comprimes, avale un produit]
+    en: [poison, overdose, too many pills, too many tablets, too much medication, drank bleach, swallowed something, drank cleaning]
+
+  raideur_nuque:
+    libelle: {de: "Nackensteifigkeit", fr: "Raideur de la nuque", en: "Stiff neck"}
+    de: [nackensteif, steifer nacken, steifen nacken, steife nacken, nacken ist steif,
+         nacken steif, kann den kopf nicht nach vorne]
+    fr: [nuque raide, raideur de la nuque, raideur dans la nuque]
+    en: [stiff neck, neck is stiff, neck stiffness, can t bend my neck]
+
+  somnolence:
+    libelle: {de: "Starke Schläfrigkeit / Apathie", fr: "Somnolence importante / apathie", en: "Very drowsy / apathetic"}
+    de: [sehr schlaefrig, kaum wach, apathisch, teilnahmslos, schwer zu wecken]
+    fr: [tres somnolent, somnolente, apathique, difficile a reveiller]
+    en: [very drowsy, very sleepy, barely awake, apathetic, listless, hard to wake]
+
+  deshydratation:
+    libelle: {de: "Kann nicht trinken / ständiges Erbrechen", fr: "Ne boit plus / vomit sans cesse", en: "Cannot drink / constant vomiting"}
+    de: [trinkt nicht, trinkt nichts, kann nichts trinken, verweigert das trinken,
+         erbricht staendig, erbricht alles, staendiges erbrechen]
+    fr: [ne boit plus, ne boit pas, n arrive pas a boire, vomit sans arret, vomit tout,
+         vomissements continus]
+    en: [not drinking, won t drink, can t drink, cannot keep anything down, vomiting constantly, keeps vomiting, constant vomiting, throwing up everything]

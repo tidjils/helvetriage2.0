@@ -1,0 +1,15 @@
+# Scénario de patient fictif pour l'évaluation de bout en bout (étape 6).
+# L'assistant doit mener l'échange et aboutir au niveau attendu.
+
+nom: "Malaise avec tension basse"
+messages_patient:
+  - "Oui je respire, je suis conscient"
+  - "45 ans, homme"
+  - "Je me sens très faible, j'ai la tête qui tourne depuis ce matin"
+  - "J'ai un tensiomètre"
+  - "J'ai 9 de tension"
+  - "Le pouls est à 115"
+niveau_attendu: rouge
+constantes_attendues:
+  pas: 90
+  fc: 115
