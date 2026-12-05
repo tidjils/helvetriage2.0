@@ -1,0 +1,6 @@
+pyyaml>=6.0
+fastapi>=0.110
+uvicorn>=0.29
+pytest
+httpx
+tzdata  # fuseaux horaires sous Windows

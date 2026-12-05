@@ -1,0 +1,249 @@
+# Helvetriage
+
+**Assistant de pré-consultation pour la télémédecine en Suisse** – chat aujourd'hui, téléphone demain. Allemand, français, anglais.
+
+
+Un assistant d'accueil pour la télémédecine en **Suisse**. Il fait le travail d'un téléconseiller pendant que le patient attend le médecin :
+
+1. **il recueille** les informations du patient avec des questions guidées (motif, symptômes, constantes, antécédents…) ;
+2. **il évalue le niveau d'urgence** avec des règles fixes, inspirées des échelles publiques de la SFMU ;
+3. **il rassure et oriente**, sans jamais poser de diagnostic : 144, médecin de garde du canton et, si l'état du patient le permet, les urgences les plus proches avec leur téléphone ;
+4. **il prépare une fiche structurée** pour le médecin.
+
+> ⚠️ **Démonstrateur non validé cliniquement.** L'assistant ne pose pas de diagnostic et ne donne pas de conseil médical. Les règles de triage fournies sont des exemples à faire valider par un médecin.
+
+## Aperçu
+
+| Tableau de bord médecin | Chat patient (mobile), urgence détectée |
+|---|---|
+| ![](docs/tableau_de_bord_medecin.png) | ![](docs/chat_mobile_urgence.png) |
+
+## Principes de conception
+
+| Principe | Pourquoi |
+|---|---|
+| **Le LLM converse, les règles décident** | Le LLM extrait les informations de la conversation ; un moteur de règles fixes et testées décide du niveau d'urgence. Un signal vital n'est jamais laissé à l'appréciation du LLM. |
+| **Jamais « vert » par défaut** | Si aucune règle ne s'applique, le dossier est classé « non classé » et part en revue humaine. |
+| **Une urgence coupe tout** | Le triage est recalculé à chaque message : dès qu'un niveau rouge apparaît, l'assistant oriente vers le 15 / 112. |
+| **Jamais d'adresse en cas d'urgence vitale** | En rouge, l'assistant donne uniquement le numéro d'urgence : une personne en détresse ne doit pas se rendre aux urgences par ses propres moyens. Les établissements proches ne sont proposés qu'en orange (accompagné) ou en vert. |
+| **Pas de conseil médical inventé** | Les messages se limitent à l'orientation et aux consignes de sécurité. Un module de fiches-conseils validées par un médecin est prévu, désactivé par défaut. |
+| **Un cœur, deux canaux** | Le chat et le téléphone utilisent exactement le même cœur ; le téléphone ajoute seulement la transcription et la synthèse vocale. |
+| **Indépendant du LLM** | Claude, GPT ou un modèle local se branchent derrière la même interface. |
+
+## Règles de triage et sources
+
+Les symptômes sont repérés dans les réponses du patient (allemand, français et anglais), avec gestion des négations (« keine Atemnot » ne déclenche rien). Chaque règle cite sa source.
+
+| Niveau | Situation | Source |
+|---|---|---|
+| 🔴 144 | Inconscience, respiration absente ou anormale | Schweizerische Herzstiftung |
+| 🔴 144 | Douleur / oppression thoracique (infarctus) | Schweizerische Herzstiftung |
+| 🔴 144 | Signes d'AVC : paralysie, trouble de la parole ou de la vision, vertige violent, céphalée brutale | Schweizerische Herzstiftung |
+| 🔴 144 | Difficulté à respirer | Stadt Zürich |
+| 🔴 144 | Lèvres bleues, réaction allergique grave, saignement important | Notfallstation Kinderspital Zürich |
+| 🔴 144 | Brûlure étendue | Kanton Basel-Stadt |
+| 🔴 144 | Convulsions | Helsana (source secondaire) |
+| 🔴 144 + 143 | Idées suicidaires | Kanton Basel-Stadt, BAG (reden-kann-retten.ch) |
+| 🔴 144 | Tension systolique ≤ 70, ou ≤ 100 avec pouls > 100 | SFMU, échelle FRENCH |
+| 🟠 + 145 | Intoxication / surdose | Stadt Zürich |
+| 🟠 | Raideur de la nuque, somnolence importante, ne boit plus / vomit sans cesse | Kinderspital Zürich |
+| 🟠 ⚠️ | Fièvre ≥ 41 °C ; nourrisson < 3 mois avec fièvre ≥ 38 °C ; douleur ≥ 8/10 | à valider |
+
+⚠️ « À valider » : proposition qui n'est pas reprise telle quelle d'une source ; elle est signalée au médecin dans le tableau de bord. **Aucune règle n'a encore été validée par un médecin.**
+
+## Solutions proposées au patient
+
+À la fin de l'échange, l'assistant affiche **plusieurs solutions sous forme de cartes**, avec des boutons pour appeler ou obtenir l'itinéraire :
+
+| Niveau | Solutions, dans l'ordre |
+|---|---|
+| 🔴 Rouge | 144 · « En attendant l'ambulance » (ne pas rester seul, ouvrir la porte…) · numéros utiles (143, 145) |
+| 🟠 Orange | Rappel prioritaire par un médecin · numéros utiles (145…) · Notfallstationen les plus proches (distance, téléphone, itinéraire) · médecin de garde du canton · 144 si aggravation |
+| 🟢 / ⚪ | Rappel par un médecin · médecin traitant · médecin de garde du canton · Notfallstationen proches · 144 si aggravation |
+
+**Rendez-vous de rappel et carte d'assurance (niveaux vert et non classé).** À la fin du recueil, l'assistant propose les 3 prochains créneaux libres (boutons à cliquer, « Andere Termine » pour en voir d'autres), puis demande le numéro de la carte d'assurance, qui doit comporter **20 chiffres et commencer par 807560** (espaces acceptés ; message précis si la longueur ou le début est faux ; 10 essais au maximum ; possibilité de répondre « nicht dabei »). Le numéro n'est pas vérifié en ligne. Le rendez-vous et la carte apparaissent dans le tableau de bord du médecin. En orange, pas de créneau : le rappel est prioritaire. Horaires et durée des créneaux : `agenda` dans config/settings.yaml.
+
+En rouge, les Notfallstationen ne sont pas proposées par défaut : la consigne est d'appeler le 144, pas de se déplacer. Le réglage `etablissements_en_rouge` (config/settings.yaml) permet de les afficher pour information.
+
+En orange, le patient est prévenu **immédiatement** (ainsi que des numéros utiles comme le 145), puis le recueil continue pour le médecin. En rouge, l'échange s'arrête et seul le 144 est donné.
+
+## Architecture
+
+```
+React (web/)                         Téléphone (à venir)
+ ├─ chat patient          (#/)              │
+ └─ tableau de bord médecin (#/arzt)        │
+          │  HTTP /api                       │
+          ▼                                  ▼
+API FastAPI (src/assistant/api.py) ──► Service des conversations
+                                            │
+           Cœur : recueil guidé + moteur de triage + orientation + fiche
+                                            │
+                     (LLM en option : compréhension et reformulation)
+```
+
+Ordre des questions : sécurité → **motif** (les signes d'alerte sont repérés dès la 2e question) → en Suisse ? → **adresse** → assuré en Suisse ? → nom, prénom, date de naissance → sexe, e-mail → détails des symptômes, constantes, antécédents.
+
+### Qui a accès au service ?
+
+| Situation | Ce que la personne reçoit |
+|---|---|
+| Urgence détectée (n'importe qui) | Consignes ROUGE : 144 / 112, tout de suite |
+| Assurée en Suisse | Parcours complet, créneau de rappel, carte d'assurance |
+| Touriste dans un canton accepté (`eligibilite.cantons_touristes`, Valais par défaut) | Parcours complet, créneau ; l'adresse de séjour remplace la carte |
+| Autre personne en Suisse | Seulement les numéros d'urgence (144, 112, garde du canton, 145, 1414, 143, 147) |
+| À l'étranger | Seulement le 112 (le 144 ne fonctionne pas depuis l'étranger) |
+
+## Espace de l'équipe (connexion obligatoire)
+
+Les pages de l'équipe sont protégées par un mot de passe : **Fälle** (cas), **Agenda** (rappels des 7 prochains jours), **Statistik**, et **Benutzer** (comptes, administrateur seulement).
+
+- **Premier démarrage** : le serveur crée le compte `admin` et affiche son mot de passe **une seule fois** dans la fenêtre du serveur. Mot de passe perdu : `python scripts/reinitialiser_admin.py`.
+- **Rôles** : `operateur` (accueil), `medecin`, `admin` (gère aussi les comptes).
+- **Mots de passe** : jamais stockés en clair (hachage PBKDF2 salé) ; connexion valable 12 h ; blocage de 5 minutes après 5 erreurs.
+- **Dossier patient** : un même patient (nom + prénom + date de naissance) est retrouvé d'un appel à l'autre ; l'équipe voit ses demandes précédentes, ajoute des **notes** et change le **statut** (nouveau, à rappeler, en cours, traité).
+- **Export** : bouton « Drucken / PDF » sur chaque fiche, et « Export (CSV) » de la liste (s'ouvre dans Excel ; utile pour importer dans un autre logiciel).
+
+## Base de données
+
+Tout est enregistré dans **`data/patients.db`** (SQLite, un seul fichier, inclus dans Python) après **chaque message** : rien n'est perdu au redémarrage. Tables : `patients`, `conversations`, `notes`, `utilisateurs`, `jetons`.
+
+⚠️ Ce fichier contient des données de santé : il est exclu de Git (`.gitignore`), ne jamais l'envoyer ni le publier. Pour de vrais patients : PostgreSQL hébergé en Suisse, chiffré et sauvegardé (le SQL de `src/assistant/stockage.py` s'adapte facilement).
+
+Le recueil fonctionne **sans LLM** (mode guidé : une question, une réponse interprétée). Le LLM viendra améliorer la compréhension des réponses libres, sans jamais décider du niveau d'urgence.
+
+
+### Données de démonstration (fictives)
+
+Deux étapes : Python **génère** des cas variés dans un fichier YAML, puis les **joue** dans le vrai assistant (questions, triage, agenda), comme des patients dans le chat.
+
+```bash
+python scripts/generer_cas_demo.py 50 --graine 42   # -> data/demo/cas_demo.yaml (modifiable à la main)
+python scripts/remplir_demo.py                      # joue le fichier -> data/patients.db
+python scripts/remplir_demo.py --vider              # efface tous les cas (garde les comptes)
+```
+
+Arrêter le serveur avant, le relancer après. Scénarios : cas simples, orange (enfant somnolent, intoxication, douleur 9/10…), rouge (douleur thoracique, AVC, anaphylaxie…), touristes en Valais (acceptés), touristes ailleurs (numéros seulement), personnes à l'étranger (112), en DE / FR / EN.
+## Structure du projet
+
+```
+assistant-preconsultation/
+├── config/
+│   ├── settings.yaml            # langue (de), LLM, orientation
+│   └── numeros_urgence.yaml     # 144, 112 et médecins de garde par canton
+├── data/
+│   ├── de/                      # allemand (langue par défaut)
+│   │   ├── script_recueil.yaml  # les questions, dans l'ordre, avec conditions
+│   │   └── textes.yaml          # messages, orientation, libellés de la fiche
+│   ├── fr/                      # français
+│   ├── en/                      # anglais (mêmes clés, testé automatiquement)
+│   ├── symptomes.yaml           # lexique des signes d'alerte (de + fr + en)
+│   ├── localites_principales.yaml   # grandes villes (repli)
+│   ├── regles_triage.yaml       # symptômes × valeurs → niveau, avec sources
+│   └── annuaire_etablissements.csv  # généré par scripts/, puis vérifié
+├── scripts/
+│   ├── construire_annuaire.py   # hôpitaux et cliniques de Suisse (OpenStreetMap)
+│   ├── construire_localites.py  # codes postaux de Suisse (swisstopo)
+│   └── reinitialiser_admin.py   # nouveau mot de passe pour « admin »
+├── src/assistant/
+│   ├── api.py                   # API FastAPI (routes patient publiques, routes équipe protégées)
+│   ├── service.py               # logique : conversations, fiches, agenda, statistiques, export
+│   ├── stockage.py              # base de données SQLite (patients, conversations, notes…)
+│   ├── auth.py                  # comptes, mots de passe, rôles, jetons
+│   ├── core/
+│   │   ├── conversation.py      # recueil guidé, interprétation des réponses
+│   │   ├── symptomes.py         # détection des symptômes (mots-clés, négations)
+│   │   ├── triage.py            # moteur de règles
+│   │   ├── orientation.py       # numéros + urgences les plus proches
+│   │   ├── fiche_medecin.py     # fiche pour le médecin
+│   │   ├── dossier.py           # dossier patient
+│   │   └── langue.py            # contenus multilingues
+│   ├── llm/                     # interface LLM (à brancher)
+│   └── canaux/telephone.py      # canal vocal (à venir)
+├── web/                         # interface React + TypeScript (Vite)
+│   └── src/
+│       ├── App.tsx              # navigation, connexion, langue, bouton 144 fixe
+│       ├── api.ts               # appels à l'API
+│       ├── i18n.ts / session.ts # textes DE/FR/EN, session de l'équipe
+│       └── components/          # PatientChat, Connexion, ArztDashboard, FicheDetail,
+│                                # AgendaEquipe, Statistiques, Administration
+└── tests/                       # triage, orientation, conversation, service
+```
+
+## Lancer le projet
+
+**1. L'API (Python 3.10+)**
+
+```bash
+pip install -r requirements.txt
+uvicorn assistant.api:app --reload --app-dir src
+```
+
+Documentation interactive de l'API : http://localhost:8000/docs
+
+**2. L'interface (Node.js 18+)**, dans un second terminal :
+
+```bash
+cd web
+npm install
+npm run dev
+```
+
+Puis ouvrir http://localhost:5173 (chat patient) et http://localhost:5173/#/arzt (espace de l'équipe : se connecter avec `admin` et le mot de passe affiché au premier démarrage du serveur).
+
+**3. Les données de localisation (une fois, avec internet)**
+
+Pour que l'assistant affiche les Notfallstationen les plus proches avec leur téléphone :
+
+```bash
+python scripts/construire_localites.py   # codes postaux -> localité, canton, position (swisstopo)
+python scripts/construire_annuaire.py    # hôpitaux et cliniques de Suisse (OpenStreetMap)
+```
+
+Sans ces fichiers, l'assistant reconnaît seulement les grandes villes et ne peut pas lister les hôpitaux. L'annuaire généré est à **vérifier** avant toute utilisation réelle.
+
+**Tests**
+
+```bash
+pytest
+```
+
+## Feuille de route
+
+**Fait**
+- [x] Moteur de triage par règles, testé
+- [x] Lexique des signes d'alerte (allemand, français, anglais) et règles fondées sur des sources suisses publiques
+- [x] Recueil guidé en allemand, français et anglais (fonctionne sans LLM)
+- [x] Boutons DE / FR / EN : changer de langue relance une conversation ; la vue médecin
+      s'affiche dans la langue choisie par le médecin (réponses du patient telles quelles,
+      badge de la langue du patient sur chaque cas)
+- [x] Orientation : 144 / 112, numéros complémentaires (143, 145), médecins de garde (VD, NE, VS, ZH)
+- [x] API FastAPI et interface React : chat patient + tableau de bord médecin
+- [x] Script de construction de l'annuaire des hôpitaux et cliniques suisses
+- [x] Solutions multiples sous forme de cartes (appel, itinéraire), localisation par code postal ou ville (avec relance)
+- [x] Choix d'un créneau de rappel et saisie vérifiée de la carte d'assurance
+- [x] Identité : nom, prénom, date de naissance (âge calculé automatiquement), e-mail vérifié
+- [x] Base de données (SQLite), dossier patient avec historique, notes et statuts
+- [x] Connexion de l'équipe avec rôles, agenda d'équipe, statistiques, export PDF / CSV
+- [x] Accès réservé (résidents assurés, touristes en Valais) ; 112 depuis l'étranger ; adresse pour tous
+- [ ] Production : PostgreSQL hébergé en Suisse, chiffré, sauvegardes, journal des accès (LPD)
+- [ ] Lien avec le logiciel de l'entreprise (API ou import), à voir avec le fournisseur
+
+**À faire**
+- [ ] Compléter les questions et les règles avec l'expérience terrain
+- [ ] **Faire valider toutes les règles par un médecin**
+- [ ] Brancher le LLM : compréhension des réponses libres, reformulation, confirmation des chiffres
+- [ ] Médecins de garde des autres cantons (BE, GE, BS, LU…)
+- [ ] Générer et vérifier l'annuaire (croisement avec la liste de l'OFSP)
+- [ ] Évaluation sur un grand jeu de scénarios fictifs : aucune urgence manquée
+- [ ] Canal téléphone (voix)
+- [ ] Italien
+
+## Références
+
+- Codes postaux : swisstopo, Amtliches Ortschaftenverzeichnis.
+- Numéros d'urgence : ch.ch ; médecins de garde : sites cantonaux (ex. vd.ch/centrale-sante).
+- Établissements : OpenStreetMap (API Overpass, licence ODbL : attribution obligatoire), à croiser avec les « Chiffres-clés des hôpitaux suisses » de l'OFSP (opendata.swiss).
+
+- SFMU, *FRENCH : French Emergency Nurses Classification in-Hospital triage*, v1.1 (2018).
+- SFMU, *Échelle de tri ARM* (assistants de régulation médicale, appels SAMU).
