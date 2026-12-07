@@ -25,7 +25,7 @@ from assistant.core.langue import traduire
 from assistant.core.localisation import Localisateur
 from assistant.core.orientation import (SourceEtablissements, etablissements_proches,
                                         message_orientation, options_orientation)
-from assistant.core.symptomes import DetecteurSymptomes
+from assistant.core.symptomes import DetecteurSymptomes, normaliser
 from assistant.core.triage import PRIORITAIRES, REGLE_AUCUN_SIGNE, MoteurTriage, ResultatTriage
 from assistant.llm.base import ClientLLM, LLMFactice
 
@@ -93,6 +93,8 @@ class Conversation:
         self._passes: set[str] = set()         # signes confirmés passés
         self._a_confirmer: set[str] = set()
         self._question_suspendue: dict | None = None
+        self._etape_actuel = "question"        # question -> (relance) -> relecture
+        self._relance_actuel = False
         # Fin d'échange non urgente : créneau de rappel, puis carte d'assurance
         self.agenda = agenda
         self.nombre_creneaux = nombre_creneaux
@@ -202,35 +204,101 @@ class Conversation:
 
     def _demander_si_actuel(self, signes: set[str], question: dict) -> Tour:
         self.phase = "actuel"
+        self._etape_actuel = "question"
+        self._relance_actuel = False
         self._a_confirmer = signes
         self._question_suspendue = question
-        libelles = ", ".join(sorted(traduire(self._libelles().get(s, s), self.langue) for s in signes))
-        return self._dire(self.textes["actuel"]["question"].format(symptomes=libelles))
+        return self._dire_avec_choix(self.textes["actuel"]["question"].format(symptomes=self._libelles_a_confirmer()),
+                                     ["present", "passe", "inconnu"])
+
+    def _libelles_a_confirmer(self) -> str:
+        return ", ".join(sorted(traduire(self._libelles().get(s, s), self.langue) for s in self._a_confirmer))
+
+    def _dire_avec_choix(self, message: str, cles: list[str]) -> Tour:
+        """Boutons à cliquer : la réponse n'est plus à formuler, donc plus d'ambiguïté."""
+        boutons = self.textes["actuel"]["boutons"]
+        self._noter("assistant", message)
+        return Tour(message, False, choix=[{"valeur": f"@{c}", "libelle": boutons[c]} for c in cles])
+
+    def _comprendre_actuel(self, texte: str) -> str | None:
+        """« Encore maintenant ? » -> "present", "passe" ou None (ambigu).
+
+        Les gens racontent souvent le DÉBUT au passé (« j'ai eu mal hier ») : un mot de
+        temps ne suffit jamais à conclure que c'est fini. « Passé » seulement si la réponse
+        le dit clairement et ne contient aucun indice que ça continue.
+        """
+        norm = normaliser(texte)
+        t = self.textes["actuel"]
+        encore = any(f" {normaliser(e).strip()} " in norm for e in t["encore"])
+        termine = any(f" {normaliser(e).strip()} " in norm for e in t["termine"])
+        if encore and not termine:
+            return "present"
+        if termine and not encore:
+            return "passe"
+        return None                                   # rien de clair, ou les deux à la fois
 
     def _tour_actuel(self, texte: str) -> Tour:
-        """Non -> signe « passé » (orange, la consultation continue). Oui ou pas clair -> 144."""
-        mots = set(re.findall(r"\w+", texte.lower()))
-        indices_passe = set(self.textes["non"]) | set(self.textes["actuel"].get("passe", []))
-        oui = bool(mots & set(self.textes["oui"]))
-        passe = bool(mots & indices_passe) and not oui
-        if not passe and not oui:                     # pas clair pour les mots-clés : le LLM aide
-            try:
-                libelles = [traduire(self._libelles().get(s, s), self.langue) for s in self._a_confirmer]
-                passe = self.llm.symptome_actuel(texte, libelles, self.langue) == "passe"
-            except Exception:
-                passe = False                         # dans le doute : 144
+        """Encore là -> 144. Terminé -> relecture (« plus du tout, c'est bien ça ? »), puis orange.
+        Ambigu -> le LLM aide ; sinon on redemande UNE fois avec des boutons ; toujours ambigu -> 144."""
+        if self._etape_actuel == "relecture":
+            return self._tour_relecture(texte)
+        bouton = texte.strip()
+        if bouton in ("@present", "@passe", "@inconnu"):
+            etat = bouton[1:]
+        else:
+            etat = self._comprendre_actuel(texte)
+            if etat is None:
+                try:
+                    etat = self.llm.symptome_actuel(texte, [self._libelles_a_confirmer()], self.langue)
+                except Exception:
+                    etat = None
+        if etat is None and not self._relance_actuel:
+            self._relance_actuel = True
+            return self._dire_avec_choix(self.textes["actuel"]["relance"], ["present", "passe", "inconnu"])
+        if etat != "passe":                           # encore là, « je ne sais pas », ou ambigu : 144
+            return self._confirmer_present()
+        # Avant de baisser le niveau : relecture, comme on relit un chiffre au téléphone
+        self._etape_actuel = "relecture"
+        return self._dire_avec_choix(
+            self.textes["actuel"]["relecture"].format(symptomes=self._libelles_a_confirmer()),
+            ["confirme", "encore"])
+
+    def _tour_relecture(self, texte: str) -> Tour:
+        """Seul un « oui, plus du tout » clair fait passer en orange. Tout le reste : 144."""
+        reponse = texte.strip()
+        if reponse in ("@confirme", "@encore"):
+            confirme = reponse == "@confirme"
+        else:
+            # Ici « oui » veut dire « oui, c'est bien terminé » : on cherche donc un oui, sans
+            # « non » ni indice que ça continue (« encore », « toujours »… hors oui/non).
+            mots = set(re.findall(r"\w+", texte.lower()))
+            norm = normaliser(texte)
+            oui_non = set(self.textes["oui"]) | set(self.textes["non"])
+            continue_ = any(f" {normaliser(e).strip()} " in norm
+                            for e in self.textes["actuel"]["encore"] if e not in oui_non)
+            confirme = bool(mots & set(self.textes["oui"])) and not mots & set(self.textes["non"]) \
+                and not continue_
+        if not confirme:
+            return self._confirmer_present()
         self.phase = "recueil"
         signes, self._a_confirmer = self._a_confirmer, set()
-        if not passe:
-            self._confirmes |= signes
-            self.triage = self.moteur.evaluer(self.dossier)
-            return self._terminer()
         self._passes |= signes
         self.dossier.symptomes = (self.dossier.symptomes - signes) | {f"{s}_passe" for s in signes}
         self.triage = self.moteur.evaluer(self.dossier)
         if self.triage.niveau == "rouge":            # un autre signe impose quand même le 144
             return self._terminer()
-        return self._suite(self._question_suspendue)
+        # Filet de sécurité : la consigne « si ça revient, 144 » est donnée tout de suite
+        filet = self.textes["actuel"]["filet"].format(urgence=self._urgence())
+        tour = self._suite(self._question_suspendue)
+        tour.message = f"{filet}\n\n{tour.message}"
+        return tour
+
+    def _confirmer_present(self) -> Tour:
+        self.phase = "recueil"
+        self._confirmes |= self._a_confirmer
+        self._a_confirmer = set()
+        self.triage = self.moteur.evaluer(self.dossier)
+        return self._terminer()
 
     # -- Fiche pour le médecin ------------------------------------------------------
     def _libelles(self) -> dict:

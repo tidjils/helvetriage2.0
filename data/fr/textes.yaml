@@ -35,8 +35,23 @@ alerte_numero: "Appelez aussi maintenant le {numero} ({libelle})."
 suivi_rouge: "Notre équipe médicale est informée et vous rappellera ensuite au {telephone} pour le suivi."
 
 actuel:
-  question: "Pour être sûr de bien vous orienter : « {symptomes} », est-ce que c'est en ce moment ? (Oui/Non)"
-  passe: [plus, passe, passee, hier, avant, termine, fini, avait]
+  question: "Pour bien vous orienter : « {symptomes} », l'avez-vous ENCORE en ce moment, même un peu ?"
+  relance: "Je veux être sûr de bien comprendre. Choisissez la réponse qui correspond :"
+  relecture: "Je résume pour être sûr : en ce moment, vous n'avez PLUS DU TOUT « {symptomes} ». C'est bien ça ?"
+  filet: "D'accord. Si ça revient, même un peu, ou si ça s'aggrave : appelez immédiatement le {urgence}."
+  boutons:
+    present: "Oui, encore maintenant"
+    passe: "Non, c'est complètement terminé"
+    inconnu: "Je ne sais pas"
+    confirme: "Oui, plus du tout"
+    encore: "Non, j'en ai encore un peu"
+  # Les gens parlent souvent au passé du DÉBUT (« j'ai eu mal hier ») : un mot de temps
+  # (hier, avant, depuis…) ne veut pas dire que c'est fini. Seules des tournures claires comptent.
+  # « j'ai plus mal » sans « ne » est ambigu (plus = davantage ?) : on redemande.
+  encore: ["oui", encore, toujours, continue, pire, empire, augmente, plus mal qu, encore plus,
+           revient, recommence, j ai mal, ca fait mal]
+  termine: ["non", n ai plus, n a plus, n ai plus rien, c est passe, c est fini, c est termine,
+            completement termine, ca s est arrete, ca a disparu, disparu, plus rien, c est parti]
 
 creneau:
   question: "Merci pour vos réponses. Quand le médecin doit-il vous rappeler ? Choisissez un créneau :"

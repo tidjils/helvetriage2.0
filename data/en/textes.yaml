@@ -36,8 +36,20 @@ alerte_numero: "Please also call now: {numero} ({libelle})."
 suivi_rouge: "Our medical team has been informed and will call you back afterwards on {telephone} to follow up."
 
 actuel:
-  question: "To be sure I direct you correctly: «{symptomes}», is this happening right now? (Yes/No)"
-  passe: [anymore, longer, gone, yesterday, earlier, was, had, stopped]
+  question: "To direct you correctly: «{symptomes}», do you STILL have this right now, even a little?"
+  relance: "I want to be sure I understand you. Please choose the answer that fits:"
+  relecture: "Let me check: right now you have NO «{symptomes}» AT ALL. Is that right?"
+  filet: "All right. If it comes back, even a little, or gets worse: call {urgence} immediately."
+  boutons:
+    present: "Yes, still now"
+    passe: "No, it is completely over"
+    inconnu: "I don't know"
+    confirme: "Yes, none at all"
+    encore: "No, I still have a little"
+  # People often describe the START in the past (« I had pain yesterday »): time words
+  # (yesterday, since…) do not mean it is over. Only clear phrases count.
+  encore: ["yes", still, worse, ongoing, continuing, keeps, again, it hurts]
+  termine: ["no", not anymore, no longer, gone, stopped, it s over, went away, disappeared, all gone]
 
 creneau:
   question: "Thank you for your answers. When should the doctor call you back? Please choose a time:"

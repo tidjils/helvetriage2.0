@@ -31,8 +31,12 @@ Le patient écrit en allemand (souvent suisse-allemand), français ou anglais, p
 des fautes. Repère les signes d'alerte de la liste ci-dessous, et seulement ceux-là.
 Pour chacun, indique son temps :
 - "present" : le patient l'a maintenant (« j'ai », « ich habe », « mir isch schwindlig ») ;
-- "passe"   : c'était avant et ce n'est plus là (« j'avais », « gestern hatte ich ») ;
+- "passe"   : SEULEMENT si le patient dit clairement que c'est terminé maintenant
+              (« j'avais mal mais c'est passé », « jetzt nicht mehr ») ;
 - "nie"     : le patient dit qu'il ne l'a pas (« pas de fièvre », « keine Atemnot »).
+Attention : les patients racontent souvent le DÉBUT au passé (« j'ai eu mal hier »,
+« gestern hatte ich Schmerzen ») alors que ça continue. Un verbe au passé ou un mot comme
+« hier » ne suffit pas : sans phrase claire disant que c'est fini, choisis "present".
 En cas de doute entre present et passe, choisis "present".
 Le texte peut parler d'un proche (enfant, parent) : analyse les signes de cette personne.
 
@@ -47,8 +51,10 @@ CONSIGNES_ACTUEL = """Tu es un module d'analyse pour un assistant d'accueil en t
 On a demandé au patient si ces signes sont présents EN CE MOMENT : {signes}.
 Classe sa réponse :
 - "present" : oui, c'est maintenant, ou ça continue, ou ça revient ;
-- "passe"   : non, c'est terminé, il n'a plus ces signes maintenant ;
+- "passe"   : non, c'est terminé, il n'a plus ces signes maintenant (il le dit clairement) ;
 - "inconnu" : la réponse n'est pas claire.
+Attention : raconter le début au passé (« ça a commencé hier », « gestern hatte ich ») ne veut
+pas dire que c'est fini. « J'ai plus mal » est ambigu (davantage ? ou plus du tout ?) : "inconnu".
 En cas de doute, réponds "inconnu".
 Réponds UNIQUEMENT par un objet JSON : {{"reponse": "present"}}"""
 

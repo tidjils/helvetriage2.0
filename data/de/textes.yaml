@@ -35,8 +35,20 @@ alerte_numero: "Rufen Sie jetzt auch an: {numero} ({libelle})."
 suivi_rouge: "Unser medizinisches Team ist informiert und ruft Sie danach unter {telephone} für die Nachkontrolle zurück."
 
 actuel:
-  question: "Damit ich Sie richtig weiterleite: «{symptomes}», ist das jetzt im Moment so? (Ja/Nein)"
-  passe: [mehr, vorbei, gestern, vorher, war, hatte, weg]
+  question: "Damit ich Sie richtig weiterleite: «{symptomes}», haben Sie das JETZT NOCH, auch nur ein wenig?"
+  relance: "Ich möchte sicher sein, dass ich Sie richtig verstehe. Bitte wählen Sie die passende Antwort:"
+  relecture: "Ich fasse zusammen: Im Moment haben Sie «{symptomes}» ÜBERHAUPT NICHT MEHR. Stimmt das?"
+  filet: "Gut. Wenn es wiederkommt, auch nur ein wenig, oder schlimmer wird: rufen Sie sofort die {urgence} an."
+  boutons:
+    present: "Ja, jetzt noch"
+    passe: "Nein, ganz vorbei"
+    inconnu: "Ich weiss es nicht"
+    confirme: "Ja, überhaupt nicht mehr"
+    encore: "Nein, ich habe es noch ein wenig"
+  # « gestern hatte ich » beschreibt oft nur den BEGINN : Zeitwörter (gestern, seit…) heissen nicht « vorbei ».
+  encore: ["ja", noch, immer noch, schlimmer, dauert an, weiterhin, wieder, tut weh, habe schmerzen,
+           hab schmerzen]
+  termine: ["nein", nicht mehr, vorbei, ganz vorbei, aufgehoert, verschwunden, nichts mehr, ist weg]
 
 creneau:
   question: "Danke für Ihre Angaben. Wann soll die Ärztin oder der Arzt Sie zurückrufen? Bitte wählen Sie einen Termin:"

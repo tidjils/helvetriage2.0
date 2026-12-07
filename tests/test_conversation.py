@@ -90,7 +90,8 @@ def test_douleur_thoracique_detectee_des_le_motif(conversation):
     conversation.repondre("Ja")
     conversation.repondre("079 123 45 67")         # téléphone
     tour = conversation.repondre("Starke Brustschmerzen, es drückt und strahlt in den linken Arm")
-    assert "jetzt im Moment" in tour.message           # vérification : est-ce en ce moment ?
+    assert "JETZT NOCH" in tour.message                 # vérification : encore maintenant ?
+    assert [c["valeur"] for c in tour.choix] == ["@present", "@passe", "@inconnu"]   # boutons
     tour = conversation.repondre("ja")
     assert tour.terminee and tour.niveau == "rouge" and "144" in tour.message
     assert "0791234567" in tour.message                   # suivi : l'équipe rappelle ensuite
@@ -373,9 +374,12 @@ def _douleur(conversation, texte="Ich hatte Brustschmerzen"):
 
 def test_douleur_passee_devient_orange_et_la_consultation_continue(conversation):
     tour = _douleur(conversation)
-    assert "jetzt im Moment" in tour.message
-    tour = conversation.repondre("nein, das war gestern")
+    assert "JETZT NOCH" in tour.message
+    tour = conversation.repondre("nein, ganz vorbei")
+    assert "ÜBERHAUPT NICHT MEHR" in tour.message         # relecture avant de baisser le niveau
+    tour = conversation.repondre("@confirme")
     assert not tour.terminee                              # pas de 144 : la consultation continue
+    assert "wiederkommt" in tour.message                  # filet de sécurité : si ça revient, 144
     assert "15 Minuten" in tour.message and "in der Schweiz" in tour.message
     assert conversation.triage.niveau == "orange"
     assert "Schmerzen / Druck in der Brust (nicht mehr vorhanden)" in conversation.fiche()["symptomes"]
@@ -384,12 +388,15 @@ def test_douleur_passee_devient_orange_et_la_consultation_continue(conversation)
 def test_reponse_pas_claire_144(conversation):
     _douleur(conversation)
     tour = conversation.repondre("weiss nicht genau")
-    assert tour.terminee and tour.niveau == "rouge"      # dans le doute : 144
+    assert not tour.terminee and tour.choix                # on redemande une fois, avec des boutons
+    tour = conversation.repondre("hmm")
+    assert tour.terminee and tour.niveau == "rouge"      # toujours pas clair : 144
 
 
 def test_douleur_passee_mentionnee_a_nouveau_reste_passee(conversation):
     _douleur(conversation)
     conversation.repondre("nein")
+    conversation.repondre("ja, stimmt")                   # relecture confirmée
     tour = repondre_jusqua(conversation, {"remarques": "wie gesagt, Brustschmerzen gestern"})
     assert tour.niveau == "orange"                       # pas de nouvelle question, pas de 144
 
@@ -406,3 +413,59 @@ def test_telephone_valide_et_refus(conversation):
     assert "unvollständig" in tour.message
     conversation.repondre("+41 79 123 45 67")
     assert conversation.dossier.telephone == "+41791234567"
+
+
+
+# -- Ambiguïtés : on parle souvent du DÉBUT au passé ------------------------------------
+@pytest.mark.parametrize("langue, reponse, attendu", [
+    ("fr", "ça a commencé hier et j'ai encore mal", "144"),
+    ("fr", "j'ai plus mal qu'hier", "144"),                 # « plus » = davantage
+    ("fr", "hier", "redemande"),                            # un mot de temps ne dit pas « fini »
+    ("fr", "ça va mieux", "redemande"),                     # mieux, mais encore là ?
+    ("fr", "je n'ai plus mal", "relecture"),
+    ("fr", "@inconnu", "144"),                              # bouton « je ne sais pas »
+    ("de", "Es hat gestern angefangen und ist immer noch da", "144"),
+    ("de", "Seit gestern, war schlimmer", "144"),
+    ("de", "gestern", "redemande"),
+    ("de", "nein, jetzt nicht mehr", "relecture"),
+    ("en", "it started yesterday and I still have it", "144"),
+    ("en", "I had it yesterday", "redemande"),
+    ("en", "no, it's gone now", "relecture"),
+])
+def test_reponses_ambigues(langue, reponse, attendu):
+    script, textes = charger_contenus(langue)
+    c = Conversation(MoteurTriage(RACINE / "data" / "regles_triage.yaml"), script, textes,
+                     charger_numeros(RACINE / "config" / "numeros_urgence.yaml"), langue,
+                     detecteur=DetecteurSymptomes(RACINE / "data" / "symptomes.yaml"))
+    c.demarrer()
+    c.repondre({"fr": "oui", "de": "ja", "en": "yes"}[langue])
+    c.repondre("079 123 45 67")
+    c.repondre({"fr": "j'ai eu mal à la poitrine", "de": "Ich hatte Brustschmerzen", "en": "I had chest pain"}[langue])
+    tour = c.repondre(reponse)
+    if attendu == "144":
+        assert tour.terminee and tour.niveau == "rouge"
+    elif attendu == "redemande":
+        assert c.phase == "actuel" and c._etape_actuel == "question" and tour.choix
+    else:
+        assert c.phase == "actuel" and c._etape_actuel == "relecture"
+
+
+@pytest.mark.parametrize("reponse, attendu", [
+    ("ja, stimmt", "orange"), ("@confirme", "orange"),
+    ("ja, aber es tut noch ein bisschen weh", "144"), ("nein", "144"), ("@encore", "144"), ("hmm", "144"),
+])
+def test_relecture(conversation, reponse, attendu):
+    _douleur(conversation)
+    conversation.repondre("@passe")
+    tour = conversation.repondre(reponse)
+    if attendu == "144":
+        assert tour.terminee and tour.niveau == "rouge"
+    else:
+        assert not tour.terminee and conversation.triage.niveau == "orange"
+
+
+def test_relecture_non_144(conversation):
+    _douleur(conversation)
+    conversation.repondre("@passe")
+    tour = conversation.repondre("@encore")              # « non, j'en ai encore un peu »
+    assert tour.terminee and tour.niveau == "rouge"

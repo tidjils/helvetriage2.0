@@ -127,15 +127,18 @@ def test_llm_en_panne_les_mots_cles_suffisent():
 def test_reponse_pas_claire_comprise_par_le_llm_comme_passee():
     c = conversation(LLMTest(actuel="passe"))
     debut(c, "j'ai eu mal à la poitrine")
-    tour = c.repondre("là ça va mieux")                   # aucun mot-clé oui/non/passé
+    tour = c.repondre("là ça va mieux")                   # aucun mot-clé clair : le LLM comprend « passé »
+    assert c._etape_actuel == "relecture"                 # mais on relit quand même avant de baisser
+    tour = c.repondre("@confirme")
     assert not tour.terminee and c.triage.niveau == "orange"
 
 
 def test_reponse_pas_claire_et_llm_hesitant_144():
     c = conversation(LLMTest(actuel=None))
     debut(c, "j'ai eu mal à la poitrine")
-    tour = c.repondre("là ça va mieux")
-    assert tour.terminee and tour.niveau == "rouge"       # dans le doute : 144
+    c.repondre("là ça va mieux")                          # ambigu, LLM hésitant : on redemande
+    tour = c.repondre("bof")
+    assert tour.terminee and tour.niveau == "rouge"       # toujours ambigu : 144
 
 
 def test_oui_explicite_le_llm_ne_peut_pas_annuler_le_144():
