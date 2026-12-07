@@ -376,8 +376,6 @@ def test_douleur_passee_devient_orange_et_la_consultation_continue(conversation)
     tour = _douleur(conversation)
     assert "JETZT NOCH" in tour.message
     tour = conversation.repondre("nein, ganz vorbei")
-    assert "ÜBERHAUPT NICHT MEHR" in tour.message         # relecture avant de baisser le niveau
-    tour = conversation.repondre("@confirme")
     assert not tour.terminee                              # pas de 144 : la consultation continue
     assert "wiederkommt" in tour.message                  # filet de sécurité : si ça revient, 144
     assert "15 Minuten" in tour.message and "in der Schweiz" in tour.message
@@ -396,7 +394,6 @@ def test_reponse_pas_claire_144(conversation):
 def test_douleur_passee_mentionnee_a_nouveau_reste_passee(conversation):
     _douleur(conversation)
     conversation.repondre("nein")
-    conversation.repondre("ja, stimmt")                   # relecture confirmée
     tour = repondre_jusqua(conversation, {"remarques": "wie gesagt, Brustschmerzen gestern"})
     assert tour.niveau == "orange"                       # pas de nouvelle question, pas de 144
 
@@ -422,15 +419,15 @@ def test_telephone_valide_et_refus(conversation):
     ("fr", "j'ai plus mal qu'hier", "144"),                 # « plus » = davantage
     ("fr", "hier", "redemande"),                            # un mot de temps ne dit pas « fini »
     ("fr", "ça va mieux", "redemande"),                     # mieux, mais encore là ?
-    ("fr", "je n'ai plus mal", "relecture"),
+    ("fr", "je n'ai plus mal", "orange"),
     ("fr", "@inconnu", "144"),                              # bouton « je ne sais pas »
     ("de", "Es hat gestern angefangen und ist immer noch da", "144"),
     ("de", "Seit gestern, war schlimmer", "144"),
     ("de", "gestern", "redemande"),
-    ("de", "nein, jetzt nicht mehr", "relecture"),
+    ("de", "nein, jetzt nicht mehr", "orange"),
     ("en", "it started yesterday and I still have it", "144"),
     ("en", "I had it yesterday", "redemande"),
-    ("en", "no, it's gone now", "relecture"),
+    ("en", "no, it's gone now", "orange"),
 ])
 def test_reponses_ambigues(langue, reponse, attendu):
     script, textes = charger_contenus(langue)
@@ -445,27 +442,6 @@ def test_reponses_ambigues(langue, reponse, attendu):
     if attendu == "144":
         assert tour.terminee and tour.niveau == "rouge"
     elif attendu == "redemande":
-        assert c.phase == "actuel" and c._etape_actuel == "question" and tour.choix
-    else:
-        assert c.phase == "actuel" and c._etape_actuel == "relecture"
-
-
-@pytest.mark.parametrize("reponse, attendu", [
-    ("ja, stimmt", "orange"), ("@confirme", "orange"),
-    ("ja, aber es tut noch ein bisschen weh", "144"), ("nein", "144"), ("@encore", "144"), ("hmm", "144"),
-])
-def test_relecture(conversation, reponse, attendu):
-    _douleur(conversation)
-    conversation.repondre("@passe")
-    tour = conversation.repondre(reponse)
-    if attendu == "144":
-        assert tour.terminee and tour.niveau == "rouge"
-    else:
-        assert not tour.terminee and conversation.triage.niveau == "orange"
-
-
-def test_relecture_non_144(conversation):
-    _douleur(conversation)
-    conversation.repondre("@passe")
-    tour = conversation.repondre("@encore")              # « non, j'en ai encore un peu »
-    assert tour.terminee and tour.niveau == "rouge"
+        assert c.phase == "actuel" and tour.choix
+    else:                                                 # « terminé » : orange, on continue
+        assert not tour.terminee and c.triage.niveau == "orange"

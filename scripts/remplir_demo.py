@@ -36,10 +36,7 @@ def jouer(service: ServiceConversations, cas: dict) -> str:
             service.envoyer(ident, "1")
         elif conversation.phase == "actuel":                 # boutons « encore maintenant ? »
             passe = str(cas["reponses"].get("actuel", "")).lower() in ("nein", "non", "no")
-            if conversation._etape_actuel == "relecture":
-                service.envoyer(ident, "@confirme" if passe else "@encore")
-            else:
-                service.envoyer(ident, "@passe" if passe else "@present")
+            service.envoyer(ident, "@passe" if passe else "@present")
         elif conversation.phase == "carte":
             service.envoyer(ident, str(cas.get("carte", "nicht dabei")))
         else:

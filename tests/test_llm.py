@@ -128,8 +128,6 @@ def test_reponse_pas_claire_comprise_par_le_llm_comme_passee():
     c = conversation(LLMTest(actuel="passe"))
     debut(c, "j'ai eu mal à la poitrine")
     tour = c.repondre("là ça va mieux")                   # aucun mot-clé clair : le LLM comprend « passé »
-    assert c._etape_actuel == "relecture"                 # mais on relit quand même avant de baisser
-    tour = c.repondre("@confirme")
     assert not tour.terminee and c.triage.niveau == "orange"
 
 

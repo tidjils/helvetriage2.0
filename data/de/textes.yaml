@@ -37,14 +37,11 @@ suivi_rouge: "Unser medizinisches Team ist informiert und ruft Sie danach unter 
 actuel:
   question: "Damit ich Sie richtig weiterleite: «{symptomes}», haben Sie das JETZT NOCH, auch nur ein wenig?"
   relance: "Ich möchte sicher sein, dass ich Sie richtig verstehe. Bitte wählen Sie die passende Antwort:"
-  relecture: "Ich fasse zusammen: Im Moment haben Sie «{symptomes}» ÜBERHAUPT NICHT MEHR. Stimmt das?"
   filet: "Gut. Wenn es wiederkommt, auch nur ein wenig, oder schlimmer wird: rufen Sie sofort die {urgence} an."
   boutons:
     present: "Ja, jetzt noch"
     passe: "Nein, ganz vorbei"
     inconnu: "Ich weiss es nicht"
-    confirme: "Ja, überhaupt nicht mehr"
-    encore: "Nein, ich habe es noch ein wenig"
   # « gestern hatte ich » beschreibt oft nur den BEGINN : Zeitwörter (gestern, seit…) heissen nicht « vorbei ».
   encore: ["ja", noch, immer noch, schlimmer, dauert an, weiterhin, wieder, tut weh, habe schmerzen,
            hab schmerzen]

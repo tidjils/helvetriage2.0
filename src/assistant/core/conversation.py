@@ -93,7 +93,6 @@ class Conversation:
         self._passes: set[str] = set()         # signes confirmés passés
         self._a_confirmer: set[str] = set()
         self._question_suspendue: dict | None = None
-        self._etape_actuel = "question"        # question -> (relance) -> relecture
         self._relance_actuel = False
         # Fin d'échange non urgente : créneau de rappel, puis carte d'assurance
         self.agenda = agenda
@@ -204,7 +203,6 @@ class Conversation:
 
     def _demander_si_actuel(self, signes: set[str], question: dict) -> Tour:
         self.phase = "actuel"
-        self._etape_actuel = "question"
         self._relance_actuel = False
         self._a_confirmer = signes
         self._question_suspendue = question
@@ -238,10 +236,8 @@ class Conversation:
         return None                                   # rien de clair, ou les deux à la fois
 
     def _tour_actuel(self, texte: str) -> Tour:
-        """Encore là -> 144. Terminé -> relecture (« plus du tout, c'est bien ça ? »), puis orange.
+        """Encore là ou « je ne sais pas » -> 144. Terminé -> orange, la consultation continue.
         Ambigu -> le LLM aide ; sinon on redemande UNE fois avec des boutons ; toujours ambigu -> 144."""
-        if self._etape_actuel == "relecture":
-            return self._tour_relecture(texte)
         bouton = texte.strip()
         if bouton in ("@present", "@passe", "@inconnu"):
             etat = bouton[1:]
@@ -255,30 +251,7 @@ class Conversation:
         if etat is None and not self._relance_actuel:
             self._relance_actuel = True
             return self._dire_avec_choix(self.textes["actuel"]["relance"], ["present", "passe", "inconnu"])
-        if etat != "passe":                           # encore là, « je ne sais pas », ou ambigu : 144
-            return self._confirmer_present()
-        # Avant de baisser le niveau : relecture, comme on relit un chiffre au téléphone
-        self._etape_actuel = "relecture"
-        return self._dire_avec_choix(
-            self.textes["actuel"]["relecture"].format(symptomes=self._libelles_a_confirmer()),
-            ["confirme", "encore"])
-
-    def _tour_relecture(self, texte: str) -> Tour:
-        """Seul un « oui, plus du tout » clair fait passer en orange. Tout le reste : 144."""
-        reponse = texte.strip()
-        if reponse in ("@confirme", "@encore"):
-            confirme = reponse == "@confirme"
-        else:
-            # Ici « oui » veut dire « oui, c'est bien terminé » : on cherche donc un oui, sans
-            # « non » ni indice que ça continue (« encore », « toujours »… hors oui/non).
-            mots = set(re.findall(r"\w+", texte.lower()))
-            norm = normaliser(texte)
-            oui_non = set(self.textes["oui"]) | set(self.textes["non"])
-            continue_ = any(f" {normaliser(e).strip()} " in norm
-                            for e in self.textes["actuel"]["encore"] if e not in oui_non)
-            confirme = bool(mots & set(self.textes["oui"])) and not mots & set(self.textes["non"]) \
-                and not continue_
-        if not confirme:
+        if etat != "passe":
             return self._confirmer_present()
         self.phase = "recueil"
         signes, self._a_confirmer = self._a_confirmer, set()
@@ -287,7 +260,7 @@ class Conversation:
         self.triage = self.moteur.evaluer(self.dossier)
         if self.triage.niveau == "rouge":            # un autre signe impose quand même le 144
             return self._terminer()
-        # Filet de sécurité : la consigne « si ça revient, 144 » est donnée tout de suite
+        # Filet de sécurité (une phrase, pas une question) : si ça revient, 144
         filet = self.textes["actuel"]["filet"].format(urgence=self._urgence())
         tour = self._suite(self._question_suspendue)
         tour.message = f"{filet}\n\n{tour.message}"
