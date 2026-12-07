@@ -470,3 +470,110 @@ symptomes:
     fr: [malformation cardiaque, maladie cardiaque, maladie renale, insuffisance renale, maladie metabolique]
     en: [heart defect, heart condition, kidney disease, metabolic disease]
 
+
+  # ===========================================================================
+  #  Ajouts (déc. 2026, 2e série) : situations fréquentes au téléphone
+  #  (voir data/regles_triage.yaml pour les sources)
+  # ===========================================================================
+  fourmillements_un_cote:
+    libelle: {de: "Kribbeln / Taubheit auf einer Seite", fr: "Fourmillements / engourdissement d'un côté",
+              en: "Tingling / numbness on one side"}
+    de: [kribbeln auf einer seite, kribbelt auf einer seite, einseitiges kribbeln, kribbeln im linken arm,
+         kribbeln im rechten arm, kribbeln in der linken hand, kribbeln in der rechten hand,
+         halbe gesicht taub, gesichtshaelfte taub, gesichtshaelfte kribbelt, linke seite taub, rechte seite taub,
+         linke seite kribbelt, rechte seite kribbelt]
+    fr: [fourmillements d un cote, fourmille d un cote, fourmis d un cote, fourmillements dans le bras gauche,
+         fourmillements dans le bras droit, fourmis dans le bras gauche, fourmis dans le bras droit,
+         picotements d un cote, moitie du visage engourdie, la moitie du visage, cote gauche engourdi,
+         cote droit engourdi, tout le cote gauche, tout le cote droit]
+    en: [tingling on one side, pins and needles on one side, tingling in my left arm, tingling in my right arm,
+         one side of my face is numb, half my face is numb, left side is numb, right side is numb]
+
+  palpitations:
+    libelle: {de: "Herzrasen / unregelmässiger Puls", fr: "Palpitations / pouls irrégulier",
+              en: "Palpitations / irregular pulse"}
+    de: [herzrasen, herzstolpern, herzklopfen, herz rast, herz stolpert, unregelmaessiger puls, puls unregelmaessig, puls ist unregelmaessig, herz schlaegt unregelmaessig,
+         puls ist sehr hoch, puls rast, rhythmusstoerung, vorhofflimmern]
+    fr: [palpitation, coeur qui bat vite, coeur bat vite, coeur bat tres vite, coeur bat trop vite, coeur bat super vite, coeur qui s emballe, coeur s emballe,
+         coeur bat irregulier, bat pas regulier, coeur bat de maniere irreguliere, pouls irregulier, pouls tres rapide, tachycard,
+         arythmie, coeur qui saute, coeur qui cogne]
+    en: [palpitation, heart racing, racing heart, heart is racing, irregular heartbeat, irregular pulse,
+         heart skipping, heart is pounding, heart pounding, fluttering in my chest, afib]
+
+  douleur_mollet:
+    libelle: {de: "Schmerzhafte / geschwollene Wade (ein Bein)", fr: "Mollet douloureux / jambe gonflée (un côté)",
+              en: "Painful / swollen calf (one leg)"}
+    de: [wade geschwollen, geschwollene wade, wade tut weh, schmerzen in der wade, wadenschmerz, wade ist heiss,
+         bein ist geschwollen, geschwollenes bein, ein bein geschwollen, thrombose]
+    fr: [mollet gonfle, mollet est gonfle, mollet douloureux, mal au mollet, douleur au mollet, douleur dans le mollet, mollet chaud,
+         mollet rouge, jambe gonflee, une jambe gonflee, phlebite, thrombose]
+    en: [swollen calf, calf pain, calf hurts, pain in my calf, calf is swollen, swollen leg, one leg is swollen, blood clot in my leg,
+         dvt]
+
+  operation_recente:
+    libelle: {de: "Kürzlich operiert", fr: "Opération récente", en: "Recent surgery"}
+    contexte: true        # aussi repéré dans les antécédents ; jamais « opération » seul (ancienne opération)
+    de: [frisch operiert, vor kurzem operiert, kuerzlich operiert, letzte woche operiert, nach der operation,
+         seit der operation, aus dem spital entlassen, aus dem krankenhaus entlassen]
+    fr: [vient d etre opere, viens d etre opere, ete opere, ete operee, opere il y a, operee il y a, operation il y a, opere la semaine,
+         operee la semaine, apres l operation, depuis l operation, sorti de l hopital, sortie de l hopital, post op]
+    en: [after surgery, after the operation, since surgery, since the operation, recent surgery, just had surgery,
+         had surgery last, surgery last week, post op, discharged from hospital]
+
+  gorge_bloquee:
+    libelle: {de: "Kann nicht schlucken / Hals geht zu", fr: "N'arrive plus à avaler / gorge qui se ferme",
+              en: "Can't swallow / throat closing"}
+    de: [kann nicht schlucken, kann nicht mehr schlucken, kann nichts mehr schlucken, sabbert, speichel laeuft,
+         hals schnuert zu, hals zugeschnuert, hals geht zu, pfeifen beim einatmen, stridor]
+    fr: [arrive pas a avaler, arrive plus a avaler, peux pas avaler, peux plus avaler, peut plus avaler,
+         ne peut plus avaler, bave, gorge qui se ferme, gorge se ferme, gorge bloquee, gorge fermee,
+         sifflement en inspirant, stridor]
+    en: [can t swallow, cannot swallow, unable to swallow, drooling, throat closing, throat feels blocked,
+         throat is blocked, stridor]
+
+  ventre_dur:
+    libelle: {de: "Harter / geschwollener Bauch", fr: "Ventre dur / gonflé", en: "Hard / swollen tummy"}
+    de: [harter bauch, bauch ist hart, bauch ganz hart, bauch ist geschwollen, geschwollener bauch, bauch geschwollen]
+    fr: [ventre dur, ventre tout dur, ventre est dur, ventre gonfle et dur, ventre tres gonfle, ventre tout gonfle]
+    en: [hard tummy, hard belly, tummy is hard, belly is hard, swollen tummy, swollen belly, distended]
+
+  occlusion:
+    libelle: {de: "Kein Stuhlgang und keine Winde", fr: "Ni selles ni gaz", en: "Can't poo or fart"}
+    de: [kein stuhlgang und keine winde, keinen stuhlgang und keine winde, keine winde und kein stuhlgang, kann weder stuhlgang noch winde,
+         keine blaehungen mehr und kein stuhlgang]
+    fr: [ni selles ni gaz, pas de selles ni de gaz, pas de selles et pas de gaz, plus de gaz ni de selles,
+         plus de selles ni de gaz, ne peut plus aller a selle ni pet]
+    en: [can t poo or fart, cannot poo or fart, no poo or wind, not passing wind or stool]
+
+  urines_diminuees:
+    libelle: {de: "Kaum noch Urin", fr: "Urine très peu ou plus", en: "Peeing very little or not at all"}
+    de: [kaum urin, fast kein urin, wenig urin, pinkelt kaum, uriniert kaum, kaum wasser gelassen,
+         seit gestern nicht mehr gepinkelt, den ganzen tag nicht gepinkelt]
+    fr: [urine tres peu, presque plus pipi, urine presque plus, n urine presque plus, n urine plus, presque plus d urine,
+         tres peu d urine, pas urine de la journee, pas urine depuis, pas fait pipi de la journee]
+    en: [peeing very little, hardly peeing, barely peeing, haven t peed all day, not peed all day,
+         very little urine, hardly any urine]
+
+  sueurs_nocturnes:
+    libelle: {de: "Nachtschweiss", fr: "Sueurs nocturnes", en: "Night sweats"}
+    de: [nachtschweiss, schwitze nachts, schwitzt nachts, nachts nass geschwitzt, nassgeschwitzt aufgewacht]
+    fr: [sueurs nocturnes, transpire la nuit, transpire beaucoup la nuit, draps trempes, trempe de sueur la nuit,
+         sueurs la nuit]
+    en: [night sweats, sweating at night, soaked sheets, soaked in sweat, drenched in sweat at night]
+
+  fievre_prolongee:
+    libelle: {de: "Fieber seit mehreren Tagen", fr: "Fièvre qui dure", en: "Fever lasting several days"}
+    de: [fieber seit einer woche, fieber seit wochen, fieber seit tagen, fieber seit 5 tagen, fieber seit 6 tagen,
+         fieber seit 7 tagen, fieber geht nicht runter, fieber sinkt nicht, jeden abend fieber, fieber jeden abend]
+    fr: [fievre depuis une semaine, fievre depuis des semaines, fievre depuis plusieurs jours, fievre depuis 5 jours,
+         fievre depuis 6 jours, fievre depuis 7 jours, fievre qui ne baisse pas, fievre qui ne descend pas,
+         fievre tous les soirs, fievre chaque soir, fievre le soir depuis]
+    en: [fever for a week, fever for weeks, fever for days, fever for 5 days, fever won t go down,
+         fever not going down, fever every evening, fever every night]
+
+  vaccin_recent:
+    libelle: {de: "Kürzlich geimpft", fr: "Vaccin récent", en: "Recent vaccination"}
+    contexte: true        # information pour le médecin ; ne baisse JAMAIS le niveau
+    de: [geimpft, impfung]
+    fr: [vaccin, vaccine]
+    en: [vaccin, jab, immunisation]

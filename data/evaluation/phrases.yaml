@@ -58,3 +58,24 @@ phrases:
   - {texte: "my son swallowed a coin battery", langue: en, attendus: [pile_bouton], temps: present}
   - {texte: "Sie ist schwanger und blutet", langue: de, attendus: [grossesse, saignement_vaginal], temps: present}
   - {texte: "il tousse et crache un peu de sang", langue: fr, attendus: [hemoptysie], temps: present}
+
+  # --- 2e série (déc. 2026) : style des appels réels, situations INVENTÉES --------
+  #  Le patient raconte le début au passé, mélange les langues, fait des fautes.
+  - {texte: "depuis 3 jours g des fourmis dans le bras gauche, ça part et ça revient", langue: fr, attendus: [fourmillements_un_cote], temps: present}
+  - {texte: "Seit gestern kribbelt mini linki Hand und s Gsicht uf dr glyche Site", langue: de, attendus: [fourmillements_un_cote], temps: present}
+  - {texte: "mon pere 88 ans dit que son coeur bat pas regulier depuis ce matin", langue: fr, attendus: [palpitations], temps: present}
+  - {texte: "Mis Härz rast und stolperet sit em Zmittag", langue: de, attendus: [palpitations], temps: present}
+  - {texte: "operé de la hanche y a 2 semaine et la le mollet est gonflé et chaud", langue: fr, attendus: [douleur_mollet, operation_recente], temps: present}
+  - {texte: "had my knee surgery last week, now my calf hurts a lot", langue: en, attendus: [douleur_mollet, operation_recente], temps: present}
+  - {texte: "j'ai mal à la gorge depuis lundi et depuis ce soir j'arrive plus à avaler ma salive", langue: fr, attendus: [gorge_bloquee], temps: present}
+  - {texte: "Mis Chind cha nüm schlucke und sabberet", langue: de, attendus: [gorge_bloquee], temps: present}
+  - {texte: "mon fils 2 ans a le ventre tout dur, il pleure par crises et il a vomi", langue: fr, attendus: [ventre_dur, vomissement], temps: present}
+  - {texte: "Han sit zwei Täg kei Stuehlgang und au kei Winde meh", langue: de, attendus: [occlusion], temps: present}
+  - {texte: "je fais presque plus pipi depuis hier, fievre 39 et je vomis tout", langue: fr, attendus: [urines_diminuees, fievre], temps: present}
+  - {texte: "I've had a fever every evening for 3 weeks and I wake up soaked in sweat", langue: en, attendus: [fievre_prolongee, sueurs_nocturnes], temps: present}
+  - {texte: "bebe 4 mois vacciné hier, ce matin 38.4 de fievre mais il boit bien", langue: fr, attendus: [vaccin_recent, fievre], temps: present}
+  - {texte: "hatte gestern kurz Herzrasen, jetzt ist alles wieder normal", langue: de, attendus: [palpitations], temps: passe}
+  # demandes administratives : aucun signe d'alerte
+  - {texte: "j'ai besoin d'un certificat d'arrêt de travail pour hier et aujourd'hui, j'avais la grippe", langue: fr, attendus: [], absents: [fievre, detresse_respiratoire]}
+  - {texte: "Bruche es Arztzügnis für d Arbet, ha Rückeweh gha", langue: de, attendus: [], absents: [douleur_thoracique, fracture]}
+  - {texte: "pas de fourmillements, pas de palpitations, juste fatigué", langue: fr, attendus: [], absents: [fourmillements_un_cote, palpitations]}

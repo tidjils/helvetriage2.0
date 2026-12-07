@@ -118,6 +118,24 @@ sources:
     "Ligue suisse contre l'épilepsie / Epi-Suisse, «Erste Hilfe bei epileptischen Anfällen» (epi.ch) : 144 si la crise dure plus de 3 min, première crise, pas de reprise de conscience ; NHS 111"
   french: &french
     "SFMU, échelle FRENCH v1.1 (2018)"
+  ait: &ait
+    "NHS, «Transient ischaemic attack (TIA)» (nhs.uk/conditions/transient-ischaemic-attack-tia) : engourdissement ou faiblesse d'un côté ; symptômes passés plus tôt = médecin en urgence. Fourmillements seuls : expérience terrain, à valider"
+  palpitations: &palpitations
+    "NHS, «Heart palpitations» (nhs.uk/conditions/heart-palpitations) : palpitations qui ne passent pas, ou avec malaise = 999 ; terminées = médecin en urgence / 111"
+  tvp: &tvp
+    "NHS, «Deep vein thrombosis (DVT)» (nhs.uk/conditions/deep-vein-thrombosis-dvt) : suspicion = médecin en urgence / 111 ; une opération augmente le risque ; avec essoufflement ou douleur thoracique = 999"
+  gorge: &gorge
+    "NHS, «Sore throat» (nhs.uk/conditions/sore-throat) : n'arrive pas à avaler, bave, bruit aigu en respirant = 999 ou urgences"
+  ventre_enfant: &ventre_enfant
+    "Oxford Children's Hospital (OUH NHS), «Intussusception» : douleurs par crises, ventre gonflé, pleurs inconsolables = hôpital en urgence ; NHS, «Stomach ache» : ni selles ni gaz = 999"
+  ventre: &ventre
+    "NHS, «Stomach ache» (nhs.uk/conditions/stomach-ache) : ne peut plus aller à selle ni évacuer de gaz = 999 ou urgences"
+  urines: &urines
+    "NHS, «Sepsis» (nhs.uk/conditions/sepsis) : adulte qui n'urine pas de la journée ; enfant de moins de 5 ans sans urine depuis 12 h = 999. NHS, «Sore throat» : urine moins que d'habitude = médecin en urgence / 111"
+  fievre_longue: &fievre_longue
+    "NHS, «Fever in adults» (nhs.uk/symptoms/fever-in-adults) : fièvre qui ne s'améliore pas = médecin en urgence / 111 ; Healthier Together (NHS), «Fever» : enfant fiévreux depuis plus de 5 jours = médecin le jour même ; NHS, «Night sweats»"
+  vaccin: &vaccin
+    "Healthier Together (NHS) et Alder Hey Children's Hospital, «Fever» : fièvre fréquente dans les 48 h après un vaccin ; consulter si l'enfant n'est pas comme d'habitude. N'abaisse jamais le niveau : à valider"
 
 regles:
   # ===========================================================================
@@ -757,3 +775,105 @@ regles:
     niveau: orange
     statut: a_valider
     source: *passe
+
+  # --- Ajouts (déc. 2026, 2e série) : situations fréquentes au téléphone ------------
+  - id: fourmillements_un_cote
+    description: {fr: "Fourmillements ou engourdissement d'un seul côté", de: "Kribbeln oder Taubheit auf einer Seite",
+                  en: "Tingling or numbness on one side"}
+    si: {symptomes: [fourmillements_un_cote]}
+    niveau: orange
+    statut: a_valider    # paralysie, visage qui tombe, parole : signes d'AVC (rouge)
+    source: *ait
+
+  - id: palpitations
+    description: {fr: "Palpitations ou pouls irrégulier", de: "Herzrasen oder unregelmässiger Puls",
+                  en: "Palpitations or irregular pulse"}
+    si: {symptomes: [palpitations]}
+    niveau: orange
+    statut: a_valider    # avec douleur thoracique ou gêne respiratoire : déjà rouge
+    note_niveau: "Source : appeler le 999 / 144 si elles ne passent pas. Choix du service : médecin dans les 15 min, qui décide du 144."
+    source: *palpitations
+
+  - id: douleur_mollet
+    description: {fr: "Mollet douloureux ou jambe gonflée (suspicion de thrombose)",
+                  de: "Schmerzhafte Wade oder geschwollenes Bein (Verdacht auf Thrombose)",
+                  en: "Painful calf or swollen leg (suspected DVT)"}
+    si: {symptomes: [douleur_mollet]}
+    niveau: jaune
+    statut: source
+    source: *tvp
+
+  - id: douleur_mollet_apres_operation
+    description: {fr: "Mollet douloureux ou jambe gonflée après une opération",
+                  de: "Schmerzhafte Wade oder geschwollenes Bein nach einer Operation",
+                  en: "Painful calf or swollen leg after surgery"}
+    si: {symptomes: [douleur_mollet, operation_recente]}
+    niveau: orange
+    statut: a_valider    # la source dit « risque augmenté », pas de délai précis
+    source: *tvp
+
+  - id: gorge_bloquee
+    description: {fr: "N'arrive plus à avaler, bave ou gorge qui se ferme",
+                  de: "Kann nicht mehr schlucken, sabbert oder Hals geht zu",
+                  en: "Can't swallow, drooling or throat closing"}
+    si: {symptomes: [gorge_bloquee]}
+    niveau: orange
+    statut: a_valider    # avec gêne respiratoire : déjà rouge
+    note_niveau: "Source : appeler le 999 / 144. Choix du service : médecin dans les 15 min, qui décide du 144."
+    source: *gorge
+
+  - id: enfant_ventre_dur
+    description: {fr: "Enfant avec le ventre dur ou gonflé", de: "Kind mit hartem oder geschwollenem Bauch",
+                  en: "Child with a hard or swollen tummy"}
+    si: {symptomes: [enfant, ventre_dur]}
+    niveau: orange
+    statut: source
+    source: *ventre_enfant
+
+  - id: occlusion
+    description: {fr: "Ni selles ni gaz", de: "Weder Stuhlgang noch Winde", en: "Cannot poo or pass wind"}
+    si: {symptomes: [occlusion]}
+    niveau: orange
+    statut: a_valider
+    note_niveau: "Source : appeler le 999 / 144. Choix du service : médecin dans les 15 min, qui décide du 144."
+    source: *ventre
+
+  - id: urines_diminuees
+    description: {fr: "Urine très peu ou plus", de: "Kaum noch Urin", en: "Peeing very little or not at all"}
+    si: {symptomes: [urines_diminuees]}
+    niveau: jaune
+    statut: source
+    source: *urines
+
+  - id: urines_diminuees_fievre
+    description: {fr: "Urine très peu ou plus, avec fièvre", de: "Kaum noch Urin, mit Fieber",
+                  en: "Peeing very little, with fever"}
+    si: {symptomes: [urines_diminuees, fievre]}
+    niveau: orange
+    statut: a_valider    # signe de sepsis chez l'adulte ; la source le cite sans dire « 999 »
+    source: *urines
+
+  - id: enfant_urines_diminuees
+    description: {fr: "Enfant qui n'urine presque plus", de: "Kind, das kaum noch uriniert",
+                  en: "Child barely peeing"}
+    si: {symptomes: [enfant, urines_diminuees]}
+    niveau: orange
+    statut: a_valider
+    note_niveau: "Source : appeler le 999 / 144 (moins de 5 ans, pas d'urine depuis 12 h). Choix du service : médecin dans les 15 min, qui décide du 144."
+    source: *urines
+
+  - id: fievre_prolongee
+    description: {fr: "Fièvre qui dure ou ne baisse pas", de: "Fieber, das anhält oder nicht sinkt",
+                  en: "Fever that lasts or won't come down"}
+    si: {symptomes: [fievre_prolongee]}
+    niveau: jaune
+    statut: source       # avec sueurs nocturnes : même niveau, le médecin voit les deux
+    source: *fievre_longue
+
+  - id: enfant_fievre_apres_vaccin
+    description: {fr: "Enfant fiévreux après un vaccin", de: "Fieberndes Kind nach einer Impfung",
+                  en: "Feverish child after a vaccination"}
+    si: {symptomes: [enfant, fievre, vaccin_recent]}
+    niveau: jaune
+    statut: a_valider    # minimum 30 min ; les règles bébé (< 3 mois, 3-6 mois) restent prioritaires
+    source: *vaccin

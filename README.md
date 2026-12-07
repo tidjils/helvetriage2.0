@@ -96,6 +96,13 @@ Certains symptômes entraînent une **question complémentaire** qui décide du 
 | 🟠 | Fracture probable (membre déformé, bras ou jambe cassé) | NHS « Broken arm », « Broken leg » |
 | 🟡 | Fièvre ≥ 40 °C | Harvard Health Publishing |
 | 🟡 | Plaie profonde ou béante | NHS « If your child has an accident » |
+| 🟠 ⚠️ | Fourmillements ou engourdissement d'un seul côté (paralysie, parole : 🔴) | NHS « TIA », expérience terrain |
+| 🟠 ⚠️ | Palpitations, pouls irrégulier | NHS « Heart palpitations » (« 999 » si elles ne passent pas) |
+| 🟠 ⚠️ | N'arrive plus à avaler, bave, gorge qui se ferme | NHS « Sore throat » (« 999 ») |
+| 🟠 ⚠️ | Ni selles ni gaz | NHS « Stomach ache » (« 999 ») |
+| 🟠 ⚠️ | Mollet douloureux / jambe gonflée **après une opération** ; urine très peu **avec fièvre** | NHS « DVT », « Sepsis » |
+| 🟡 | Mollet douloureux ou jambe gonflée (thrombose ?) ; urine très peu | NHS « DVT », « Sore throat » |
+| 🟡 | Fièvre qui dure ou ne baisse pas (les sueurs nocturnes sont signalées au médecin) | NHS « Fever in adults », « Night sweats » |
 
 **Enfants** (moins de 16 ans d'après la date de naissance, ou « mon fils », « notre bébé »… tant que l'âge n'est pas connu) :
 
@@ -107,6 +114,9 @@ Certains symptômes entraînent une **question complémentaire** qui décide du 
 | 🟠 | Enfant qui respire vite, peau marbrée, cri anormal, couches sèches, tout mou ; fontanelle bombée ; température < 36 °C ; 3–6 mois ≥ 39 °C | NHS « Is your baby or toddler seriously ill? » |
 | 🟠 | Fièvre après un voyage en zone de paludisme ; enfant fiévreux avec maladie chronique | OFSP « Malaria », UKBB |
 | 🟡 | Enfant fiévreux avec frissons violents ou articulation gonflée | NICE NG143 (colonne ambre) |
+| 🟠 | Enfant avec le ventre dur ou gonflé | Oxford Children's Hospital « Intussusception » |
+| 🟠 ⚠️ | Enfant qui n'urine presque plus | NHS « Sepsis » (« 999 ») |
+| 🟡 ⚠️ | Enfant fiévreux après un vaccin (ne baisse **jamais** le niveau : un bébé de moins de 3 mois reste 🟠) | Healthier Together (NHS), Alder Hey |
 
 Correspondance utilisée avec les sources : « appelez le 999 / 144 » → 🔴 ; « urgences / médecin tout de suite » → 🟠 ; « 111 / médecin le jour même » → 🟡. Les adresses complètes des sources sont dans `data/regles_triage.yaml`.
 
@@ -139,7 +149,7 @@ Les mots-clés ratent les fautes, le suisse-allemand et les tournures indirectes
 - en cas de panne (réseau, crédits épuisés), l'assistant continue avec les mots-clés ;
 - seul le message en cours est envoyé (jamais le nom, la date de naissance ni l'adresse).
 
-**Activer :** dans `config/settings.yaml`, `llm.fournisseur: claude` (modèle par défaut : `claude-haiku-5-5`), puis définir la clé dans la variable d'environnement `LLM_API_KEY` avant de lancer le serveur.
+**Activer :** il suffit de définir la clé dans la variable d'environnement `LLM_API_KEY` **avant** de lancer le serveur (`llm.fournisseur: auto` dans `config/settings.yaml`, modèle `claude-haiku-5-5`). Au démarrage, le serveur affiche « 🤖 LLM actif » ; sans clé, il fonctionne avec les mots-clés seuls. `factice` désactive le LLM même avec une clé.
 
 ```bash
 export LLM_API_KEY=sk-ant-...            # PowerShell : $env:LLM_API_KEY="sk-ant-..."
