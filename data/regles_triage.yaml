@@ -26,6 +26,13 @@
 # (libellés et actions affichés : data/<langue>/textes.yaml)
 #  rappel_minutes : délai maximal avant le rappel par un médecin.
 #
+#  TÉLÉMÉDECINE : un médecin rappelle dans les 15 minutes et décide lui-même du 144.
+#  Le 144 DIRECT est donc réservé aux cas où quelques minutes comptent (arrêt,
+#  inconscience, infarctus, AVC, détresse respiratoire, anaphylaxie, hémorragie,
+#  convulsions, étouffement, accouchement, état de choc, confusion soudaine,
+#  brûlure étendue, idées suicidaires). Les autres situations que les sources
+#  classent « 999 » sont en orange (« note_niveau ») : statut a_valider.
+#
 #  Correspondance avec les sources publiques (souvent britanniques, NHS) :
 #    « appelez le 999 / 144 »                         -> rouge
 #    « allez aux urgences / voyez un médecin tout de suite » -> orange (15 min)
@@ -248,16 +255,18 @@ regles:
                   de: "Hautflecken, die auf Druck nicht verschwinden (Glastest)",
                   en: "Rash that does not fade under pressure (glass test)"}
     si: {symptomes: [eruption_non_effacable]}
-    niveau: rouge
-    statut: source
+    niveau: orange
+    statut: a_valider    # la source dit « 999 » ; télémédecine : le médecin rappelle et décide
+    note_niveau: "Source : appeler le 999 / 144. Choix du service : médecin dans les 15 min, qui décide du 144."
     source: *meningite
 
   - id: fievre_et_nuque_raide
     description: {fr: "Fièvre avec raideur de la nuque", de: "Fieber mit Nackensteifigkeit",
                   en: "Fever with stiff neck"}
     si: {symptomes: [fievre, raideur_nuque]}
-    niveau: rouge
-    statut: source
+    niveau: orange
+    statut: a_valider    # la source dit « 999 » ; télémédecine : le médecin rappelle et décide
+    note_niveau: "Source : appeler le 999 / 144. Choix du service : médecin dans les 15 min, qui décide du 144."
     source: *meningite
 
   - id: chute_de_hauteur
@@ -265,8 +274,9 @@ regles:
                   de: "Sturz aus der Höhe (über 1 m, Treppe, Leiter)",
                   en: "Fall from height (over 1 metre, stairs, ladder)"}
     si: {symptomes: [chute_hauteur]}
-    niveau: rouge
-    statut: source
+    niveau: orange
+    statut: a_valider    # la source dit « 999 » ; télémédecine : le médecin rappelle et décide
+    note_niveau: "Source : appeler le 999 / 144. Choix du service : médecin dans les 15 min, qui décide du 144."
     source: *tete
 
   - id: accident_grave
@@ -274,8 +284,9 @@ regles:
                   de: "Schwerer Unfall (Verkehr, angefahren)",
                   en: "Serious accident (road traffic, hit by a vehicle)"}
     si: {symptomes: [accident_grave]}
-    niveau: rouge
-    statut: source
+    niveau: orange
+    statut: a_valider    # la source dit « 999 » ; télémédecine : le médecin rappelle et décide
+    note_niveau: "Source : appeler le 999 / 144. Choix du service : médecin dans les 15 min, qui décide du 144."
     source: *nhs111
 
   - id: choc_tete_signes_graves
@@ -283,32 +294,36 @@ regles:
                   de: "Kopfverletzung mit Ausfluss aus Ohr/Nase oder Sehstörung",
                   en: "Head injury with fluid from ears/nose or vision problems"}
     si: {symptomes: [choc_tete, signe_grave_tete]}
-    niveau: rouge
-    statut: source
+    niveau: orange
+    statut: a_valider    # la source dit « 999 » ; télémédecine : le médecin rappelle et décide
+    note_niveau: "Source : appeler le 999 / 144. Choix du service : médecin dans les 15 min, qui décide du 144."
     source: *tete
 
   - id: saturation_basse
     description: {fr: "Saturation en oxygène ≤ 92 %", de: "Sauerstoffsättigung ≤ 92 %",
                   en: "Oxygen saturation ≤ 92 %"}
     si: {valeurs: [{nom: spo2, operateur: "<=", valeur: 92}]}
-    niveau: rouge
-    statut: source
+    niveau: orange
+    statut: a_valider    # la source dit « 999 » ; télémédecine : le médecin rappelle et décide
+    note_niveau: "Source : appeler le 999 / 144. Choix du service : médecin dans les 15 min, qui décide du 144."
     source: *oxymetrie
 
   - id: selles_noires_avec_vertige
     description: {fr: "Selles noires avec vertige ou malaise", de: "Schwarzer Stuhl mit Schwindel",
                   en: "Black stools with dizziness"}
     si: {symptomes: [selles_noires, vertige]}
-    niveau: rouge
-    statut: source
+    niveau: orange
+    statut: a_valider    # la source dit « 999 » ; télémédecine : le médecin rappelle et décide
+    note_niveau: "Source : appeler le 999 / 144. Choix du service : médecin dans les 15 min, qui décide du 144."
     source: *digestif
 
   - id: grossesse_saignement_malaise
     description: {fr: "Enceinte : saignement avec vertige ou malaise", de: "Schwanger: Blutung mit Schwindel",
                   en: "Pregnant: bleeding with dizziness"}
     si: {symptomes: [grossesse, saignement_vaginal, vertige]}
-    niveau: rouge
-    statut: source
+    niveau: orange
+    statut: a_valider    # la source dit « 999 » ; télémédecine : le médecin rappelle et décide
+    note_niveau: "Source : appeler le 999 / 144. Choix du service : médecin dans les 15 min, qui décide du 144."
     source: *grossesse
 
   # ===========================================================================
@@ -535,8 +550,9 @@ regles:
     description: {fr: "Fracture ouverte (os visible)", de: "Offener Bruch (Knochen sichtbar)",
                   en: "Open fracture (bone visible)"}
     si: {symptomes: [fracture_ouverte]}
-    niveau: rouge
-    statut: source
+    niveau: orange
+    statut: a_valider    # la source dit « 999 » ; télémédecine : le médecin rappelle et décide
+    note_niveau: "Source : appeler le 999 / 144. Choix du service : médecin dans les 15 min, qui décide du 144."
     source: *fractures
 
   - id: fracture
@@ -563,71 +579,81 @@ regles:
   - id: enfant_fievre_somnolence
     description: {fr: "Enfant fiévreux, somnolent ou difficile à réveiller", de: "Fieberndes Kind, schläfrig oder schwer weckbar", en: "Feverish child, drowsy or hard to wake"}
     si: {symptomes: [enfant, fievre, somnolence]}
-    niveau: rouge
-    statut: source
+    niveau: orange
+    statut: a_valider    # la source dit « 999 » ; télémédecine : le médecin rappelle et décide
+    note_niveau: "Source : appeler le 999 / 144. Choix du service : médecin dans les 15 min, qui décide du 144."
     source: *enfant_fievre_999
 
   - id: enfant_fievre_peau_marbree
     description: {fr: "Enfant fiévreux, peau marbrée, grise ou mains et pieds froids", de: "Fieberndes Kind, Haut marmoriert, grau oder kalte Hände und Füsse", en: "Feverish child, mottled or grey skin, cold hands and feet"}
     si: {symptomes: [enfant, fievre, peau_marbree]}
-    niveau: rouge
-    statut: source
+    niveau: orange
+    statut: a_valider    # la source dit « 999 » ; télémédecine : le médecin rappelle et décide
+    note_niveau: "Source : appeler le 999 / 144. Choix du service : médecin dans les 15 min, qui décide du 144."
     source: *enfant_fievre_999
 
   - id: enfant_fievre_respiration_rapide
     description: {fr: "Enfant fiévreux qui respire vite ou avec tirage", de: "Fieberndes Kind mit schneller Atmung oder Einziehungen", en: "Feverish child breathing fast or grunting"}
     si: {symptomes: [enfant, fievre, respiration_rapide]}
-    niveau: rouge
-    statut: source
+    niveau: orange
+    statut: a_valider    # la source dit « 999 » ; télémédecine : le médecin rappelle et décide
+    note_niveau: "Source : appeler le 999 / 144. Choix du service : médecin dans les 15 min, qui décide du 144."
     source: *enfant_fievre_999
 
   - id: enfant_fievre_cri_anormal
     description: {fr: "Enfant fiévreux qui pleure sans arrêt ou cri aigu", de: "Fieberndes Kind, schreit ununterbrochen oder schrill", en: "Feverish child with continuous or high-pitched cry"}
     si: {symptomes: [enfant, fievre, cri_anormal]}
-    niveau: rouge
-    statut: source
+    niveau: orange
+    statut: a_valider    # la source dit « 999 » ; télémédecine : le médecin rappelle et décide
+    note_niveau: "Source : appeler le 999 / 144. Choix du service : médecin dans les 15 min, qui décide du 144."
     source: *enfant_fievre_999
 
   - id: enfant_fievre_refus_alimentaire
     description: {fr: "Enfant fiévreux qui refuse de boire ou de manger", de: "Fieberndes Kind, will nicht trinken oder essen", en: "Feverish child refusing feeds"}
     si: {symptomes: [enfant, fievre, refus_alimentaire]}
-    niveau: rouge
-    statut: source
+    niveau: orange
+    statut: a_valider    # la source dit « 999 » ; télémédecine : le médecin rappelle et décide
+    note_niveau: "Source : appeler le 999 / 144. Choix du service : médecin dans les 15 min, qui décide du 144."
     source: *enfant_fievre_999
 
   - id: enfant_fievre_mou
     description: {fr: "Enfant fiévreux tout mou", de: "Fieberndes Kind, schlaff", en: "Feverish floppy child"}
     si: {symptomes: [enfant, fievre, mou]}
-    niveau: rouge
-    statut: source
+    niveau: orange
+    statut: a_valider    # la source dit « 999 » ; télémédecine : le médecin rappelle et décide
+    note_niveau: "Source : appeler le 999 / 144. Choix du service : médecin dans les 15 min, qui décide du 144."
     source: *enfant_fievre_999
 
   - id: fievre_photophobie
     description: {fr: "Fièvre et gêne à la lumière", de: "Fieber und Lichtempfindlichkeit", en: "Fever and bothered by light"}
     si: {symptomes: [fievre, photophobie]}
-    niveau: rouge
-    statut: source
+    niveau: orange
+    statut: a_valider    # la source dit « 999 » ; télémédecine : le médecin rappelle et décide
+    note_niveau: "Source : appeler le 999 / 144. Choix du service : médecin dans les 15 min, qui décide du 144."
     source: *enfant_fievre_999
 
   - id: fievre_fontanelle
     description: {fr: "Fièvre et fontanelle bombée", de: "Fieber und gewölbte Fontanelle", en: "Fever and bulging soft spot"}
     si: {symptomes: [fievre, fontanelle_bombee]}
-    niveau: rouge
-    statut: source
+    niveau: orange
+    statut: a_valider    # la source dit « 999 » ; télémédecine : le médecin rappelle et décide
+    note_niveau: "Source : appeler le 999 / 144. Choix du service : médecin dans les 15 min, qui décide du 144."
     source: *meningite
 
   - id: bebe_choc_tete
     description: {fr: "Bébé de moins d'un an : choc à la tête", de: "Säugling unter 1 Jahr: Kopfverletzung", en: "Baby under 1: head injury"}
     si: {symptomes: [choc_tete], valeurs: [{nom: age, operateur: "<", valeur: 1}]}
-    niveau: rouge
-    statut: source
+    niveau: orange
+    statut: a_valider    # la source dit « 999 » ; télémédecine : le médecin rappelle et décide
+    note_niveau: "Source : appeler le 999 / 144. Choix du service : médecin dans les 15 min, qui décide du 144."
     source: *tete
 
   - id: pile_bouton
     description: {fr: "Pile bouton avalée (ou suspicion)", de: "Knopfbatterie verschluckt (oder Verdacht)", en: "Button battery swallowed (or suspected)"}
     si: {symptomes: [pile_bouton]}
-    niveau: rouge
-    statut: source
+    niveau: orange
+    statut: a_valider    # la source dit « 999 » ; télémédecine : le médecin rappelle et décide
+    note_niveau: "Source : appeler le 999 / 144. Choix du service : médecin dans les 15 min, qui décide du 144."
     source: *pile_bouton
 
   - id: enfant_respiration_rapide

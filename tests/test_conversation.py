@@ -346,14 +346,14 @@ def test_antecedents_ne_declenchent_pas_les_symptomes_passes(conversation):
     assert tour.niveau == "bleu"
 
 
-def test_enfant_par_l_age_fievre_et_respiration_rapide_rouge(conversation):
+def test_enfant_par_l_age_fievre_et_respiration_rapide_orange(conversation):
     conversation.demarrer()
     from datetime import date, timedelta
     naissance = (date.today() - timedelta(days=700)).strftime("%d.%m.%Y")   # ~2 ans
     tour = repondre_jusqua(conversation, {"motif_texte": "Fieber und atmet sehr schnell",
                                           "date_naissance": naissance, "sexe": "Knabe"})
     assert "enfant" in conversation.dossier.symptomes
-    assert tour.terminee and tour.niveau == "rouge"
+    assert tour.terminee and tour.niveau == "orange"      # médecin dans les 15 min, qui décide
 
 
 def test_mon_fils_adulte_pas_de_regle_enfant(conversation):

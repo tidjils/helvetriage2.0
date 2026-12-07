@@ -102,13 +102,13 @@ def test_vertige_jaune_vertige_grave_rouge(moteur):
     ({"confusion"}, "rouge"),
     ({"etouffement"}, "rouge"),
     ({"accouchement"}, "rouge"),
-    ({"eruption_non_effacable"}, "rouge"),
-    ({"fievre", "raideur_nuque"}, "rouge"),
-    ({"chute_hauteur"}, "rouge"),
-    ({"accident_grave"}, "rouge"),
-    ({"choc_tete", "signe_grave_tete"}, "rouge"),
-    ({"selles_noires", "vertige"}, "rouge"),
-    ({"grossesse", "saignement_vaginal", "vertige"}, "rouge"),
+    ({"eruption_non_effacable"}, "orange"),
+    ({"fievre", "raideur_nuque"}, "orange"),
+    ({"chute_hauteur"}, "orange"),
+    ({"accident_grave"}, "orange"),
+    ({"choc_tete", "signe_grave_tete"}, "orange"),
+    ({"selles_noires", "vertige"}, "orange"),
+    ({"grossesse", "saignement_vaginal", "vertige"}, "orange"),
     ({"hypoglycemie"}, "orange"),
     ({"douleur_testicule"}, "orange"),
     ({"retention_urinaire"}, "orange"),
@@ -129,7 +129,7 @@ def test_regles_sources_publiques(moteur, symptomes, niveau):
 
 
 @pytest.mark.parametrize("constantes, niveau", [
-    ({"spo2": 92}, "rouge"),
+    ({"spo2": 92}, "orange"),
     ({"spo2": 95}, "non_classe"),
     ({"glycemie": 3.5}, "orange"),
     ({"glycemie": 5.5}, "non_classe"),
@@ -152,7 +152,7 @@ def test_chaque_regle_a_une_source(moteur):
     (DossierPatient(symptomes={"chimiotherapie"}, constantes={"temperature": 38.2}), "orange"),
     (DossierPatient(symptomes={"chimiotherapie"}), "non_classe"),
     (DossierPatient(symptomes={"urgence_oeil"}), "orange"),
-    (DossierPatient(symptomes={"fracture_ouverte"}), "rouge"),
+    (DossierPatient(symptomes={"fracture_ouverte"}), "orange"),
     (DossierPatient(symptomes={"fracture"}), "orange"),
     (DossierPatient(symptomes={"plaie"}), "jaune"),
     (DossierPatient(constantes={"temperature": 40.1}), "jaune"),
@@ -165,17 +165,17 @@ def test_deuxieme_passe(moteur, dossier, niveau):
 
 # -- Enfants (NHS, NICE, UKBB, Tox Info Suisse, OFSP) ----------------------------------
 @pytest.mark.parametrize("dossier, niveau", [
-    (DossierPatient(symptomes={"enfant", "fievre", "somnolence"}), "rouge"),
-    (DossierPatient(symptomes={"enfant", "fievre", "peau_marbree"}), "rouge"),
-    (DossierPatient(symptomes={"enfant", "fievre", "respiration_rapide"}), "rouge"),
-    (DossierPatient(symptomes={"enfant", "fievre", "cri_anormal"}), "rouge"),
-    (DossierPatient(symptomes={"enfant", "fievre", "refus_alimentaire"}), "rouge"),
-    (DossierPatient(symptomes={"enfant", "fievre", "mou"}), "rouge"),
-    (DossierPatient(symptomes={"fievre", "photophobie"}), "rouge"),
-    (DossierPatient(symptomes={"fievre", "fontanelle_bombee"}), "rouge"),
-    (DossierPatient(symptomes={"choc_tete"}, age=0.5), "rouge"),
+    (DossierPatient(symptomes={"enfant", "fievre", "somnolence"}), "orange"),
+    (DossierPatient(symptomes={"enfant", "fievre", "peau_marbree"}), "orange"),
+    (DossierPatient(symptomes={"enfant", "fievre", "respiration_rapide"}), "orange"),
+    (DossierPatient(symptomes={"enfant", "fievre", "cri_anormal"}), "orange"),
+    (DossierPatient(symptomes={"enfant", "fievre", "refus_alimentaire"}), "orange"),
+    (DossierPatient(symptomes={"enfant", "fievre", "mou"}), "orange"),
+    (DossierPatient(symptomes={"fievre", "photophobie"}), "orange"),
+    (DossierPatient(symptomes={"fievre", "fontanelle_bombee"}), "orange"),
+    (DossierPatient(symptomes={"choc_tete"}, age=0.5), "orange"),
     (DossierPatient(symptomes={"choc_tete"}, age=30), "jaune"),
-    (DossierPatient(symptomes={"pile_bouton"}), "rouge"),
+    (DossierPatient(symptomes={"pile_bouton"}), "orange"),
     (DossierPatient(symptomes={"enfant", "respiration_rapide"}), "orange"),
     (DossierPatient(symptomes={"enfant", "couches_seches"}), "orange"),
     (DossierPatient(symptomes={"enfant", "cri_anormal"}), "orange"),
@@ -192,3 +192,20 @@ def test_deuxieme_passe(moteur, dossier, niveau):
 ])
 def test_regles_enfants(moteur, dossier, niveau):
     assert moteur.evaluer(dossier).niveau == niveau
+
+
+
+def test_144_direct_seulement_quand_quelques_minutes_comptent(moteur):
+    """Télémédecine : un médecin rappelle dans les 15 min et décide du 144.
+    Le 144 direct est réservé à cette liste : la changer doit être une décision consciente."""
+    assert {r["id"] for r in moteur.regles if r["niveau"] == "rouge"} == {
+        "inconscience", "douleur_thoracique", "detresse_respiratoire", "cyanose", "signes_avc",
+        "anaphylaxie", "hemorragie_grave", "convulsions", "brulure_grave", "idees_suicidaires",
+        "hypotension_severe", "hypotension_tachycardie", "confusion_soudaine", "etouffement",
+        "accouchement"}
+
+
+def test_regles_passees_en_orange_signalees(moteur):
+    for r in moteur.regles:
+        if r.get("note_niveau"):                       # la source dit 999, le service a choisi orange
+            assert r["niveau"] == "orange" and r["statut"] == "a_valider", r["id"]
