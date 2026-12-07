@@ -209,3 +209,31 @@ def test_regles_passees_en_orange_signalees(moteur):
     for r in moteur.regles:
         if r.get("note_niveau"):                       # la source dit 999, le service a choisi orange
             assert r["niveau"] == "orange" and r["statut"] == "a_valider", r["id"]
+
+
+# -- 2e série (déc. 2026) : situations fréquentes au téléphone --------------------------
+@pytest.mark.parametrize("dossier, niveau", [
+    (DossierPatient(symptomes={"fourmillements_un_cote"}), "orange"),
+    (DossierPatient(symptomes={"palpitations"}), "orange"),
+    (DossierPatient(symptomes={"palpitations", "douleur_thoracique"}), "rouge"),
+    (DossierPatient(symptomes={"douleur_mollet"}), "jaune"),
+    (DossierPatient(symptomes={"douleur_mollet", "operation_recente"}), "orange"),
+    (DossierPatient(symptomes={"douleur_mollet", "detresse_respiratoire"}), "rouge"),
+    (DossierPatient(symptomes={"operation_recente"}), "non_classe"),
+    (DossierPatient(symptomes={"gorge_bloquee"}), "orange"),
+    (DossierPatient(symptomes={"enfant", "ventre_dur"}), "orange"),
+    (DossierPatient(symptomes={"ventre_dur"}), "non_classe"),
+    (DossierPatient(symptomes={"occlusion"}), "orange"),
+    (DossierPatient(symptomes={"urines_diminuees"}), "jaune"),
+    (DossierPatient(symptomes={"urines_diminuees", "fievre"}), "orange"),
+    (DossierPatient(symptomes={"enfant", "urines_diminuees"}), "orange"),
+    (DossierPatient(symptomes={"fievre_prolongee"}), "jaune"),
+    (DossierPatient(symptomes={"sueurs_nocturnes"}), "non_classe"),
+    (DossierPatient(symptomes={"enfant", "fievre", "vaccin_recent"}), "jaune"),
+    # un vaccin récent ne baisse jamais le niveau : bébé de 2 mois à 38,5 °C reste orange
+    (DossierPatient(symptomes={"enfant", "fievre", "vaccin_recent"}, age=0.17,
+                    constantes={"temperature": 38.5}), "orange"),
+    (DossierPatient(symptomes={"vaccin_recent"}), "non_classe"),
+])
+def test_deuxieme_serie(moteur, dossier, niveau):
+    assert moteur.evaluer(dossier).niveau == niveau

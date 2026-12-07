@@ -27,6 +27,21 @@ def detecteur():
     ("j'ai des vertiges", "vertige"),
     ("mir ist schwindlig", "vertige"),
     ("I feel dizzy", "vertige"),
+    # 2e série (déc. 2026)
+    ("j'ai des fourmillements dans le bras gauche depuis 3 jours", "fourmillements_un_cote"),
+    ("mein Puls ist unregelmässig", "palpitations"),
+    ("my heart is racing", "palpitations"),
+    ("j'ai été opéré du genou il y a 10 jours", "operation_recente"),
+    ("Seit der Operation ist meine Wade geschwollen", "douleur_mollet"),
+    ("je n'arrive plus à avaler ma salive", "gorge_bloquee"),
+    ("Er kann nicht mehr schlucken und sabbert", "gorge_bloquee"),
+    ("mon fils a le ventre tout dur", "ventre_dur"),
+    ("Ich hab keinen Stuhlgang und keine Winde", "occlusion"),
+    ("pas de selles ni de gaz depuis hier", "occlusion"),
+    ("j'urine très peu depuis hier", "urines_diminuees"),
+    ("fièvre tous les soirs depuis 3 semaines", "fievre_prolongee"),
+    ("je transpire la nuit", "sueurs_nocturnes"),
+    ("das Baby wurde gestern geimpft", "vaccin_recent"),
 ])
 def test_detecte(detecteur, texte, symptome):
     assert symptome in detecteur.detecter(texte)

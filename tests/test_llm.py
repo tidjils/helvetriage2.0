@@ -165,3 +165,22 @@ def test_erreur_http_affiche_la_raison_donnee_par_l_api():
     client = ClientClaude("m", envoyer=envoyer)
     assert client.analyser("mal à la poitrine", CONNUS, "fr").trouves() == set()
     assert client.derniere_erreur == "HTTP 400 : model: not found"
+
+
+def test_service_auto_active_claude_si_cle(monkeypatch):
+    from assistant.llm.claude import ClientClaude
+    from assistant.service import ServiceConversations
+    monkeypatch.setenv("LLM_API_KEY", "cle-de-test")
+    service = ServiceConversations(base=":memory:")
+    service.config["llm"] = {"fournisseur": "auto", "modele": "claude-haiku-5-5"}
+    assert isinstance(service._llm_par_defaut(), ClientClaude)
+    service.config["llm"] = {"fournisseur": "factice"}
+    assert service._llm_par_defaut() is None
+
+
+def test_service_auto_sans_cle_mode_mots_cles(monkeypatch):
+    from assistant.service import ServiceConversations
+    monkeypatch.delenv("LLM_API_KEY", raising=False)
+    service = ServiceConversations(base=":memory:")
+    service.config["llm"] = {"fournisseur": "auto"}
+    assert service._llm_par_defaut() is None

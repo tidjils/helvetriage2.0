@@ -74,15 +74,23 @@ class ServiceConversations:
                 self.agenda.reserves.add(datetime.fromisoformat(rdv))
 
     def _llm_par_defaut(self) -> ClientLLM | None:
-        """config/settings.yaml -> llm.fournisseur. Sans clé API : mode mots-clés, sans erreur."""
+        """config/settings.yaml -> llm.fournisseur : auto | claude | factice.
+
+        auto (par défaut) : Claude si la clé LLM_API_KEY est définie, sinon mots-clés seuls.
+        Sans clé, jamais d'erreur : l'assistant fonctionne avec les mots-clés."""
         config = self.config.get("llm", {})
-        if config.get("fournisseur") != "claude":
+        fournisseur = config.get("fournisseur", "auto")
+        if fournisseur not in ("auto", "claude"):
+            print("ℹ️  LLM désactivé (llm.fournisseur: factice) : mots-clés seuls.")
             return None
         if not os.environ.get("LLM_API_KEY"):
-            print("⚠️  LLM « claude » configuré mais LLM_API_KEY absente : mode mots-clés seulement.")
+            print("ℹ️  Pas de clé LLM_API_KEY : mots-clés seuls. "
+                  "Pour activer Claude, définir la clé puis relancer le serveur.")
             return None
         from assistant.llm.claude import ClientClaude
-        return ClientClaude(config.get("modele") or "claude-haiku-5-5")
+        modele = config.get("modele") or "claude-haiku-5-5"
+        print(f"🤖 LLM actif : {modele} (mots-clés + compréhension des messages mal écrits)")
+        return ClientClaude(modele)
 
     def _source_par_defaut(self) -> SourceEtablissements | None:
         annuaire = self.racine / self.config["orientation"]["annuaire"]
