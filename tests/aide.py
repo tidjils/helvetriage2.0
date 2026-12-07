@@ -2,6 +2,7 @@
 
 REPONSES_PAR_DEFAUT = {
     "urgence_immediate": "ja",
+    "telephone": "079 123 45 67",
     "motif_texte": "Halsweh",
     "en_suisse": "ja",
     "localisation_texte": "Bern",
@@ -15,6 +16,7 @@ REPONSES_PAR_DEFAUT = {
     "debut": "seit gestern",
     "intensite": "3",
     "evolution": "gleich",
+    "deplacement_sans_aide": "ja",
     "appareils": "keine",
     "pas": "120", "pad": "80", "fc": "70", "temperature": "37", "spo2": "98", "glycemie": "5",
     "antecedents": "keine",

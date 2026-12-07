@@ -60,7 +60,7 @@ MOTS = {
 
 # Scénarios : motif par langue + réponses particulières. poids = fréquence relative.
 SCENARIOS = [
-    # --- cas simples (vert / non classé) ---
+    # --- bleu : pas d'urgence, prochain créneau ---
     dict(nom="mal_de_gorge", poids=6, motif={"de": "Halsweh und Schluckbeschwerden", "fr": "Mal de gorge", "en": "Sore throat"}),
     dict(nom="dos", poids=5, motif={"de": "Rückenschmerzen nach dem Heben", "fr": "Mal de dos", "en": "Back pain"}, intensite=5),
     dict(nom="toux", poids=4, motif={"de": "Husten und Schnupfen", "fr": "Toux et nez qui coule", "en": "Cough and runny nose"}),
@@ -73,7 +73,12 @@ SCENARIOS = [
          appareils="temp", temperature="38.6"),
     dict(nom="urinaire", poids=2, motif={"de": "Brennen beim Wasserlösen", "fr": "Brûlures en urinant",
                          "en": "Burning when urinating"}, sexe="femme"),
-    # --- orange ---
+    # --- jaune : rappel dans les 30 minutes ---
+    dict(nom="vertige_marche", poids=2, motif={"de": "Mir ist seit gestern schwindlig", "fr": "J'ai des vertiges depuis hier",
+                         "en": "I have been dizzy since yesterday"}),
+    # --- orange : rappel dans les 15 minutes ---
+    dict(nom="bebe_fievre", poids=1, motif={"de": "Unser Baby hat Fieber", "fr": "Notre bébé a de la fièvre",
+                         "en": "Our baby has a fever"}, bebe=True, appareils="temp", temperature="38.4"),
     dict(nom="enfant_somnolent", poids=2, motif={"de": "Mein Sohn ist sehr schläfrig und trinkt nichts",
                          "fr": "Mon fils est très somnolent et ne boit plus",
                          "en": "My son is very drowsy and not drinking"}, enfant=True, sexe="homme"),
@@ -86,13 +91,17 @@ SCENARIOS = [
                          "en": "Headache and stiff neck"}),
     dict(nom="tension_basse_pouls_rapide", poids=1, motif={"de": "Schwindel und schwach", "fr": "Vertiges et faiblesse", "en": "Dizzy and weak"},
          appareils="tension", pas="95", fc="118"),
-    # --- rouge ---
+    # --- rouge : 144 ---
+    dict(nom="vertige_sans_marche", poids=1, motif={"de": "Plötzlich starker Schwindel", "fr": "Vertige d'un coup, tout tourne",
+                         "en": "Sudden dizziness, the room is spinning"}, deplacement="non"),
     dict(nom="douleur_thoracique", poids=2, motif={"de": "Starke Brustschmerzen, strahlt in den linken Arm",
                          "fr": "Douleur dans la poitrine qui irradie dans le bras",
                          "en": "Chest pain spreading to my left arm"}),
     dict(nom="avc", poids=1, motif={"de": "Mein Vater spricht plötzlich undeutlich, Mundwinkel hängt",
                          "fr": "Mon père parle bizarrement, la bouche de travers",
                          "en": "My father suddenly has slurred speech, face drooping"}),
+    dict(nom="douleur_passee", poids=2, motif={"de": "Ich hatte gestern Brustschmerzen", "fr": "J'ai eu mal à la poitrine hier",
+                         "en": "I had chest pain yesterday"}, passe=True),                     # orange, pas 144
     dict(nom="anaphylaxie", poids=1, motif={"de": "Nach Wespenstich ist die Zunge geschwollen",
                          "fr": "Après une piqûre, la langue gonflée",
                          "en": "After a wasp sting my tongue is swollen"}),
@@ -110,16 +119,21 @@ NOTES = ["Patient/in zurückgerufen, Zustand stabil.", "Rezept an Apotheke gesch
          "Rappel effectué, conseils donnés par le médecin.", "Called back, appointment booked."]
 
 
-def date_naissance(enfant: bool) -> str:
+def date_naissance(enfant: bool, bebe: bool = False) -> str:
     aujourd_hui = datetime.now().date()
-    jours = random.randint(200, 365 * 10) if enfant else random.randint(365 * 18, 365 * 88)
+    if bebe:
+        jours = random.randint(20, 80)            # moins de 3 mois
+    elif enfant:
+        jours = random.randint(200, 365 * 10)
+    else:
+        jours = random.randint(365 * 18, 365 * 88)
     return (aujourd_hui - timedelta(days=jours)).strftime("%d.%m.%Y")
 
 
 def reponses_du_cas(sc: dict, langue: str) -> dict:
     m = MOTS[langue]
     femme = sc.get("sexe") == "femme" or (sc.get("sexe") is None and random.random() < 0.5)
-    enfant = sc.get("enfant", False)
+    enfant = sc.get("enfant", False) or sc.get("bebe", False)
     if sc.get("touriste"):
         canton = sc["touriste"]
     else:
@@ -129,18 +143,23 @@ def reponses_du_cas(sc: dict, langue: str) -> dict:
     appareils = {"tension": m["appareils_tension"], "temp": m["appareils_temp"]}.get(sc.get("appareils"), m["aucun"])
     r = {
         "urgence_immediate": m["non"] if sc.get("securite") == "non" else m["oui"],
+        "telephone": f"07{random.randint(5, 9)} {random.randint(100, 999)} {random.randint(10, 99)} {random.randint(10, 99)}",
         "motif_texte": sc.get("motif", {}).get(langue, "?"),
         "en_suisse": m["non"] if sc.get("etranger") else m["oui"],
         "localisation_texte": random.choice(ADRESSES[canton]),
         "assure_suisse": m["non"] if sc.get("touriste") else m["oui"],
         "nom": nom, "prenom": prenom,
-        "date_naissance": date_naissance(sc.get("enfant", False)),
+        "date_naissance": date_naissance(enfant, sc.get("bebe", False)),
         "age": "40",
         "sexe": (m["fille"] if femme else m["garcon"]) if enfant else (m["femme"] if femme else m["homme"]),
         "email": f"{prenom}.{nom}@beispiel.ch".lower() if random.random() < 0.7 else m["aucun"],
         "debut": random.choice(m["debut"]),
         "intensite": str(sc.get("intensite", random.randint(2, 6))),
         "evolution": random.choice(m["evolution"]),
+        # question complémentaire en cas de vertige : se déplace sans aide ?
+        "deplacement_sans_aide": m["non"] if sc.get("deplacement") == "non" else m["oui"],
+        # « est-ce en ce moment ? » (signe d'alerte) : oui par défaut
+        "actuel": m["non"] if sc.get("passe") else m["oui"],
         "appareils": appareils,
         "pas": sc.get("pas", "125"), "pad": "80", "fc": sc.get("fc", "78"),
         "temperature": sc.get("temperature", "37.2"), "spo2": "97", "glycemie": "5.5",

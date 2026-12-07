@@ -60,7 +60,7 @@ class ServiceConversations:
         self.localisateur = Localisateur(racine / self.config["fichiers"]["localites"],
                                          racine / self.config["fichiers"]["localites_repli"])
         self.agenda = Agenda(self.config["agenda"]) if self.config.get("agenda") else None
-        self.llm = llm
+        self.llm = llm if llm is not None else self._llm_par_defaut()
         self.source = source if source is not None else self._source_par_defaut()
         self.sessions: dict[str, Session] = {}
 
@@ -72,6 +72,17 @@ class ServiceConversations:
         if self.agenda:     # les créneaux déjà réservés restent pris après un redémarrage
             for rdv in self.base.rendez_vous_reserves():
                 self.agenda.reserves.add(datetime.fromisoformat(rdv))
+
+    def _llm_par_defaut(self) -> ClientLLM | None:
+        """config/settings.yaml -> llm.fournisseur. Sans clé API : mode mots-clés, sans erreur."""
+        config = self.config.get("llm", {})
+        if config.get("fournisseur") != "claude":
+            return None
+        if not os.environ.get("LLM_API_KEY"):
+            print("⚠️  LLM « claude » configuré mais LLM_API_KEY absente : mode mots-clés seulement.")
+            return None
+        from assistant.llm.claude import ClientClaude
+        return ClientClaude(config.get("modele") or "claude-haiku-5-5")
 
     def _source_par_defaut(self) -> SourceEtablissements | None:
         annuaire = self.racine / self.config["orientation"]["annuaire"]
@@ -243,7 +254,7 @@ class ServiceConversations:
         sortie = io.StringIO()
         ecrivain = csv.writer(sortie, delimiter=";")          # « ; » : s'ouvre bien dans Excel suisse
         ecrivain.writerow(["id", "cree_le", "langue", "niveau", "statut", "acces", "nom", "prenom",
-                           "date_naissance", "email", "adresse", "canton", "carte_assurance",
+                           "date_naissance", "email", "telephone", "adresse", "canton", "carte_assurance",
                            "motif", "rendez_vous"])
         for l in self.base.conversations_pour_medecin():
             d = json.loads(l["dossier_json"])
@@ -251,7 +262,7 @@ class ServiceConversations:
             rdv = datetime.fromisoformat(l["rendez_vous"]) if l["rendez_vous"] else None
             ecrivain.writerow([l["id"], l["cree_le"], l["langue"], textes["niveaux"][l["niveau"]]["libelle"],
                                l["statut"], l["eligibilite"] or "", d.get("nom") or "",
-                               d.get("prenom") or "", d.get("date_naissance") or "", d.get("email") or "",
+                               d.get("prenom") or "", d.get("date_naissance") or "", d.get("email") or "", d.get("telephone") or "",
                                d.get("localisation_texte") or "", d.get("canton") or "",
                                d.get("carte_assurance") or "", d.get("motif_texte") or "",
                                libelle_creneau(rdv, textes) if rdv else ""])

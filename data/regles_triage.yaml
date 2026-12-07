@@ -2,8 +2,9 @@
 #  Règles de triage
 # =============================================================================
 #  Le moteur évalue TOUTES les règles et retient le niveau le plus grave.
-#  Si aucune règle ne s'applique : « non_classe » -> revue humaine,
-#  jamais « vert » par défaut.
+#  Si aucune règle ne s'applique : « non_classe ». À la fin d'un recueil
+#  COMPLET sans signe d'alerte, le cas passe en « bleu » (rappel au prochain
+#  créneau) ; un échange interrompu reste « non classé » (revue humaine).
 #
 #  Conditions possibles dans « si » (toutes doivent être vraies) :
 #  - motif: identifiant
@@ -15,34 +16,106 @@
 #  Autres champs :
 #  - numeros: numéros à donner en plus (ex. 143, 145)
 #  - statut: source   -> repris d'une source publique citée
-#            a_valider -> proposition, à faire valider par un médecin
+#            a_valider -> proposition (ex. expérience terrain), à faire valider
+#                         par un médecin
 #
 #  ⚠️ Démonstrateur non validé cliniquement. Toutes les règles doivent être
 #  relues et validées par un médecin avant toute utilisation réelle.
 # =============================================================================
 
 # (libellés et actions affichés : data/<langue>/textes.yaml)
+#  rappel_minutes : délai maximal avant le rappel par un médecin.
+#
+#  TÉLÉMÉDECINE : un médecin rappelle dans les 15 minutes et décide lui-même du 144.
+#  Le 144 DIRECT est donc réservé aux cas où quelques minutes comptent (arrêt,
+#  inconscience, infarctus, AVC, détresse respiratoire, anaphylaxie, hémorragie,
+#  convulsions, étouffement, accouchement, état de choc, confusion soudaine,
+#  brûlure étendue, idées suicidaires). Les autres situations que les sources
+#  classent « 999 » sont en orange (« note_niveau ») : statut a_valider.
+#
+#  Correspondance avec les sources publiques (souvent britanniques, NHS) :
+#    « appelez le 999 / 144 »                         -> rouge
+#    « allez aux urgences / voyez un médecin tout de suite » -> orange (15 min)
+#    « 111 / médecin le jour même »                   -> jaune (30 min)
+#  Chaque source est citée avec son adresse pour pouvoir être vérifiée.
 niveaux:
-  rouge: {ordre: 3}
-  orange: {ordre: 2}
-  vert: {ordre: 1}
+  rouge: {ordre: 4}                     # 144 : ambulance
+  orange: {ordre: 3, rappel_minutes: 15}
+  jaune: {ordre: 2, rappel_minutes: 30}
+  bleu: {ordre: 1}                      # pas d'urgence : prochain créneau libre
   non_classe: {ordre: 0}
 
 sources:
   herzstiftung: &herzstiftung
-    "Schweizerische Herzstiftung, «Richtig handeln bei Herz-Kreislauf-Stillstand, Herzinfarkt und Hirnschlag» (2023)"
+    "Schweizerische Herzstiftung, «Richtig handeln bei Herz-Kreislauf-Stillstand, Herzinfarkt und Hirnschlag» (2023, swissheart.ch) ; NHS 111, «Check it's not an emergency» (111.nhs.uk)"
   zuerich: &zuerich
-    "Stadt Zürich, «Medizinischer Notfall» (stadt-zuerich.ch)"
+    "Stadt Zürich, «Notruf 144» / «Medizinischer Notfall» (stadt-zuerich.ch) ; NHS 111 (étouffement, détresse respiratoire)"
   kispi: &kispi
-    "Notfallstation Kinderspital Zürich, Entscheidhilfe für Eltern (familienleben.ch)"
+    "Notfallstation Kinderspital Zürich, «Wann wohin? Kurz-Entscheidhilfe für Eltern» (familienleben.ch) ; NHS 111 (réaction allergique grave, saignement abondant)"
   basel_kind: &basel_kind
     "Kanton Basel-Stadt, «Mein Kind ist krank» (bs.ch)"
+  fievre_bebe: &fievre_bebe
+    "Kinderspital Zürich, «Fieber» (kispi.uzh.ch) ; UKBB Basel, «Fieber im Kindesalter» ; NICE NG143 (moins de 3 mois et ≥ 38 °C : risque élevé)"
+  fievre_bebe_3_6: &fievre_bebe_3_6
+    "Expérience terrain - à valider entre 38 et 39 °C ; à partir de 39 °C : règle fievre_bebe_3_6_mois_39 (NHS)"
+  vertige: &vertige
+    "Expérience terrain - à valider ; Schweizerische Herzstiftung : vertige violent avec impossibilité de marcher = signe d'AVC"
+  nhs111: &nhs111
+    "NHS 111, «Check it's not an emergency» (111.nhs.uk/triage/check-its-not-an-emergency)"
+  ambulance_uk: &ambulance_uk
+    "West Midlands Ambulance Service NHS, «When to call 999» (wmas.nhs.uk) ; South Western Ambulance Service NHS (swast.nhs.uk)"
+  meningite: &meningite
+    "NHS, «Meningitis» (nhs.uk/conditions/meningitis) ; NHS, «High temperature (fever) in children» (nhs.uk)"
+  tete: &tete
+    "NHS, «Head injury and concussion» (nhs.uk/conditions/concussion)"
+  grossesse: &grossesse
+    "NHS, «Vaginal bleeding in pregnancy» et «Pre-eclampsia» (nhs.uk)"
+  hypo: &hypo
+    "NHS, «Low blood sugar (hypoglycaemia)» (nhs.uk/conditions/low-blood-sugar-hypoglycaemia)"
+  oxymetrie: &oxymetrie
+    "NHS England, «COVID Oximetry @home» : saturation ≤ 92 % = urgences dans l'heure ou 999 (england.nhs.uk)"
+  hypertension: &hypertension
+    "American Heart Association, «Hypertensive crisis: when you should call 911» (heart.org) ; Cleveland Clinic, «Hypertensive crisis»"
+  testicule: &testicule
+    "NHS, «Testicle pain» (nhs.uk/conditions/testicle-pain) : douleur soudaine et forte = urgences immédiatement"
+  retention: &retention
+    "UCLA Health, «Urologic emergencies» : rétention urinaire aiguë = traitement immédiat (uclahealth.org)"
+  digestif: &digestif
+    "NHS, «Vomiting blood» (nhs.uk/symptoms/vomiting-blood) ; Healthdirect Australia, «Gastrointestinal bleeding»"
+  electrique: &electrique
+    "Healthdirect Australia, «Electric shock and burn symptoms» (healthdirect.gov.au) - à valider"
+  hemoptysie: &hemoptysie
+    "NHS, «Coughing up blood» (nhs.uk/symptoms/coughing-up-blood) : plus que quelques traces = 999 ou urgences ; quelques traces = médecin le jour même / 111"
+  chimio: &chimio
+    "NICE CG151, information du public «If you become unwell during your anticancer treatment» (nice.org.uk) : suspicion de sepsis neutropénique = hôpital immédiatement ; NHS (seuil 38 °C)"
+  yeux: &yeux
+    "NHS, «Red eye», «Vision loss» et «Eye injuries» (nhs.uk/conditions/red-eye) : produit chimique, objet dans l'œil, éclairs ou perte de vision = urgences ou 999"
+  fractures: &fractures
+    "NHS, «Broken arm or wrist», «Broken leg» (nhs.uk) ; St John Ambulance, «Fractures» (sja.org.uk) : fracture ouverte = 999"
+  plaies: &plaies
+    "NHS, «What to do if your child has an accident» (nhs.uk) : plaie qui saigne encore ou bords écartés = urgences ou permanence"
+  fievre_adulte: &fievre_adulte
+    "Harvard Health Publishing, «Treating fever in adults» (health.harvard.edu) : fièvre > 40 °C = appeler son médecin"
+  enfant_fievre_999: &enfant_fievre_999
+    "NHS, «High temperature (fever) in children» (nhs.uk/symptoms/fever-in-children) : liste « Call 999 »"
+  enfant_grave: &enfant_grave
+    "NHS, «Is your baby or toddler seriously ill?» (nhs.uk) : enfants de moins de 5 ans, « Call 999 or go to A&E »"
+  pile_bouton: &pile_bouton
+    "Tox Info Suisse, «Button batteries» (toxinfo.ch) : évaluation médicale urgente au moindre doute ; BfR (Allemagne) : ambulance et radiographie immédiate"
+  malaria: &malaria
+    "OFSP / BAG, «Malaria» (bag.admin.ch) : fièvre pendant ou après un séjour en zone d'endémie = urgence médicale"
+  nice_orange: &nice_orange
+    "NICE NG143, tableau « feu tricolore » (enfants de moins de 5 ans) : colonne ambre (risque intermédiaire)"
+  ukbb: &ukbb
+    "UKBB Basel, «Fieber im Kindesalter» (ukbb.ch) : fièvre et maladie chronique (cœur, reins, métabolisme) = consulter rapidement"
+  passe: &passe
+    "Choix de conception - à valider : signe d'alerte récent mais plus présent au moment de l'échange = médecin dans les 15 min (au lieu du 144). Sauf AVC, mal de tête brutal et convulsions, qui restent au 144 même résolus (Herzstiftung, Epi-Suisse)."
   kispi_fieber: &kispi_fieber
     "Kinderspital Zürich, Merkblatt Fieber / Leitfaden Krippen"
   suizid: &suizid
     "Kanton Basel-Stadt, Suizidprävention (bs.ch) ; BAG, reden-kann-retten.ch (143)"
-  helsana: &helsana
-    "Helsana, «Erste Hilfe: Notfälle von A bis Z» (source secondaire)"
+  epilepsie: &epilepsie
+    "Ligue suisse contre l'épilepsie / Epi-Suisse, «Erste Hilfe bei epileptischen Anfällen» (epi.ch) : 144 si la crise dure plus de 3 min, première crise, pas de reprise de conscience ; NHS 111"
   french: &french
     "SFMU, échelle FRENCH v1.1 (2018)"
 
@@ -115,7 +188,7 @@ regles:
     si: {symptomes: [convulsions]}
     niveau: rouge
     statut: source     # la source précise : sans antécédent connu, ou crise inhabituelle / longue
-    source: *helsana
+    source: *epilepsie
 
   - id: brulure_grave
     description: {fr: "Brûlure étendue", de: "Grossflächige Verbrennung",
@@ -149,6 +222,109 @@ regles:
     niveau: rouge
     statut: source
     source: *french
+
+  # --- Ajouts : sources publiques (NHS, Epi-Suisse, ambulances) -----------------
+  - id: confusion_soudaine
+    description: {fr: "Confusion soudaine (ne sait plus son nom, son âge, où il est)",
+                  de: "Plötzliche Verwirrtheit (weiss Namen, Alter oder Ort nicht mehr)",
+                  en: "Sudden confusion (unsure of own name, age or place)"}
+    si: {symptomes: [confusion]}
+    niveau: rouge
+    statut: source
+    source: *nhs111
+
+  - id: etouffement
+    description: {fr: "Étouffement / corps étranger avalé de travers", de: "Ersticken / Fremdkörper verschluckt",
+                  en: "Choking / foreign body"}
+    si: {symptomes: [etouffement]}
+    niveau: rouge
+    statut: source
+    source: *ambulance_uk
+
+  - id: accouchement
+    description: {fr: "Accouchement en cours (perte des eaux, contractions rapprochées)",
+                  de: "Geburt im Gang (Fruchtblase geplatzt, häufige Wehen)",
+                  en: "Labour (waters broken, frequent contractions)"}
+    si: {symptomes: [accouchement]}
+    niveau: rouge
+    statut: source
+    source: *nhs111
+
+  - id: eruption_non_effacable
+    description: {fr: "Taches sur la peau qui ne s'effacent pas à la pression (test du verre)",
+                  de: "Hautflecken, die auf Druck nicht verschwinden (Glastest)",
+                  en: "Rash that does not fade under pressure (glass test)"}
+    si: {symptomes: [eruption_non_effacable]}
+    niveau: orange
+    statut: a_valider    # la source dit « 999 » ; télémédecine : le médecin rappelle et décide
+    note_niveau: "Source : appeler le 999 / 144. Choix du service : médecin dans les 15 min, qui décide du 144."
+    source: *meningite
+
+  - id: fievre_et_nuque_raide
+    description: {fr: "Fièvre avec raideur de la nuque", de: "Fieber mit Nackensteifigkeit",
+                  en: "Fever with stiff neck"}
+    si: {symptomes: [fievre, raideur_nuque]}
+    niveau: orange
+    statut: a_valider    # la source dit « 999 » ; télémédecine : le médecin rappelle et décide
+    note_niveau: "Source : appeler le 999 / 144. Choix du service : médecin dans les 15 min, qui décide du 144."
+    source: *meningite
+
+  - id: chute_de_hauteur
+    description: {fr: "Chute de hauteur (plus d'un mètre, escalier, échelle)",
+                  de: "Sturz aus der Höhe (über 1 m, Treppe, Leiter)",
+                  en: "Fall from height (over 1 metre, stairs, ladder)"}
+    si: {symptomes: [chute_hauteur]}
+    niveau: orange
+    statut: a_valider    # la source dit « 999 » ; télémédecine : le médecin rappelle et décide
+    note_niveau: "Source : appeler le 999 / 144. Choix du service : médecin dans les 15 min, qui décide du 144."
+    source: *tete
+
+  - id: accident_grave
+    description: {fr: "Accident grave (route, renversé par un véhicule)",
+                  de: "Schwerer Unfall (Verkehr, angefahren)",
+                  en: "Serious accident (road traffic, hit by a vehicle)"}
+    si: {symptomes: [accident_grave]}
+    niveau: orange
+    statut: a_valider    # la source dit « 999 » ; télémédecine : le médecin rappelle et décide
+    note_niveau: "Source : appeler le 999 / 144. Choix du service : médecin dans les 15 min, qui décide du 144."
+    source: *nhs111
+
+  - id: choc_tete_signes_graves
+    description: {fr: "Choc à la tête avec écoulement oreilles/nez ou trouble de la vision",
+                  de: "Kopfverletzung mit Ausfluss aus Ohr/Nase oder Sehstörung",
+                  en: "Head injury with fluid from ears/nose or vision problems"}
+    si: {symptomes: [choc_tete, signe_grave_tete]}
+    niveau: orange
+    statut: a_valider    # la source dit « 999 » ; télémédecine : le médecin rappelle et décide
+    note_niveau: "Source : appeler le 999 / 144. Choix du service : médecin dans les 15 min, qui décide du 144."
+    source: *tete
+
+  - id: saturation_basse
+    description: {fr: "Saturation en oxygène ≤ 92 %", de: "Sauerstoffsättigung ≤ 92 %",
+                  en: "Oxygen saturation ≤ 92 %"}
+    si: {valeurs: [{nom: spo2, operateur: "<=", valeur: 92}]}
+    niveau: orange
+    statut: a_valider    # la source dit « 999 » ; télémédecine : le médecin rappelle et décide
+    note_niveau: "Source : appeler le 999 / 144. Choix du service : médecin dans les 15 min, qui décide du 144."
+    source: *oxymetrie
+
+  - id: selles_noires_avec_vertige
+    description: {fr: "Selles noires avec vertige ou malaise", de: "Schwarzer Stuhl mit Schwindel",
+                  en: "Black stools with dizziness"}
+    si: {symptomes: [selles_noires, vertige]}
+    niveau: orange
+    statut: a_valider    # la source dit « 999 » ; télémédecine : le médecin rappelle et décide
+    note_niveau: "Source : appeler le 999 / 144. Choix du service : médecin dans les 15 min, qui décide du 144."
+    source: *digestif
+
+  - id: grossesse_saignement_malaise
+    description: {fr: "Enceinte : saignement avec vertige ou malaise", de: "Schwanger: Blutung mit Schwindel",
+                  en: "Pregnant: bleeding with dizziness"}
+    si: {symptomes: [grossesse, saignement_vaginal, vertige]}
+    niveau: orange
+    statut: a_valider    # la source dit « 999 » ; télémédecine : le médecin rappelle et décide
+    note_niveau: "Source : appeler le 999 / 144. Choix du service : médecin dans les 15 min, qui décide du 144."
+    source: *grossesse
 
   # ===========================================================================
   # ORANGE : médecin en priorité / service d'urgences
@@ -187,6 +363,13 @@ regles:
     statut: source
     source: *kispi_fieber
 
+  - id: fievre_40
+    description: {fr: "Fièvre ≥ 40 °C", de: "Fieber ≥ 40 °C", en: "Fever ≥ 40 °C"}
+    si: {valeurs: [{nom: temperature, operateur: ">=", valeur: 40}]}
+    niveau: jaune
+    statut: source
+    source: *fievre_adulte
+
   - id: fievre_tres_elevee
     description: {fr: "Fièvre ≥ 41 °C", de: "Fieber ≥ 41 °C",
                   en: "Fever ≥ 41 °C"}
@@ -201,8 +384,27 @@ regles:
                   en: "Infant under 3 months with fever ≥ 38 °C"}
     si: {valeurs: [{nom: age, operateur: "<", valeur: 0.25}, {nom: temperature, operateur: ">=", valeur: 38}]}
     niveau: orange
-    statut: a_valider    # la source donne le seuil de fièvre, pas le niveau d'urgence
-    source: "Kinderspital Zürich, seuil de fièvre < 3 mois - à valider"
+    statut: source
+    source: *fievre_bebe
+
+  - id: fievre_bebe_3_6_mois
+    description: {fr: "Bébé de 3 à 6 mois avec fièvre ≥ 38 °C",
+                  de: "Säugling von 3 bis 6 Monaten mit Fieber ≥ 38 °C",
+                  en: "Baby aged 3 to 6 months with fever ≥ 38 °C"}
+    si: {valeurs: [{nom: age, operateur: ">=", valeur: 0.25}, {nom: age, operateur: "<", valeur: 0.5},
+                   {nom: temperature, operateur: ">=", valeur: 38}]}
+    niveau: orange
+    statut: a_valider    # expérience terrain ; NICE : risque au moins intermédiaire dès 39 °C
+    source: *fievre_bebe_3_6
+
+  - id: vertige_marche_possible
+    description: {fr: "Vertige, mais la personne peut se déplacer sans aide",
+                  de: "Schwindel, Person kann sich aber ohne Hilfe fortbewegen",
+                  en: "Dizziness, but able to move around without help"}
+    si: {symptomes: [vertige]}
+    niveau: jaune
+    statut: a_valider    # expérience terrain ; sans marche possible : signe d'AVC (rouge, ci-dessus)
+    source: *vertige
 
   - id: douleur_tres_forte
     description: {fr: "Douleur très forte (≥ 8/10)", de: "Sehr starke Schmerzen (≥ 8/10)",
@@ -211,3 +413,347 @@ regles:
     niveau: orange
     statut: a_valider    # la source parle de « douleurs fortes persistantes » chez l'enfant
     source: "Notfallstation Kinderspital Zürich (anhaltende starke Schmerzen) - à valider"
+
+
+  # --- Ajouts : sources publiques ------------------------------------------------
+  - id: hypoglycemie
+    description: {fr: "Glycémie basse (< 4 mmol/l) ou hypoglycémie signalée",
+                  de: "Tiefer Blutzucker (< 4 mmol/l) oder Unterzuckerung",
+                  en: "Low blood sugar (< 4 mmol/L) or reported hypo"}
+    si: {valeurs: [{nom: glycemie, operateur: "<", valeur: 4}]}
+    niveau: orange
+    statut: a_valider    # le seuil vient de la source ; le niveau (rappel 15 min) est à valider
+    source: *hypo
+
+  - id: hypoglycemie_signalee
+    description: {fr: "Hypoglycémie signalée par le patient", de: "Unterzuckerung gemeldet",
+                  en: "Hypo reported by the patient"}
+    si: {symptomes: [hypoglycemie]}
+    niveau: orange
+    statut: a_valider
+    source: *hypo
+
+  - id: tension_tres_haute
+    description: {fr: "Tension très élevée (≥ 180 mmHg)", de: "Sehr hoher Blutdruck (≥ 180 mmHg)",
+                  en: "Very high blood pressure (≥ 180 mmHg)"}
+    si: {valeurs: [{nom: pas, operateur: ">=", valeur: 180}]}
+    niveau: orange
+    statut: source       # avec douleur thoracique, AVC, détresse respiratoire : déjà rouge
+    source: *hypertension
+
+  - id: tension_diastolique_tres_haute
+    description: {fr: "Tension minimale très élevée (≥ 120 mmHg)", de: "Unterer Blutdruckwert sehr hoch (≥ 120 mmHg)",
+                  en: "Very high diastolic pressure (≥ 120 mmHg)"}
+    si: {valeurs: [{nom: pad, operateur: ">=", valeur: 120}]}
+    niveau: orange
+    statut: source
+    source: *hypertension
+
+  - id: douleur_testicule
+    description: {fr: "Douleur au testicule", de: "Hodenschmerzen", en: "Testicle pain"}
+    si: {symptomes: [douleur_testicule]}
+    niveau: orange
+    statut: source
+    source: *testicule
+
+  - id: retention_urinaire
+    description: {fr: "Impossible d'uriner", de: "Kann kein Wasser lösen", en: "Unable to pass urine"}
+    si: {symptomes: [retention_urinaire]}
+    niveau: orange
+    statut: source
+    source: *retention
+
+  - id: selles_noires
+    description: {fr: "Selles noires (goudron)", de: "Schwarzer Stuhl (Teerstuhl)", en: "Black, tarry stools"}
+    si: {symptomes: [selles_noires]}
+    niveau: orange
+    statut: source
+    source: *digestif
+
+  - id: grossesse_saignement
+    description: {fr: "Enceinte avec saignement vaginal", de: "Schwanger mit vaginaler Blutung",
+                  en: "Pregnant with vaginal bleeding"}
+    si: {symptomes: [grossesse, saignement_vaginal]}
+    niveau: orange
+    statut: source
+    source: *grossesse
+
+  - id: grossesse_mal_de_tete
+    description: {fr: "Enceinte avec fort mal de tête (pré-éclampsie ?)",
+                  de: "Schwanger mit starken Kopfschmerzen (Präeklampsie?)",
+                  en: "Pregnant with severe headache (pre-eclampsia?)"}
+    si: {symptomes: [grossesse, cephalee]}
+    niveau: orange
+    statut: source
+    source: *grossesse
+
+  - id: choc_tete_vomissements
+    description: {fr: "Choc à la tête puis vomissements", de: "Kopfverletzung mit Erbrechen",
+                  en: "Head injury followed by vomiting"}
+    si: {symptomes: [choc_tete, vomissement]}
+    niveau: orange
+    statut: source
+    source: *tete
+
+  - id: electrocution
+    description: {fr: "Électrocution", de: "Stromunfall", en: "Electric shock"}
+    si: {symptomes: [electrocution]}
+    niveau: orange
+    statut: a_valider    # avec perte de connaissance ou trouble respiratoire : déjà rouge
+    source: *electrique
+
+  # ===========================================================================
+  # JAUNE : rappel par un médecin dans les 30 minutes
+  # ===========================================================================
+  - id: choc_tete
+    description: {fr: "Choc à la tête", de: "Kopfverletzung", en: "Head injury"}
+    si: {symptomes: [choc_tete]}
+    niveau: jaune
+    statut: a_valider    # sans signe d'alerte ; les signes graves passent en orange / rouge
+    source: *tete
+
+  # --- Deuxième passe : toux avec du sang, chimiothérapie, yeux, fractures, plaies ---
+  - id: crache_du_sang
+    description: {fr: "Tousse ou crache du sang", de: "Hustet Blut", en: "Coughing up blood"}
+    si: {symptomes: [hemoptysie]}
+    niveau: orange
+    statut: source       # quantité inconnue dans le chat : entre « 111 » et « 999 »
+    source: *hemoptysie
+
+  - id: fievre_sous_chimio
+    description: {fr: "Fièvre sous chimiothérapie ou traitement immunosuppresseur",
+                  de: "Fieber unter Chemotherapie oder Immunsuppression",
+                  en: "Fever during chemotherapy or immunosuppression"}
+    si: {symptomes: [fievre, chimiotherapie]}
+    niveau: orange
+    statut: source
+    source: *chimio
+
+  - id: temperature_sous_chimio
+    description: {fr: "Température ≥ 38 °C sous chimiothérapie", de: "Temperatur ≥ 38 °C unter Chemotherapie",
+                  en: "Temperature ≥ 38 °C during chemotherapy"}
+    si: {symptomes: [chimiotherapie], valeurs: [{nom: temperature, operateur: ">=", valeur: 38}]}
+    niveau: orange
+    statut: source
+    source: *chimio
+
+  - id: urgence_oeil
+    description: {fr: "Œil : produit chimique, objet, blessure, éclairs ou voile",
+                  de: "Auge: Chemikalie, Fremdkörper, Verletzung, Lichtblitze oder Schatten",
+                  en: "Eye: chemical, object, injury, flashes or curtain over vision"}
+    si: {symptomes: [urgence_oeil]}
+    niveau: orange
+    statut: source
+    source: *yeux
+
+  - id: fracture_ouverte
+    description: {fr: "Fracture ouverte (os visible)", de: "Offener Bruch (Knochen sichtbar)",
+                  en: "Open fracture (bone visible)"}
+    si: {symptomes: [fracture_ouverte]}
+    niveau: orange
+    statut: a_valider    # la source dit « 999 » ; télémédecine : le médecin rappelle et décide
+    note_niveau: "Source : appeler le 999 / 144. Choix du service : médecin dans les 15 min, qui décide du 144."
+    source: *fractures
+
+  - id: fracture
+    description: {fr: "Fracture probable (membre déformé, bras ou jambe cassé)",
+                  de: "Wahrscheinlicher Bruch (Glied verformt, Arm oder Bein gebrochen)",
+                  en: "Probable fracture (limb deformed, broken arm or leg)"}
+    si: {symptomes: [fracture]}
+    niveau: orange
+    statut: source
+    source: *fractures
+
+  - id: plaie
+    description: {fr: "Plaie profonde ou béante (points de suture ?)", de: "Tiefe oder klaffende Wunde (Naht?)",
+                  en: "Deep or gaping wound (stitches?)"}
+    si: {symptomes: [plaie]}
+    niveau: jaune
+    statut: source
+    source: *plaies
+
+  # ===========================================================================
+  # ENFANTS
+  # ===========================================================================
+
+  - id: enfant_fievre_somnolence
+    description: {fr: "Enfant fiévreux, somnolent ou difficile à réveiller", de: "Fieberndes Kind, schläfrig oder schwer weckbar", en: "Feverish child, drowsy or hard to wake"}
+    si: {symptomes: [enfant, fievre, somnolence]}
+    niveau: orange
+    statut: a_valider    # la source dit « 999 » ; télémédecine : le médecin rappelle et décide
+    note_niveau: "Source : appeler le 999 / 144. Choix du service : médecin dans les 15 min, qui décide du 144."
+    source: *enfant_fievre_999
+
+  - id: enfant_fievre_peau_marbree
+    description: {fr: "Enfant fiévreux, peau marbrée, grise ou mains et pieds froids", de: "Fieberndes Kind, Haut marmoriert, grau oder kalte Hände und Füsse", en: "Feverish child, mottled or grey skin, cold hands and feet"}
+    si: {symptomes: [enfant, fievre, peau_marbree]}
+    niveau: orange
+    statut: a_valider    # la source dit « 999 » ; télémédecine : le médecin rappelle et décide
+    note_niveau: "Source : appeler le 999 / 144. Choix du service : médecin dans les 15 min, qui décide du 144."
+    source: *enfant_fievre_999
+
+  - id: enfant_fievre_respiration_rapide
+    description: {fr: "Enfant fiévreux qui respire vite ou avec tirage", de: "Fieberndes Kind mit schneller Atmung oder Einziehungen", en: "Feverish child breathing fast or grunting"}
+    si: {symptomes: [enfant, fievre, respiration_rapide]}
+    niveau: orange
+    statut: a_valider    # la source dit « 999 » ; télémédecine : le médecin rappelle et décide
+    note_niveau: "Source : appeler le 999 / 144. Choix du service : médecin dans les 15 min, qui décide du 144."
+    source: *enfant_fievre_999
+
+  - id: enfant_fievre_cri_anormal
+    description: {fr: "Enfant fiévreux qui pleure sans arrêt ou cri aigu", de: "Fieberndes Kind, schreit ununterbrochen oder schrill", en: "Feverish child with continuous or high-pitched cry"}
+    si: {symptomes: [enfant, fievre, cri_anormal]}
+    niveau: orange
+    statut: a_valider    # la source dit « 999 » ; télémédecine : le médecin rappelle et décide
+    note_niveau: "Source : appeler le 999 / 144. Choix du service : médecin dans les 15 min, qui décide du 144."
+    source: *enfant_fievre_999
+
+  - id: enfant_fievre_refus_alimentaire
+    description: {fr: "Enfant fiévreux qui refuse de boire ou de manger", de: "Fieberndes Kind, will nicht trinken oder essen", en: "Feverish child refusing feeds"}
+    si: {symptomes: [enfant, fievre, refus_alimentaire]}
+    niveau: orange
+    statut: a_valider    # la source dit « 999 » ; télémédecine : le médecin rappelle et décide
+    note_niveau: "Source : appeler le 999 / 144. Choix du service : médecin dans les 15 min, qui décide du 144."
+    source: *enfant_fievre_999
+
+  - id: enfant_fievre_mou
+    description: {fr: "Enfant fiévreux tout mou", de: "Fieberndes Kind, schlaff", en: "Feverish floppy child"}
+    si: {symptomes: [enfant, fievre, mou]}
+    niveau: orange
+    statut: a_valider    # la source dit « 999 » ; télémédecine : le médecin rappelle et décide
+    note_niveau: "Source : appeler le 999 / 144. Choix du service : médecin dans les 15 min, qui décide du 144."
+    source: *enfant_fievre_999
+
+  - id: fievre_photophobie
+    description: {fr: "Fièvre et gêne à la lumière", de: "Fieber und Lichtempfindlichkeit", en: "Fever and bothered by light"}
+    si: {symptomes: [fievre, photophobie]}
+    niveau: orange
+    statut: a_valider    # la source dit « 999 » ; télémédecine : le médecin rappelle et décide
+    note_niveau: "Source : appeler le 999 / 144. Choix du service : médecin dans les 15 min, qui décide du 144."
+    source: *enfant_fievre_999
+
+  - id: fievre_fontanelle
+    description: {fr: "Fièvre et fontanelle bombée", de: "Fieber und gewölbte Fontanelle", en: "Fever and bulging soft spot"}
+    si: {symptomes: [fievre, fontanelle_bombee]}
+    niveau: orange
+    statut: a_valider    # la source dit « 999 » ; télémédecine : le médecin rappelle et décide
+    note_niveau: "Source : appeler le 999 / 144. Choix du service : médecin dans les 15 min, qui décide du 144."
+    source: *meningite
+
+  - id: bebe_choc_tete
+    description: {fr: "Bébé de moins d'un an : choc à la tête", de: "Säugling unter 1 Jahr: Kopfverletzung", en: "Baby under 1: head injury"}
+    si: {symptomes: [choc_tete], valeurs: [{nom: age, operateur: "<", valeur: 1}]}
+    niveau: orange
+    statut: a_valider    # la source dit « 999 » ; télémédecine : le médecin rappelle et décide
+    note_niveau: "Source : appeler le 999 / 144. Choix du service : médecin dans les 15 min, qui décide du 144."
+    source: *tete
+
+  - id: pile_bouton
+    description: {fr: "Pile bouton avalée (ou suspicion)", de: "Knopfbatterie verschluckt (oder Verdacht)", en: "Button battery swallowed (or suspected)"}
+    si: {symptomes: [pile_bouton]}
+    niveau: orange
+    statut: a_valider    # la source dit « 999 » ; télémédecine : le médecin rappelle et décide
+    note_niveau: "Source : appeler le 999 / 144. Choix du service : médecin dans les 15 min, qui décide du 144."
+    source: *pile_bouton
+
+  - id: enfant_respiration_rapide
+    description: {fr: "Enfant qui respire vite ou avec tirage", de: "Kind mit schneller Atmung oder Einziehungen", en: "Child breathing fast or grunting"}
+    si: {symptomes: [enfant, respiration_rapide]}
+    niveau: orange
+    statut: source
+    source: *enfant_grave
+
+  - id: enfant_peau_marbree
+    description: {fr: "Enfant à la peau marbrée, grise ou très pâle", de: "Kind mit marmorierter, grauer oder sehr blasser Haut", en: "Child with mottled, grey or very pale skin"}
+    si: {symptomes: [enfant, peau_marbree]}
+    niveau: orange
+    statut: source
+    source: *enfant_grave
+
+  - id: enfant_cri_anormal
+    description: {fr: "Enfant : cri aigu, faible ou incessant", de: "Kind: schrilles, schwaches oder ununterbrochenes Schreien", en: "Child: high-pitched, weak or continuous cry"}
+    si: {symptomes: [enfant, cri_anormal]}
+    niveau: orange
+    statut: source
+    source: *enfant_grave
+
+  - id: enfant_couches_seches
+    description: {fr: "Enfant : couches sèches, pas de pipi", de: "Kind: trockene Windeln, kein Urin", en: "Child: dry nappies, no wee"}
+    si: {symptomes: [enfant, couches_seches]}
+    niveau: orange
+    statut: source
+    source: *enfant_grave
+
+  - id: enfant_mou
+    description: {fr: "Enfant tout mou", de: "Schlaffes Kind", en: "Floppy child"}
+    si: {symptomes: [enfant, mou]}
+    niveau: orange
+    statut: source
+    source: *enfant_grave
+
+  - id: fontanelle_bombee
+    description: {fr: "Fontanelle bombée", de: "Gewölbte Fontanelle", en: "Bulging soft spot"}
+    si: {symptomes: [fontanelle_bombee]}
+    niveau: orange
+    statut: source
+    source: *meningite
+
+  - id: enfant_temperature_basse
+    description: {fr: "Enfant avec température < 36 °C", de: "Kind mit Temperatur < 36 °C", en: "Child with temperature < 36 °C"}
+    si: {symptomes: [enfant], valeurs: [{nom: temperature, operateur: "<", valeur: 36}]}
+    niveau: orange
+    statut: source
+    source: *enfant_grave
+
+  - id: fievre_bebe_3_6_mois_39
+    description: {fr: "Bébé de 3 à 6 mois avec fièvre ≥ 39 °C", de: "Säugling von 3 bis 6 Monaten mit Fieber ≥ 39 °C", en: "Baby aged 3 to 6 months with fever ≥ 39 °C"}
+    si: {valeurs: [{nom: age, operateur: ">=", valeur: 0.25}, {nom: age, operateur: "<", valeur: 0.5}, {nom: temperature, operateur: ">=", valeur: 39}]}
+    niveau: orange
+    statut: source
+    source: *enfant_grave
+
+  - id: fievre_retour_zone_paludisme
+    description: {fr: "Fièvre pendant ou après un voyage en zone de paludisme",
+                  de: "Fieber während oder nach einer Reise in ein Malariagebiet",
+                  en: "Fever during or after travel to a malaria area"}
+    si: {symptomes: [fievre, voyage_tropical]}
+    niveau: orange
+    statut: source
+    source: *malaria
+
+  - id: enfant_fievre_maladie_chronique
+    description: {fr: "Enfant fiévreux avec maladie chronique (cœur, reins, métabolisme)",
+                  de: "Fieberndes Kind mit Grunderkrankung (Herz, Niere, Stoffwechsel)",
+                  en: "Feverish child with underlying condition (heart, kidney, metabolic)"}
+    si: {symptomes: [enfant, fievre, maladie_chronique]}
+    niveau: orange
+    statut: source
+    source: *ukbb
+
+  - id: enfant_fievre_frissons
+    description: {fr: "Enfant fiévreux avec frissons violents", de: "Fieberndes Kind mit Schüttelfrost",
+                  en: "Feverish child with shaking chills"}
+    si: {symptomes: [enfant, fievre, frissons]}
+    niveau: jaune
+    statut: source
+    source: *nice_orange
+
+  - id: enfant_fievre_articulation
+    description: {fr: "Enfant fiévreux avec articulation gonflée ou qui refuse de marcher",
+                  de: "Fieberndes Kind mit geschwollenem Gelenk oder will nicht auftreten",
+                  en: "Feverish child with swollen joint or not bearing weight"}
+    si: {symptomes: [enfant, fievre, articulation_gonflee]}
+    niveau: jaune
+    statut: source
+    source: *nice_orange
+
+  - id: signe_alerte_passe
+    description: {fr: "Signe d'alerte récent, plus présent maintenant",
+                  de: "Kürzliches Warnzeichen, jetzt nicht mehr vorhanden",
+                  en: "Recent warning sign, no longer present"}
+    si: {un_des_symptomes: [inconscience_passe, douleur_thoracique_passe, detresse_respiratoire_passe,
+                            cyanose_passe, anaphylaxie_passe, hemorragie_grave_passe, confusion_passe,
+                            etouffement_passe]}
+    niveau: orange
+    statut: a_valider
+    source: *passe

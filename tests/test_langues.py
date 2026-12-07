@@ -70,7 +70,9 @@ def test_anglais_douleur_thoracique_rouge_en_anglais():
     c = nouvelle("en")
     c.demarrer()
     c.repondre("yes")
-    tour = c.repondre("I have chest pain spreading to my left arm")
+    c.repondre("079 123 45 67")         # téléphone
+    c.repondre("I have chest pain spreading to my left arm")
+    tour = c.repondre("yes")                                 # happening right now
     assert tour.terminee and tour.niveau == "rouge"
     assert "Call 144" in tour.message
     assert "Chest pain / pressure" in c.fiche()["symptomes"]
@@ -80,6 +82,7 @@ def test_anglais_negation():
     c = nouvelle("en")
     c.demarrer()
     c.repondre("yes")
+    c.repondre("079 123 45 67")         # téléphone
     tour = c.repondre("Cough, but no chest pain and not short of breath")
     assert not tour.terminee and c.dossier.symptomes == set()
 
@@ -95,6 +98,7 @@ def test_anglais_intoxication_145_en_anglais():
     c = nouvelle("en")
     c.demarrer()
     c.repondre("yes")
+    c.repondre("079 123 45 67")         # téléphone
     tour = c.repondre("My son drank bleach")
     assert "145" in tour.message and "Tox Info Suisse (poisoning)" in tour.message
 
@@ -115,6 +119,7 @@ def test_vue_medecin_dans_sa_langue_reponses_du_patient_intactes():
     service = ServiceConversations()
     ident = service.creer("en")["id"]
     service.envoyer(ident, "yes")
+    service.envoyer(ident, "079 123 45 67")
     service.envoyer(ident, "Chest pain")
     fiche_de = service.fiche(ident, "de")
     assert fiche_de["langue"] == "en"

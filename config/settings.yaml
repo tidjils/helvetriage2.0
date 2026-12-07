@@ -3,8 +3,8 @@
 langue: de                      # langue par défaut : de ; aussi fr et en (boutons DE / FR / EN)
 
 llm:
-  fournisseur: factice          # factice (tests) | claude | openai | local
-  modele: ""                    # ex. nom du modèle choisi
+  fournisseur: factice          # factice (mots-clés seuls) | claude
+  modele: claude-haiku-5-5      # petit modèle rapide et peu cher : suffisant pour l'analyse
   # La clé API se met dans la variable d'environnement LLM_API_KEY, jamais ici.
 
 fichiers:

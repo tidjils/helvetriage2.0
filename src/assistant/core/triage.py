@@ -3,7 +3,8 @@
 Principe :
 - toutes les règles sont évaluées, le niveau le plus grave l'emporte ;
 - une urgence immédiate (respiration / conscience) donne toujours « rouge » ;
-- si aucune règle ne s'applique : « non_classe » (revue humaine), jamais « vert ».
+- si aucune règle ne s'applique : « non_classe ». La conversation ne passe en
+  « bleu » (pas d'urgence, prochain créneau) qu'à la fin d'un recueil complet.
 """
 
 import operator
@@ -28,6 +29,18 @@ REGLE_URGENCE_IMMEDIATE = {
     "source": {"fr": "question de sécurité initiale", "de": "Sicherheitsfrage zu Beginn",
                "en": "initial safety question"},
 }
+
+
+REGLE_AUCUN_SIGNE = {
+    "id": "aucun_signe_alerte",
+    "description": {"fr": "Recueil complet, aucun signe d'alerte repéré",
+                    "de": "Befragung vollständig, keine Warnzeichen erkannt",
+                    "en": "Full intake completed, no warning signs found"},
+    "source": {"fr": "fin du questionnaire", "de": "Ende der Befragung", "en": "end of questionnaire"},
+}
+
+# Niveaux avec rappel prioritaire par un médecin (délai : rappel_minutes)
+PRIORITAIRES = ("orange", "jaune")
 
 
 @dataclass
@@ -98,3 +111,7 @@ class MoteurTriage:
 
     def ordre(self, niveau: str) -> int:
         return self.niveaux[niveau]["ordre"]
+
+    def delai_rappel(self, niveau: str) -> int | None:
+        """Délai maximal de rappel en minutes (orange : 15, jaune : 30), sinon None."""
+        return self.niveaux.get(niveau, {}).get("rappel_minutes")

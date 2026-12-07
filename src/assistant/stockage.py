@@ -102,6 +102,8 @@ class Stockage:
         with self._ecriture() as c:
             c.execute("PRAGMA foreign_keys = ON")
             c.executescript(SCHEMA)
+            # Ancien niveau « vert » (avant les niveaux jaune / bleu) -> « bleu »
+            c.execute("UPDATE conversations SET niveau = 'bleu' WHERE niveau = 'vert'")
 
     @contextmanager
     def _ecriture(self):

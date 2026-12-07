@@ -1,7 +1,7 @@
 // Appels à l'API Python et types des données échangées.
 // Les routes du personnel envoient le « jeton » reçu à la connexion.
 
-export type Niveau = "rouge" | "orange" | "vert" | "non_classe";
+export type Niveau = "rouge" | "orange" | "jaune" | "bleu" | "non_classe";
 export type Statut = "nouveau" | "a_rappeler" | "en_cours" | "traite";
 export type Role = "operateur" | "medecin" | "admin";
 export const STATUTS: Statut[] = ["nouveau", "a_rappeler", "en_cours", "traite"];
@@ -81,6 +81,7 @@ export interface Fiche {
     prenom: string | null;
     date_naissance: string | null;
     email: string | null;
+    telephone: string | null;
     age: number | null;
     sexe: string | null;
     localisation: string | null;

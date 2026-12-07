@@ -18,9 +18,11 @@ refus_date: [weiss nicht, weiß nicht, keine ahnung, keine angabe]
 mois: [januar, februar, maerz, april, mai, juni, juli, august, september, oktober, november, dezember]
 
 refus_email: [keine, habe keine, kein, nicht, weiss nicht, weiß nicht]
+refus_telephone: [keine, kein, weiss nicht]
 
 relances:
   email: "Diese E-Mail-Adresse scheint nicht korrekt zu sein. Bitte prüfen Sie sie (z. B. name@beispiel.ch)."
+  telephone: "Diese Nummer scheint unvollständig. Bitte mit Vorwahl angeben, z. B. 079 123 45 67."
   date: "Entschuldigung, dieses Datum habe ich nicht verstanden. Bitte im Format TT.MM.JJJJ, z. B. 14.03.1965."
   lieu_code_postal: "Entschuldigung, diesen Ort habe ich nicht erkannt. Wie lautet Ihre Postleitzahl (4 Ziffern, z. B. 3011)?"
   lieu_ville: "Entschuldigung, diesen Ort habe ich nicht erkannt. Welche grössere Stadt ist in Ihrer Nähe (z. B. Bern, Zürich, Basel, Luzern, St. Gallen)?"
@@ -28,8 +30,22 @@ relances:
   oui_non: "Entschuldigung, bitte antworten Sie mit Ja oder Nein."
   terminee: "Das Gespräch ist abgeschlossen. Wenn sich Ihr Zustand verschlechtert, rufen Sie die {urgence} an."
 
-alerte_orange: "Wichtig: Ihre Angaben werden vorrangig an eine Ärztin oder einen Arzt weitergeleitet. Wenn sich der Zustand verschlechtert, rufen Sie sofort die {urgence} an."
+alerte_rappel: "Wichtig: Eine Ärztin oder ein Arzt ruft Sie in den nächsten {delai} Minuten zurück. Wenn sich der Zustand verschlechtert, rufen Sie sofort die {urgence} an."
 alerte_numero: "Rufen Sie jetzt auch an: {numero} ({libelle})."
+suivi_rouge: "Unser medizinisches Team ist informiert und ruft Sie danach unter {telephone} für die Nachkontrolle zurück."
+
+actuel:
+  question: "Damit ich Sie richtig weiterleite: «{symptomes}», haben Sie das JETZT NOCH, auch nur ein wenig?"
+  relance: "Ich möchte sicher sein, dass ich Sie richtig verstehe. Bitte wählen Sie die passende Antwort:"
+  filet: "Gut. Wenn es wiederkommt, auch nur ein wenig, oder schlimmer wird: rufen Sie sofort die {urgence} an."
+  boutons:
+    present: "Ja, jetzt noch"
+    passe: "Nein, ganz vorbei"
+    inconnu: "Ich weiss es nicht"
+  # « gestern hatte ich » beschreibt oft nur den BEGINN : Zeitwörter (gestern, seit…) heissen nicht « vorbei ».
+  encore: ["ja", noch, immer noch, schlimmer, dauert an, weiterhin, wieder, tut weh, habe schmerzen,
+           hab schmerzen]
+  termine: ["nein", nicht mehr, vorbei, ganz vorbei, aufgehoert, verschwunden, nichts mehr, ist weg]
 
 creneau:
   question: "Danke für Ihre Angaben. Wann soll die Ärztin oder der Arzt Sie zurückrufen? Bitte wählen Sie einen Termin:"
@@ -67,13 +83,17 @@ messages:
     Ihre Situation erfordert sofortige Hilfe. Rufen Sie jetzt die {urgence} an
     (oder die {general}). Wenn jemand bei Ihnen ist, bitten Sie diese Person, bei Ihnen zu bleiben.
   orange: >-
-    Danke. Ich habe Ihre Angaben vorrangig an eine Ärztin oder einen Arzt weitergeleitet.
-    Sie werden in Kürze kontaktiert. Wenn sich Ihr Zustand bis dahin verschlechtert,
-    rufen Sie die {urgence} an.
-  vert: >-
-    Danke, Ihre Angaben sind vollständig und wurden an die Ärztin oder den Arzt
-    weitergeleitet, die oder der Sie kontaktieren wird. Wenn neue Beschwerden auftreten
-    oder sich Ihr Zustand verschlechtert, rufen Sie die {urgence} an.
+    Danke. Ich habe Ihre Angaben vorrangig weitergeleitet: Eine Ärztin oder ein Arzt ruft Sie
+    in den nächsten {delai} Minuten zurück. Halten Sie Ihr Telefon bereit. Wenn sich Ihr Zustand
+    bis dahin verschlechtert, rufen Sie die {urgence} an.
+  jaune: >-
+    Danke. Ich habe Ihre Angaben weitergeleitet: Eine Ärztin oder ein Arzt ruft Sie in den
+    nächsten {delai} Minuten zurück. Halten Sie Ihr Telefon bereit. Wenn sich Ihr Zustand
+    bis dahin verschlechtert, rufen Sie die {urgence} an.
+  bleu: >-
+    Danke, Ihre Angaben sind vollständig und wurden weitergeleitet: Eine Ärztin oder ein Arzt
+    ruft Sie zum vereinbarten Termin zurück. Wenn neue Beschwerden auftreten oder sich Ihr
+    Zustand verschlechtert, rufen Sie die {urgence} an.
   non_classe: >-
     Danke. Eine Fachperson aus unserem Team prüft Ihre Anfrage und meldet sich bei Ihnen.
     Wenn sich Ihr Zustand verschlechtert, rufen Sie die {urgence} an.
@@ -101,8 +121,8 @@ options:
     - "Öffnen Sie die Haustür und schalten Sie das Licht ein, damit die Sanität Sie schnell findet."
     - "Legen Sie Ihre Medikamentenliste und Ihre Versichertenkarte bereit."
   numero_utile: "Rufen Sie zusätzlich an."
-  rappel_prioritaire_titre: "Vorrangiger ärztlicher Rückruf"
-  rappel_prioritaire: "Ihre Angaben wurden vorrangig weitergeleitet. Eine Ärztin oder ein Arzt ruft Sie in Kürze zurück."
+  rappel_prioritaire_titre: "Ärztlicher Rückruf innert {delai} Min."
+  rappel_prioritaire: "Ihre Angaben wurden vorrangig weitergeleitet. Halten Sie Ihr Telefon bereit."
   rappel_titre: "Ärztlicher Rückruf"
   rappel: "Ihre Angaben wurden weitergeleitet. Eine Fachperson meldet sich bei Ihnen."
   medecin_traitant_titre: "Ihre Hausärztin / Ihr Hausarzt"
@@ -115,10 +135,11 @@ options:
   localisation_manquante: "Nennen Sie Ihre Postleitzahl oder Ihren Ort, damit ich Ihnen die nächstgelegenen Notfallstationen anzeigen kann."
 
 niveaux:
-  rouge: {libelle: "ROT", action: "Sofort an 144 / 112 verweisen"}
-  orange: {libelle: "ORANGE", action: "Vorrangig an Ärztin/Arzt + Sicherheitshinweise"}
-  vert: {libelle: "GRÜN", action: "Normale Warteschlange + Sicherheitshinweise"}
-  non_classe: {libelle: "NICHT EINGESTUFT", action: "Prüfung durch eine Fachperson"}
+  rouge: {libelle: "ROT", action: "144: Ambulanz, danach ärztlicher Nachkontroll-Rückruf"}
+  orange: {libelle: "ORANGE", action: "Rückruf innert 15 Minuten"}
+  jaune: {libelle: "GELB", action: "Rückruf innert 30 Minuten"}
+  bleu: {libelle: "BLAU", action: "Kein Notfall: Rückruf zum nächsten freien Termin"}
+  non_classe: {libelle: "NICHT EINGESTUFT", action: "Gespräch abgebrochen oder ausserhalb des Angebots: Prüfung durch eine Fachperson"}
 
 fiche:
   titre: "VORKONSULTATIONSBERICHT"
@@ -128,6 +149,7 @@ fiche:
   non_renseigne: "keine Angabe"
   nom: "Name"
   email: "E-Mail"
+  telephone: "Telefon"
   date_naissance: "Geburtsdatum"
   patient: "Patient/in"
   ans: "Jahre"

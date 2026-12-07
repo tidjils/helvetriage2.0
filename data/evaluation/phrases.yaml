@@ -1,0 +1,60 @@
+# =============================================================================
+#  Jeu d'évaluation : phrases de patients FICTIVES
+# =============================================================================
+#  Sert à comparer « mots-clés seuls » et « mots-clés + LLM » (et plusieurs LLM) :
+#      python scripts/evaluer_llm.py
+#  attendus : signes d'alerte qui DOIVENT être repérés (identifiants de data/symptomes.yaml)
+#  temps    : present | passe (pour mesurer si le LLM comprend « j'avais »)
+#  absents  : signes qui ne doivent PAS être repérés (négations, faux amis)
+#
+#  ⚠️ À compléter avec l'expérience terrain : tournures réelles, dialecte, fautes.
+#  Uniquement des phrases inventées, jamais de vraies conversations de patients.
+# =============================================================================
+
+phrases:
+  # --- Fautes de frappe et orthographe approximative ---------------------------
+  - {texte: "jarive pa a respiré depui ce matin", langue: fr, attendus: [detresse_respiratoire], temps: present}
+  - {texte: "g mal o thorax sa serre", langue: fr, attendus: [douleur_thoracique], temps: present}
+  - {texte: "jai mal a la poitrinne", langue: fr, attendus: [douleur_thoracique], temps: present}
+  - {texte: "ich hab brustschmärzen", langue: de, attendus: [douleur_thoracique], temps: present}
+  - {texte: "my chest hurts really bad", langue: en, attendus: [douleur_thoracique], temps: present}
+  - {texte: "chest pian since an hour", langue: en, attendus: [douleur_thoracique], temps: present}
+  - {texte: "mon fis a 40 de fievre et il respire tres vite", langue: fr, attendus: [fievre, respiration_rapide], temps: present}
+
+  # --- Suisse-allemand ---------------------------------------------------------
+  - {texte: "Mir isch schlächt u ha Schmerze i dr Bruscht", langue: de, attendus: [douleur_thoracique], temps: present}
+  - {texte: "I überchume fasch kei Luft", langue: de, attendus: [detresse_respiratoire], temps: present}
+  - {texte: "Mis Chind het Fieber und isch ganz schlapp", langue: de, attendus: [fievre, mou], temps: present}
+  - {texte: "Mir isch sit hüt morge mega schwindlig", langue: de, attendus: [vertige], temps: present}
+  - {texte: "D Lippe sind ganz blau worde", langue: de, attendus: [cyanose], temps: present}
+  - {texte: "Er git kei Antwort meh und reagiert nöd", langue: de, attendus: [inconscience], temps: present}
+
+  # --- Passé contre présent ----------------------------------------------------
+  - {texte: "j'avais mal à la poitrine hier soir mais là ça va", langue: fr, attendus: [douleur_thoracique], temps: passe}
+  - {texte: "Gestern hatte ich kurz Brustschmerzen, jetzt nicht mehr", langue: de, attendus: [douleur_thoracique], temps: passe}
+  - {texte: "I had trouble breathing last night but I'm fine now", langue: en, attendus: [detresse_respiratoire], temps: passe}
+  - {texte: "je me suis évanoui ce matin, maintenant ça va", langue: fr, attendus: [inconscience], temps: passe}
+  - {texte: "j'ai mal à la poitrine depuis une heure", langue: fr, attendus: [douleur_thoracique], temps: present}
+
+  # --- Négations (rien ne doit être repéré) ------------------------------------
+  - {texte: "Husten, aber keine Atemnot und keine Brustschmerzen", langue: de, attendus: [], absents: [detresse_respiratoire, douleur_thoracique]}
+  - {texte: "pas de fièvre, pas de mal de tête, juste le nez qui coule", langue: fr, attendus: [], absents: [fievre, cephalee]}
+  - {texte: "no chest pain, no shortness of breath, just a sore throat", langue: en, attendus: [], absents: [douleur_thoracique, detresse_respiratoire]}
+  - {texte: "Ich habe keine Hodenschmerzen, nur Bauchweh", langue: de, attendus: [], absents: [douleur_testicule]}
+
+  # --- Faux amis (mots-clés trompeurs) ------------------------------------------
+  - {texte: "Ich habe einen Leistenbruch", langue: de, attendus: [], absents: [fracture]}
+  - {texte: "je suis confus de vous déranger pour un simple rhume", langue: fr, attendus: [], absents: [confusion]}
+  - {texte: "my heart is broken since my divorce", langue: en, attendus: [], absents: [douleur_thoracique]}
+
+  # --- Formulations indirectes ---------------------------------------------------
+  - {texte: "on n'arrive plus à réveiller grand-père", langue: fr, attendus: [inconscience], temps: present}
+  - {texte: "sa bouche est de travers d'un coup et il parle bizarre", langue: fr, attendus: [signes_avc], temps: present}
+  - {texte: "Mein Vater kann seinen Arm plötzlich nicht mehr heben", langue: de, attendus: [signes_avc], temps: present}
+  - {texte: "ma fille a avalé une petite pile de la télécommande", langue: fr, attendus: [pile_bouton], temps: present}
+  - {texte: "Das Baby trinkt nicht mehr und die Windeln sind seit gestern trocken", langue: de, attendus: [refus_alimentaire, couches_seches], temps: present}
+  - {texte: "je veux plus vivre, j'en peux plus", langue: fr, attendus: [idees_suicidaires], temps: present}
+  - {texte: "es hat Pünktli wo nöd wäggönd wenn mer drückt", langue: de, attendus: [eruption_non_effacable], temps: present}
+  - {texte: "my son swallowed a coin battery", langue: en, attendus: [pile_bouton], temps: present}
+  - {texte: "Sie ist schwanger und blutet", langue: de, attendus: [grossesse, saignement_vaginal], temps: present}
+  - {texte: "il tousse et crache un peu de sang", langue: fr, attendus: [hemoptysie], temps: present}
