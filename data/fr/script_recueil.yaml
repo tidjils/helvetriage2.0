@@ -10,8 +10,17 @@ questions:
     urgence_si: non
     question: "Avant tout : la personne respire-t-elle normalement et est-elle consciente ? (Oui/Non)"
 
+  # Numéro de rappel tout de suite : même en cas d'urgence, l'équipe peut rappeler
+  - {champ: telephone, type: telephone, question: "À quel numéro de téléphone pouvons-nous vous rappeler ? (Si vous n'en avez pas : « aucun »)"}
+
   # Le motif tout de suite : les signes d'alerte sont repérés le plus tôt possible
   - {champ: motif_texte, type: texte, question: "Qu'est-ce qui vous amène aujourd'hui ? Décrivez vos symptômes."}
+
+  - champ: deplacement_sans_aide      # question complémentaire : vertige
+    type: oui_non
+    si: {symptome: vertige, sauf_symptome: vertige_grave}
+    symptome_si_non: vertige_grave      # ne peut pas se déplacer seul -> signe d'AVC (rouge)
+    question: "Pouvez-vous vous déplacer sans l'aide de quelqu'un, par exemple traverser la pièce ? (Oui/Non)"
 
   # Éligibilité (audit) : en Suisse ? sinon seulement le 112
   - {champ: en_suisse, type: oui_non, eligibilite: pays, question: "Vous trouvez-vous actuellement en Suisse ? (Oui/Non)"}
@@ -34,6 +43,11 @@ questions:
   - {champ: debut, type: texte, question: "Depuis quand avez-vous ces symptômes ?"}
   - {champ: intensite, type: nombre, question: "Sur une échelle de 0 à 10, quelle est l'intensité ?"}
   - {champ: evolution, type: texte, question: "Est-ce que ça s'aggrave, reste stable ou s'améliore ?"}
+  - champ: deplacement_sans_aide      # question complémentaire : vertige
+    type: oui_non
+    si: {symptome: vertige, sauf_symptome: vertige_grave}
+    symptome_si_non: vertige_grave      # ne peut pas se déplacer seul -> signe d'AVC (rouge)
+    question: "Pouvez-vous vous déplacer sans l'aide de quelqu'un, par exemple traverser la pièce ? (Oui/Non)"
 
   - champ: appareils
     type: texte
@@ -75,6 +89,7 @@ questions:
   - {champ: allergies, type: texte, question: "Avez-vous des allergies ?"}
   - champ: grossesse
     type: oui_non
+    symptome_si_oui: grossesse          # combiné à un saignement, un mal de tête… (règles)
     si: {champ: sexe, contient: [femme]}
     question: "Êtes-vous enceinte ou pourriez-vous l'être ?"
   - {champ: remarques, type: texte, question: "Y a-t-il autre chose que le médecin devrait savoir ?"}

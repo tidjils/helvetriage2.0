@@ -11,6 +11,7 @@ class DossierPatient:
     prenom: str | None = None
     date_naissance: date | None = None
     email: str | None = None
+    telephone: str | None = None        # numéro de rappel
     age: float | None = None            # en années (0.25 = 3 mois), calculé depuis la date de naissance
     sexe: str | None = None
 
@@ -26,6 +27,7 @@ class DossierPatient:
     debut: str | None = None
     intensite: int | None = None        # 0 à 10
     evolution: str | None = None
+    deplacement_sans_aide: bool | None = None   # question complémentaire en cas de vertige
 
     # Symptômes repérés par le LLM (identifiants normalisés)
     symptomes: set[str] = field(default_factory=set)

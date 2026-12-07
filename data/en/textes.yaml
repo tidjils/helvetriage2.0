@@ -19,9 +19,11 @@ refus_date: [don't know, dont know, no idea, not sure, rather not]
 mois: [january, february, march, april, may, june, july, august, september, october, november, december]
 
 refus_email: [none, "no", "don't have", dont have, no email, don't know, dont know]
+refus_telephone: [none, no, don't]
 
 relances:
   email: "This email address does not seem to be correct. Please check it (e.g. name@example.ch)."
+  telephone: "This number looks incomplete. Please include the area code, e.g. 079 123 45 67."
   date: "Sorry, I did not understand this date. Please use the format DD.MM.YYYY, e.g. 14.03.1965."
   lieu_code_postal: "Sorry, I did not recognise this place. What is your postcode (4 digits, e.g. 3011)?"
   lieu_ville: "Sorry, I did not recognise this place. Which larger town is near you (e.g. Bern, Zurich, Geneva, Lausanne, Basel)?"
@@ -29,8 +31,13 @@ relances:
   oui_non: "Sorry, please answer with yes or no."
   terminee: "The conversation is closed. If your condition gets worse, call {urgence}."
 
-alerte_orange: "Important: your details are being passed on to a doctor as a priority. If the condition gets worse, call {urgence} immediately."
+alerte_rappel: "Important: a doctor will call you back within the next {delai} minutes. If the condition gets worse, call {urgence} immediately."
 alerte_numero: "Please also call now: {numero} ({libelle})."
+suivi_rouge: "Our medical team has been informed and will call you back afterwards on {telephone} to follow up."
+
+actuel:
+  question: "To be sure I direct you correctly: «{symptomes}», is this happening right now? (Yes/No)"
+  passe: [anymore, longer, gone, yesterday, earlier, was, had, stopped]
 
 creneau:
   question: "Thank you for your answers. When should the doctor call you back? Please choose a time:"
@@ -68,12 +75,16 @@ messages:
     Your situation needs immediate help. Call {urgence} now (or {general}).
     If someone is with you, ask them to stay with you.
   orange: >-
-    Thank you. I have passed your details on to a doctor as a priority.
-    You will be contacted shortly. If your condition gets worse in the meantime,
+    Thank you. I have passed your details on as a priority: a doctor will call you back
+    within the next {delai} minutes. Keep your phone close. If your condition gets worse
+    in the meantime, call {urgence}.
+  jaune: >-
+    Thank you. I have passed your details on: a doctor will call you back within the next
+    {delai} minutes. Keep your phone close. If your condition gets worse in the meantime,
     call {urgence}.
-  vert: >-
-    Thank you, your details are complete and have been passed on to the doctor,
-    who will contact you. If new symptoms appear or your condition gets worse,
+  bleu: >-
+    Thank you, your details are complete and have been passed on: a doctor will call you
+    back at the time you chose. If new symptoms appear or your condition gets worse,
     call {urgence}.
   non_classe: >-
     Thank you. A healthcare professional from our team will review your request and contact you.
@@ -102,8 +113,8 @@ options:
     - "Open the front door and switch on the lights so the ambulance can find you quickly."
     - "Have your list of medication and your insurance card ready."
   numero_utile: "Please also call."
-  rappel_prioritaire_titre: "Priority call-back from a doctor"
-  rappel_prioritaire: "Your details were passed on as a priority. A doctor will call you back shortly."
+  rappel_prioritaire_titre: "Call-back from a doctor within {delai} min"
+  rappel_prioritaire: "Your details were passed on as a priority. Keep your phone close."
   rappel_titre: "Call-back from a doctor"
   rappel: "Your details were passed on. A healthcare professional will contact you."
   medecin_traitant_titre: "Your family doctor (GP)"
@@ -116,10 +127,11 @@ options:
   localisation_manquante: "Tell me your postcode or town so that I can show you the nearest emergency departments."
 
 niveaux:
-  rouge: {libelle: "RED", action: "Refer to 144 / 112 immediately"}
-  orange: {libelle: "ORANGE", action: "Priority to doctor + safety advice"}
-  vert: {libelle: "GREEN", action: "Normal queue + safety advice"}
-  non_classe: {libelle: "NOT CLASSIFIED", action: "Review by a healthcare professional"}
+  rouge: {libelle: "RED", action: "144: ambulance, then follow-up call from a doctor"}
+  orange: {libelle: "ORANGE", action: "Call back within 15 minutes"}
+  jaune: {libelle: "YELLOW", action: "Call back within 30 minutes"}
+  bleu: {libelle: "BLUE", action: "No emergency: call back at the next free slot"}
+  non_classe: {libelle: "NOT CLASSIFIED", action: "Conversation interrupted or outside the service: review by a professional"}
 
 fiche:
   titre: "PRE-CONSULTATION REPORT"
@@ -129,6 +141,7 @@ fiche:
   non_renseigne: "not provided"
   nom: "Name"
   email: "Email"
+  telephone: "Phone"
   date_naissance: "Date of birth"
   patient: "Patient"
   ans: "years"

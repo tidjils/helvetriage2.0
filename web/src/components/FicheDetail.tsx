@@ -132,6 +132,8 @@ export function FicheDetail({
         <dd>{v(p.date_naissance)}</dd>
         <dt>{t.email}</dt>
         <dd>{p.email ? <a href={`mailto:${p.email}`}>{p.email}</a> : t.nonRenseigne}</dd>
+        <dt>{t.telephone}</dt>
+        <dd>{p.telephone ? <a href={`tel:${p.telephone}`}>{p.telephone}</a> : t.nonRenseigne}</dd>
         <dt>{t.age}</dt>
         <dd>{v(p.age)}</dd>
         <dt>{t.sexe}</dt>

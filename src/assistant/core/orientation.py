@@ -27,6 +27,7 @@ from pathlib import Path
 import yaml
 
 from assistant.core.langue import traduire
+from assistant.core.triage import PRIORITAIRES
 
 
 # --- Numéros d'urgence (Suisse) ---------------------------------------------------
@@ -175,7 +176,7 @@ def message_orientation(niveau: str, numeros: dict, textes: dict, langue: str,
         return "\n".join([t["rouge"].format(urgence=urgence), *supplementaires])
 
     lignes = []
-    if niveau != "orange":
+    if niveau not in PRIORITAIRES:
         garde = numeros.get("garde")
         if garde:
             lignes.append(t["garde"].format(numero=garde["numero"],
@@ -186,7 +187,7 @@ def message_orientation(niveau: str, numeros: dict, textes: dict, langue: str,
     lignes.extend(supplementaires)
 
     if etablissements:
-        lignes.append(t["intro_orange"] if niveau == "orange" else t["intro_autres"])
+        lignes.append(t["intro_orange"] if niveau in PRIORITAIRES else t["intro_autres"])
         for e in etablissements:
             details = [f"{e.distance_km} km"]
             if e.telephone:
@@ -224,15 +225,16 @@ def options_orientation(niveau: str, numeros: dict, textes: dict, langue: str,
                         numeros_supplementaires: list[str] | None = None,
                         localisation_connue: bool = False,
                         etablissements_en_rouge: bool = False,
-                        rendez_vous: str | None = None) -> list[dict]:
+                        rendez_vous: str | None = None,
+                        delai: int | None = None) -> list[dict]:
     """Les différentes solutions, de la plus importante à la moins importante.
 
     - ROUGE : 144 en premier ; « en attendant » ; numéros utiles (143, 145).
       Les Notfallstationen ne sont montrées qu'en information, et seulement si
       la configuration le demande (etablissements_en_rouge).
-    - ORANGE : rappel prioritaire, numéros utiles, Notfallstationen proches,
-      médecin de garde du canton, 144 si aggravation.
-    - VERT / NON CLASSÉ : rappel, médecin traitant, médecin de garde,
+    - ORANGE / JAUNE : rappel par un médecin dans les {delai} minutes, numéros
+      utiles, Notfallstationen proches, médecin de garde du canton, 144 si aggravation.
+    - BLEU / NON CLASSÉ : rappel (créneau choisi), médecin traitant, médecin de garde,
       Notfallstationen proches, 144 si aggravation.
     """
     t = textes["options"]
@@ -274,9 +276,9 @@ def options_orientation(niveau: str, numeros: dict, textes: dict, langue: str,
             cartes_etablissements(info_rouge=True)
         return options
 
-    if niveau == "orange":
-        options.append(_option("rappel", t["rappel_prioritaire_titre"], t["rappel_prioritaire"],
-                               importance="primaire"))
+    if niveau in PRIORITAIRES:
+        options.append(_option("rappel", t["rappel_prioritaire_titre"].format(delai=delai),
+                               t["rappel_prioritaire"].format(delai=delai), importance="primaire"))
         numeros_utiles("primaire")
         cartes_etablissements()
         garde()

@@ -43,16 +43,21 @@ Les signes d'alerte sont repérés dès la 2e question : une douleur thoracique 
 | Principe | Pourquoi |
 |---|---|
 | **Le LLM converse, les règles décident** | Le LLM extrait les informations de la conversation ; un moteur de règles fixes et testées décide du niveau d'urgence. Un signal vital n'est jamais laissé à l'appréciation du LLM. |
-| **Jamais « vert » par défaut** | Si aucune règle ne s'applique, le dossier est classé « non classé » et part en revue humaine. |
-| **Une urgence coupe tout** | Le triage est recalculé à chaque message : dès qu'un niveau rouge apparaît, l'assistant oriente vers le 15 / 112. |
-| **Jamais d'adresse en cas d'urgence vitale** | En rouge, l'assistant donne uniquement le numéro d'urgence : une personne en détresse ne doit pas se rendre aux urgences par ses propres moyens. Les établissements proches ne sont proposés qu'en orange (accompagné) ou en vert. |
+| **Quatre niveaux, une action claire** | 🔴 rouge : 144 (ambulance) · 🟠 orange : rappel par un médecin dans les 15 min · 🟡 jaune : rappel dans les 30 min · 🔵 bleu : pas d'urgence, rappel au prochain créneau libre. Délais réglables dans `data/regles_triage.yaml`. |
+| **Jamais « bleu » sans recueil complet** | Le bleu n'est donné qu'à la fin d'un questionnaire complet sans aucun signe d'alerte. Un échange interrompu reste « non classé » et part en revue humaine. |
+| **Pas de faux rouge** | Avant d'envoyer au 144 sur un signe repéré dans le texte (douleur thoracique, gêne respiratoire, malaise…), l'assistant demande si c'est **en ce moment**. Oui ou réponse pas claire → 144 ; non, c'est passé → 🟠 médecin dans les 15 min, la consultation continue. AVC, mal de tête brutal et convulsions restent au 144 même s'ils sont passés. |
+| **Personne ne sort du service** | Le numéro de rappel est demandé dès la 2e question. Même en rouge, l'équipe médicale rappelle ensuite pour le suivi. |
+| **Une urgence coupe tout** | Le triage est recalculé à chaque message : dès qu'un niveau rouge apparaît, l'assistant oriente vers le 144 (112 depuis l'étranger). |
+| **Jamais d'adresse en cas d'urgence vitale** | En rouge, l'assistant donne uniquement le numéro d'urgence : une personne en détresse ne doit pas se rendre aux urgences par ses propres moyens. Les établissements proches ne sont proposés qu'en orange / jaune (accompagné) ou en bleu. |
 | **Pas de conseil médical inventé** | Les messages se limitent à l'orientation et aux consignes de sécurité. Un module de fiches-conseils validées par un médecin est prévu, désactivé par défaut. |
 | **Un cœur, deux canaux** | Le chat et le téléphone utilisent exactement le même cœur ; le téléphone ajoute seulement la transcription et la synthèse vocale. |
 | **Indépendant du LLM** | Claude, GPT ou un modèle local se branchent derrière la même interface. |
 
 ## Règles de triage et sources
 
-Les symptômes sont repérés dans les réponses du patient (allemand, français et anglais), avec gestion des négations (« keine Atemnot » ne déclenche rien). Chaque règle cite sa source.
+Les symptômes sont repérés dans les réponses du patient (allemand, français et anglais), avec gestion des négations (« keine Atemnot » ne déclenche rien, mais « pas de fièvre mais mal à la poitrine » déclenche bien la douleur). Chaque règle cite sa source.
+
+Certains symptômes entraînent une **question complémentaire** qui décide du niveau : en cas de vertige, « Pouvez-vous vous déplacer sans aide ? » (non → rouge, oui → jaune).
 
 | Niveau | Situation | Source |
 |---|---|---|
@@ -62,12 +67,46 @@ Les symptômes sont repérés dans les réponses du patient (allemand, français
 | 🔴 144 | Difficulté à respirer | Stadt Zürich |
 | 🔴 144 | Lèvres bleues, réaction allergique grave, saignement important | Notfallstation Kinderspital Zürich |
 | 🔴 144 | Brûlure étendue | Kanton Basel-Stadt |
-| 🔴 144 | Convulsions | Helsana (source secondaire) |
+| 🔴 144 | Convulsions | Ligue suisse contre l'épilepsie / Epi-Suisse |
 | 🔴 144 + 143 | Idées suicidaires | Kanton Basel-Stadt, BAG (reden-kann-retten.ch) |
 | 🔴 144 | Tension systolique ≤ 70, ou ≤ 100 avec pouls > 100 | SFMU, échelle FRENCH |
 | 🟠 + 145 | Intoxication / surdose | Stadt Zürich |
 | 🟠 | Raideur de la nuque, somnolence importante, ne boit plus / vomit sans cesse | Kinderspital Zürich |
-| 🟠 ⚠️ | Fièvre ≥ 41 °C ; nourrisson < 3 mois avec fièvre ≥ 38 °C ; douleur ≥ 8/10 | à valider |
+| 🟠 | Nourrisson de moins de 3 mois avec fièvre ≥ 38 °C | Kinderspital Zürich, UKBB, NICE NG143 |
+| 🟠 ⚠️ | Bébé de 3 à 6 mois avec fièvre ≥ 38 °C | expérience terrain ; NICE : risque intermédiaire dès 39 °C |
+| 🟠 ⚠️ | Fièvre ≥ 41 °C ; douleur ≥ 8/10 | à valider |
+| 🟡 ⚠️ | Vertige, mais la personne se déplace sans aide (sinon : signe d'AVC, 🔴) | expérience terrain |
+| 🔴 | Confusion soudaine, étouffement, accouchement en cours, accident grave | NHS 111, ambulances NHS |
+| 🔴 | Taches qui ne s'effacent pas à la pression ; fièvre + nuque raide | NHS « Meningitis » |
+| 🔴 | Chute de hauteur ; choc à la tête avec écoulement oreille/nez | NHS « Head injury » |
+| 🔴 | Saturation ≤ 92 % | NHS England, Oximetry @home |
+| 🔴 | Selles noires + vertige ; enceinte + saignement + vertige | NHS, Healthdirect |
+| 🟠 | Tension ≥ 180 / ≥ 120 mmHg | American Heart Association |
+| 🟠 | Douleur au testicule ; impossible d'uriner ; selles noires | NHS, UCLA Health |
+| 🟠 | Enceinte + saignement ou fort mal de tête | NHS « Pregnancy », « Pre-eclampsia » |
+| 🟠 | Choc à la tête + vomissements | NHS « Head injury » |
+| 🟠 ⚠️ | Glycémie < 4 mmol/l ou hypoglycémie signalée ; électrocution | NHS « Low blood sugar », Healthdirect |
+| 🟡 ⚠️ | Choc à la tête sans autre signe | NHS « Head injury » |
+| 🔴 | Fracture ouverte (os visible) | NHS, St John Ambulance |
+| 🟠 | Tousse ou crache du sang | NHS « Coughing up blood » |
+| 🟠 | Fièvre (ou ≥ 38 °C) sous chimiothérapie / immunosuppresseurs | NICE CG151 |
+| 🟠 | Œil : produit chimique, objet, blessure, éclairs ou voile | NHS « Red eye », « Eye injuries » |
+| 🟠 | Fracture probable (membre déformé, bras ou jambe cassé) | NHS « Broken arm », « Broken leg » |
+| 🟡 | Fièvre ≥ 40 °C | Harvard Health Publishing |
+| 🟡 | Plaie profonde ou béante | NHS « If your child has an accident » |
+
+**Enfants** (moins de 16 ans d'après la date de naissance, ou « mon fils », « notre bébé »… tant que l'âge n'est pas connu) :
+
+| Niveau | Situation | Source |
+|---|---|---|
+| 🔴 | Enfant fiévreux + somnolent, peau marbrée/grise, respire vite, cri anormal, refuse de boire, tout mou | NHS « Fever in children » (liste 999) |
+| 🔴 | Fièvre + gêne à la lumière ou fontanelle bombée | NHS « Meningitis » |
+| 🔴 | Bébé de moins d'un an : choc à la tête ; pile bouton avalée | NHS « Head injury », Tox Info Suisse |
+| 🟠 | Enfant qui respire vite, peau marbrée, cri anormal, couches sèches, tout mou ; fontanelle bombée ; température < 36 °C ; 3–6 mois ≥ 39 °C | NHS « Is your baby or toddler seriously ill? » |
+| 🟠 | Fièvre après un voyage en zone de paludisme ; enfant fiévreux avec maladie chronique | OFSP « Malaria », UKBB |
+| 🟡 | Enfant fiévreux avec frissons violents ou articulation gonflée | NICE NG143 (colonne ambre) |
+
+Correspondance utilisée avec les sources : « appelez le 999 / 144 » → 🔴 ; « urgences / médecin tout de suite » → 🟠 ; « 111 / médecin le jour même » → 🟡. Les adresses complètes des sources sont dans `data/regles_triage.yaml`.
 
 ⚠️ « À valider » : proposition qui n'est pas reprise telle quelle d'une source ; elle est signalée au médecin dans le tableau de bord. **Aucune règle n'a encore été validée par un médecin.**
 
@@ -78,14 +117,14 @@ Les symptômes sont repérés dans les réponses du patient (allemand, français
 | Niveau | Solutions, dans l'ordre |
 |---|---|
 | 🔴 Rouge | 144 · « En attendant l'ambulance » (ne pas rester seul, ouvrir la porte…) · numéros utiles (143, 145) |
-| 🟠 Orange | Rappel prioritaire par un médecin · numéros utiles (145…) · Notfallstationen les plus proches (distance, téléphone, itinéraire) · médecin de garde du canton · 144 si aggravation |
-| 🟢 / ⚪ | Rappel par un médecin · médecin traitant · médecin de garde du canton · Notfallstationen proches · 144 si aggravation |
+| 🟠 Orange / 🟡 Jaune | Rappel par un médecin dans les 15 / 30 minutes · numéros utiles (145…) · Notfallstationen les plus proches (distance, téléphone, itinéraire) · médecin de garde du canton · 144 si aggravation |
+| 🔵 Bleu / ⚪ | Rappel par un médecin au créneau choisi · médecin traitant · médecin de garde du canton · Notfallstationen proches · 144 si aggravation |
 
-**Rendez-vous de rappel et carte d'assurance (niveaux vert et non classé).** À la fin du recueil, l'assistant propose les 3 prochains créneaux libres (boutons à cliquer, « Andere Termine » pour en voir d'autres), puis demande le numéro de la carte d'assurance, qui doit comporter **20 chiffres et commencer par 807560** (espaces acceptés ; message précis si la longueur ou le début est faux ; 10 essais au maximum ; possibilité de répondre « nicht dabei »). Le numéro n'est pas vérifié en ligne. Le rendez-vous et la carte apparaissent dans le tableau de bord du médecin. En orange, pas de créneau : le rappel est prioritaire. Horaires et durée des créneaux : `agenda` dans config/settings.yaml.
+**Rendez-vous de rappel et carte d'assurance (niveau bleu).** À la fin du recueil, l'assistant propose les 3 prochains créneaux libres (boutons à cliquer, « Andere Termine » pour en voir d'autres), puis demande le numéro de la carte d'assurance, qui doit comporter **20 chiffres et commencer par 807560** (espaces acceptés ; message précis si la longueur ou le début est faux ; 10 essais au maximum ; possibilité de répondre « nicht dabei »). Le numéro n'est pas vérifié en ligne. Le rendez-vous et la carte apparaissent dans le tableau de bord du médecin. En orange et en jaune, pas de créneau : le médecin rappelle dans les 15 ou 30 minutes. Horaires et durée des créneaux : `agenda` dans config/settings.yaml.
 
 En rouge, les Notfallstationen ne sont pas proposées par défaut : la consigne est d'appeler le 144, pas de se déplacer. Le réglage `etablissements_en_rouge` (config/settings.yaml) permet de les afficher pour information.
 
-En orange, le patient est prévenu **immédiatement** (ainsi que des numéros utiles comme le 145), puis le recueil continue pour le médecin. En rouge, l'échange s'arrête et seul le 144 est donné.
+En orange et en jaune, le patient est prévenu **immédiatement** du délai de rappel (ainsi que des numéros utiles comme le 145), puis le recueil continue pour le médecin. En rouge, l'échange s'arrête et seul le 144 est donné.
 
 ## Architecture
 
@@ -143,11 +182,11 @@ python scripts/remplir_demo.py                      # joue le fichier -> data/pa
 python scripts/remplir_demo.py --vider              # efface tous les cas (garde les comptes)
 ```
 
-Arrêter le serveur avant, le relancer après. Scénarios : cas simples, orange (enfant somnolent, intoxication, douleur 9/10…), rouge (douleur thoracique, AVC, anaphylaxie…), touristes en Valais (acceptés), touristes ailleurs (numéros seulement), personnes à l'étranger (112), en DE / FR / EN.
+Arrêter le serveur avant, le relancer après. Scénarios : cas simples (bleu), jaune (vertige), orange (bébé fiévreux, enfant somnolent, intoxication, douleur 9/10…), rouge (douleur thoracique, AVC, vertige sans pouvoir marcher, anaphylaxie…), touristes en Valais (acceptés), touristes ailleurs (numéros seulement), personnes à l'étranger (112), en DE / FR / EN.
 ## Structure du projet
 
 ```
-assistant-preconsultation/
+helvetriage2.0/
 ├── config/
 │   ├── settings.yaml            # langue (de), LLM, orientation
 │   └── numeros_urgence.yaml     # 144, 112 et médecins de garde par canton

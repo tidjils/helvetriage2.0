@@ -5,7 +5,7 @@ from assistant.core.agenda import libelle_creneau
 from assistant.core.langue import traduire
 from assistant.core.triage import ResultatTriage
 
-ICONES = {"rouge": "🔴", "orange": "🟠", "vert": "🟢", "non_classe": "⚪"}
+ICONES = {"rouge": "🔴", "orange": "🟠", "jaune": "🟡", "bleu": "🔵", "non_classe": "⚪"}
 
 
 def fiche_donnees(dossier: DossierPatient, triage: ResultatTriage, textes: dict, langue: str,
@@ -25,6 +25,7 @@ def fiche_donnees(dossier: DossierPatient, triage: ResultatTriage, textes: dict,
             "nom": dossier.nom, "prenom": dossier.prenom,
             "date_naissance": dossier.date_naissance.strftime("%d.%m.%Y") if dossier.date_naissance else None,
             "email": dossier.email,
+            "telephone": dossier.telephone,
             "age": dossier.age, "sexe": dossier.sexe,
             "localisation": dossier.localisation_texte,
             "canton": dossier.canton,
@@ -69,6 +70,7 @@ def generer_fiche(dossier: DossierPatient, triage: ResultatTriage, textes: dict,
 {t['nom']}       : {v(" ".join(filter(None, [p['nom'], p['prenom']])))}
 {t['date_naissance']} : {v(p['date_naissance'])}
 {t['email']}      : {v(p['email'])}
+{t['telephone']}  : {v(p['telephone'])}
 {t['patient']}   : {v(p['age'])} {t['ans']}, {v(p['sexe'])}
 {t['localisation']} : {v(p['localisation'])}
 {t['motif']}     : {v(p['motif'])}

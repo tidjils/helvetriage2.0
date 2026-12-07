@@ -12,6 +12,7 @@ ensuite la compréhension des réponses libres et des reformulations naturelles.
 """
 
 import re
+from dataclasses import replace
 from collections.abc import Callable
 from dataclasses import dataclass, field
 
@@ -25,19 +26,21 @@ from assistant.core.localisation import Localisateur
 from assistant.core.orientation import (SourceEtablissements, etablissements_proches,
                                         message_orientation, options_orientation)
 from assistant.core.symptomes import DetecteurSymptomes
-from assistant.core.triage import MoteurTriage, ResultatTriage
+from assistant.core.triage import PRIORITAIRES, REGLE_AUCUN_SIGNE, MoteurTriage, ResultatTriage
 from assistant.llm.base import ClientLLM, LLMFactice
 
 NOMBRE = re.compile(r"\d+(?:[.,]\d+)?")
 
 # Réponses où l'on ne cherche pas de symptômes (antécédents, traitements… parlent du passé)
 SANS_DETECTION = {"localisation_texte", "sexe", "appareils", "antecedents", "traitements", "allergies",
-                  "nom", "prenom", "date_naissance", "email", "en_suisse", "assure_suisse"}
+                  "nom", "prenom", "date_naissance", "email", "telephone", "en_suisse", "assure_suisse"}
 
 MAX_RELANCES_LIEU = 2   # ensuite on continue : ne jamais bloquer le patient
 MAX_RELANCES = 3        # date de naissance, e-mail : ensuite on passe la question
 EMAIL = re.compile(r"[\w.+-]+@[\w-]+(?:\.[\w-]+)+")
+TELEPHONE = re.compile(r"\+?[\d][\d\s./()-]{7,}\d")
 SAUTER = object()       # réponse « je ne sais pas » : on passe la question
+AGE_ENFANT = 16        # en dessous : règles « enfant » (data/regles_triage.yaml)
 MAX_ESSAIS_CARTE = 10   # ensuite on continue : le médecin notera l'assurance au rappel
 
 # « 3 Monate », « 2 semaines »… -> âge en années
@@ -85,6 +88,11 @@ class Conversation:
         self._relances_lieu = 0
         self._relances: dict[str, int] = {}
         self.triage = ResultatTriage("non_classe", [])
+        # Vérification « est-ce en ce moment ? » avant d'envoyer au 144 (faux rouges)
+        self._confirmes: set[str] = set()      # signes confirmés présents
+        self._passes: set[str] = set()         # signes confirmés passés
+        self._a_confirmer: set[str] = set()
+        self._question_suspendue: dict | None = None
         # Fin d'échange non urgente : créneau de rappel, puis carte d'assurance
         self.agenda = agenda
         self.nombre_creneaux = nombre_creneaux
@@ -111,10 +119,12 @@ class Conversation:
             return self._tour_creneau(message_patient)
         if self.phase == "carte":
             return self._tour_carte(message_patient)
+        if self.phase == "actuel":
+            return self._tour_actuel(message_patient)
         question = self.questions[self.index]
 
         valeur = self._interpreter(question, message_patient)
-        if valeur is None and question["type"] in ("date", "email"):
+        if valeur is None and question["type"] in ("date", "email", "telephone"):
             champ = question["champ"]
             self._relances[champ] = self._relances.get(champ, 0) + 1
             if self._relances[champ] > MAX_RELANCES:
@@ -131,23 +141,75 @@ class Conversation:
             return self._dire(relance)
 
         self._enregistrer(question, valeur, message_patient)
-        if self.detecteur and question["champ"] not in SANS_DETECTION:
-            self.dossier.symptomes |= self.detecteur.detecter(message_patient)
+        if self.detecteur:
+            trouves = self.detecteur.detecter(message_patient)
+            if question["champ"] in SANS_DETECTION:      # antécédents… : seulement le contexte
+                trouves &= self.detecteur.contexte
+            # un signe déjà confirmé « passé » reste passé s'il est mentionné à nouveau
+            trouves = {f"{s}_passe" if s in self._passes else s for s in trouves}
+            self.dossier.symptomes |= trouves
         self.llm.extraire_informations(message_patient, self.dossier)
 
         self.triage = self.moteur.evaluer(self.dossier)
         if self.triage.niveau == "rouge":
+            a_confirmer = self._signes_a_confirmer()
+            if a_confirmer:                          # le rouge ne tient qu'à des signes peut-être passés
+                return self._demander_si_actuel(a_confirmer, question)
             return self._terminer()                  # l'urgence passe avant tout, pour tout le monde
+        return self._suite(question)
 
+    def _suite(self, question: dict) -> Tour:
+        """Après le triage (hors rouge) : éligibilité, alerte éventuelle, question suivante."""
         if question.get("eligibilite") and not self._verifier_eligibilite(question["eligibilite"]):
             return self._terminer_non_eligible()
 
-        alerte = self._alerte_immediate()
         self._avancer()
         if self.index >= len(self.questions):
             return self._fin_du_recueil()
+        # Question complémentaire à un symptôme (vertige…) : sa réponse peut changer le
+        # niveau, on prévient donc le patient seulement après.
+        complementaire = "symptome" in (self.questions[self.index].get("si") or {})
+        alerte = None if complementaire else self._alerte_immediate()
         question = self._question_courante()
         return self._dire(f"{alerte}\n\n{question}" if alerte else question)
+
+    # -- « Est-ce en ce moment ? » : éviter d'envoyer au 144 pour un signe passé ----------
+    def _signes_a_confirmer(self) -> set[str]:
+        """Signes à vérifier si, sans eux (rendus « passés »), le cas ne serait plus rouge."""
+        if not self.detecteur:
+            return set()
+        candidats = (self.dossier.symptomes & self.detecteur.peut_etre_passe) - self._confirmes
+        if not candidats:
+            return set()
+        symptomes = (self.dossier.symptomes - candidats) | {f"{s}_passe" for s in candidats}
+        if self.moteur.evaluer(replace(self.dossier, symptomes=symptomes)).niveau == "rouge":
+            return set()                             # rouge de toute façon : pas de question
+        return candidats
+
+    def _demander_si_actuel(self, signes: set[str], question: dict) -> Tour:
+        self.phase = "actuel"
+        self._a_confirmer = signes
+        self._question_suspendue = question
+        libelles = ", ".join(sorted(traduire(self._libelles().get(s, s), self.langue) for s in signes))
+        return self._dire(self.textes["actuel"]["question"].format(symptomes=libelles))
+
+    def _tour_actuel(self, texte: str) -> Tour:
+        """Non -> signe « passé » (orange, la consultation continue). Oui ou pas clair -> 144."""
+        mots = set(re.findall(r"\w+", texte.lower()))
+        indices_passe = set(self.textes["non"]) | set(self.textes["actuel"].get("passe", []))
+        passe = bool(mots & indices_passe) and not mots & set(self.textes["oui"])
+        self.phase = "recueil"
+        signes, self._a_confirmer = self._a_confirmer, set()
+        if not passe:
+            self._confirmes |= signes
+            self.triage = self.moteur.evaluer(self.dossier)
+            return self._terminer()
+        self._passes |= signes
+        self.dossier.symptomes = (self.dossier.symptomes - signes) | {f"{s}_passe" for s in signes}
+        self.triage = self.moteur.evaluer(self.dossier)
+        if self.triage.niveau == "rouge":            # un autre signe impose quand même le 144
+            return self._terminer()
+        return self._suite(self._question_suspendue)
 
     # -- Fiche pour le médecin ------------------------------------------------------
     def _libelles(self) -> dict:
@@ -178,6 +240,15 @@ class Conversation:
             if any(r in mots or (" " in r and r in texte.lower()) for r in refus):
                 return SAUTER
             return None
+        if question["type"] == "telephone":
+            if trouve := TELEPHONE.search(texte):
+                chiffres = re.sub(r"\D", "", trouve.group(0))
+                if 9 <= len(chiffres) <= 15:
+                    return ("+" if trouve.group(0).startswith("+") else "") + chiffres
+            mots = set(re.findall(r"[\w']+", texte.lower()))
+            if mots & set(self.textes.get("refus_telephone", [])):
+                return SAUTER
+            return None
         if question["type"] == "date":
             if any(refus in texte.lower() for refus in self.textes.get("refus_date", [])):
                 return SAUTER
@@ -198,10 +269,14 @@ class Conversation:
         if question["type"] == "email":
             self.dossier.email = valeur
             return
+        if question["type"] == "telephone":
+            self.dossier.telephone = valeur
+            return
         if question["type"] == "date":
             setattr(self.dossier, champ, valeur)
             if champ == "date_naissance":
                 self.dossier.age = age_en_annees(valeur)     # la question de l'âge sera sautée
+                self._maj_enfant()
             return
 
         if question["type"] == "oui_non":
@@ -210,12 +285,18 @@ class Conversation:
                 self.dossier.urgence_immediate = (reponse == question.get("urgence_si"))
             else:
                 setattr(self.dossier, champ, valeur)
+            if not valeur and question.get("symptome_si_non"):
+                self.dossier.symptomes.add(question["symptome_si_non"])   # ex. vertige -> vertige_grave
+            if valeur and question.get("symptome_si_oui"):
+                self.dossier.symptomes.add(question["symptome_si_oui"])   # ex. enceinte -> grossesse
             return
 
         if question["type"] == "nombre":
             nombre = valeur[0]
             if champ in ("pas", "pad") and nombre < 30:
                 nombre *= 10                    # habitude orale : « 9 de tension » = 90 mmHg
+            if champ == "glycemie" and nombre > 35:
+                nombre = round(nombre / 18, 1)  # donnée en mg/dl (ex. 60) -> mmol/l
             if champ == "age":
                 texte_min = texte.lower()
                 for unite, diviseur in UNITES_AGE.items():
@@ -230,9 +311,20 @@ class Conversation:
                     self.dossier.constantes["pad"] = pad
             else:
                 setattr(self.dossier, champ, int(nombre) if nombre.is_integer() else nombre)
+                if champ == "age":
+                    self._maj_enfant()
             return
 
         setattr(self.dossier, champ, texte.strip())
+
+    def _maj_enfant(self) -> None:
+        """Âge connu : il décide si les règles « enfant » s'appliquent (moins de 16 ans)."""
+        if self.dossier.age is None:
+            return
+        if self.dossier.age < AGE_ENFANT:
+            self.dossier.symptomes.add("enfant")
+        else:
+            self.dossier.symptomes.discard("enfant")   # « mon fils » adulte : pas les règles enfant
 
     # -- Navigation dans le script ----------------------------------------------------
     def _avancer(self) -> None:
@@ -249,6 +341,9 @@ class Conversation:
         condition = question.get("si")
         if not condition:
             return True
+        if "symptome" in condition:               # question complémentaire à un symptôme repéré
+            return (condition["symptome"] in self.dossier.symptomes
+                    and condition.get("sauf_symptome") not in self.dossier.symptomes)
         reponse = (getattr(self.dossier, condition["champ"], None) or "").lower()
         return any(mot in reponse for mot in condition["contient"])
 
@@ -308,8 +403,10 @@ class Conversation:
 
     # -- Fin du recueil : créneau de rappel et carte d'assurance ------------------------
     def _fin_du_recueil(self) -> Tour:
-        """Non urgent : on propose un créneau de rappel. Orange : rappel prioritaire, sans attendre."""
-        if self.triage.niveau in ("vert", "non_classe") and self.agenda:
+        """Orange / jaune : rappel prioritaire, sans créneau. Sinon : bleu, prochain créneau libre."""
+        if self.triage.niveau == "non_classe":       # recueil complet, aucun signe d'alerte
+            self.triage = ResultatTriage("bleu", [REGLE_AUCUN_SIGNE])
+        if self.triage.niveau == "bleu" and self.agenda:
             self.phase = "creneau"
             return self._proposer_creneaux(self.textes["creneau"]["question"])
         return self._terminer()
@@ -376,11 +473,13 @@ class Conversation:
 
     # -- Alerte en cours d'échange -----------------------------------------------------
     def _alerte_immediate(self) -> str | None:
-        """Prévient tout de suite le patient (niveau orange, 145…), puis le recueil continue."""
+        """Prévient tout de suite le patient (orange, jaune, 145…), puis le recueil continue."""
         lignes = []
-        if self.triage.niveau == "orange" and "orange" not in self._annonces:
-            self._annonces.add("orange")
-            lignes.append(self.textes["alerte_orange"].format(urgence=self._urgence()))
+        niveau = self.triage.niveau
+        if niveau in PRIORITAIRES and niveau not in self._annonces:
+            self._annonces.add(niveau)
+            lignes.append(self.textes["alerte_rappel"].format(urgence=self._urgence(),
+                                                              delai=self._delai(niveau)))
         libelles = {n["numero"]: traduire(n["libelle"], self.langue)
                     for n in self.numeros.get("autres", [])}
         for numero in self.triage.numeros_supplementaires:
@@ -396,7 +495,10 @@ class Conversation:
         self.phase = "terminee"
         niveau = self.triage.niveau
         message = self.textes["messages"][niveau].format(
-            urgence=self._urgence(), general=self.numeros["general"]["numero"])
+            urgence=self._urgence(), general=self.numeros["general"]["numero"], delai=self._delai(niveau))
+        if niveau == "rouge" and self.dossier.telephone:
+            # le patient ne sort pas du service : un médecin le rappelle ensuite pour le suivi
+            message = f"{message}\n\n{self.textes['suivi_rouge'].format(telephone=self.dossier.telephone)}"
         if introduction:
             message = f"{introduction}\n\n{message}"
         supplementaires = self.triage.numeros_supplementaires
@@ -407,6 +509,7 @@ class Conversation:
             niveau, self.numeros, self.textes, self.langue, proches, supplementaires,
             localisation_connue=self.dossier.latitude is not None,
             etablissements_en_rouge=self.config_orientation["etablissements_en_rouge"],
+            delai=self._delai(niveau),
             rendez_vous=(self.textes["creneau"]["rappel"].format(creneau=self.dossier.rendez_vous_libelle)
                          if self.dossier.rendez_vous_libelle else None))
         self._noter("assistant", f"{message}\n\n{orientation}")
@@ -449,6 +552,9 @@ class Conversation:
             return []   # une panne de la recherche ne doit jamais bloquer l'échange
 
     # -- Utilitaires --------------------------------------------------------------------
+    def _delai(self, niveau: str) -> int | None:
+        return self.moteur.delai_rappel(niveau)
+
     def _urgence(self) -> str:
         return self.numeros["urgence_medicale"]["numero"]
 

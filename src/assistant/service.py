@@ -243,7 +243,7 @@ class ServiceConversations:
         sortie = io.StringIO()
         ecrivain = csv.writer(sortie, delimiter=";")          # « ; » : s'ouvre bien dans Excel suisse
         ecrivain.writerow(["id", "cree_le", "langue", "niveau", "statut", "acces", "nom", "prenom",
-                           "date_naissance", "email", "adresse", "canton", "carte_assurance",
+                           "date_naissance", "email", "telephone", "adresse", "canton", "carte_assurance",
                            "motif", "rendez_vous"])
         for l in self.base.conversations_pour_medecin():
             d = json.loads(l["dossier_json"])
@@ -251,7 +251,7 @@ class ServiceConversations:
             rdv = datetime.fromisoformat(l["rendez_vous"]) if l["rendez_vous"] else None
             ecrivain.writerow([l["id"], l["cree_le"], l["langue"], textes["niveaux"][l["niveau"]]["libelle"],
                                l["statut"], l["eligibilite"] or "", d.get("nom") or "",
-                               d.get("prenom") or "", d.get("date_naissance") or "", d.get("email") or "",
+                               d.get("prenom") or "", d.get("date_naissance") or "", d.get("email") or "", d.get("telephone") or "",
                                d.get("localisation_texte") or "", d.get("canton") or "",
                                d.get("carte_assurance") or "", d.get("motif_texte") or "",
                                libelle_creneau(rdv, textes) if rdv else ""])

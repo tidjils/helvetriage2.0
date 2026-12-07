@@ -7,6 +7,8 @@
   --accent: #1f6feb;
   --rouge: #c62828;
   --orange: #e67700;
+  --jaune: #f2b705;
+  --bleu: #1565c0;
   --vert: #2e7d32;
   --gris: #6b7280;
   font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
@@ -74,7 +76,8 @@ main { flex: 1; display: flex; }
 }
 .orientation.niveau-rouge { border-left-color: var(--rouge); }
 .orientation.niveau-orange { border-left-color: var(--orange); }
-.orientation.niveau-vert { border-left-color: var(--vert); }
+.orientation.niveau-jaune { border-left-color: var(--jaune); }
+.orientation.niveau-bleu { border-left-color: var(--bleu); }
 
 .alerte-rouge {
   /* Toujours visible, même quand le chat a défilé */
@@ -120,6 +123,8 @@ button:disabled { opacity: 0.5; cursor: default; }
 .option.primaire { border-width: 2px; border-color: var(--accent); }
 .option.primaire.niveau-rouge { border-color: var(--rouge); background: #fdecea; }
 .option.primaire.niveau-orange { border-color: var(--orange); background: #fff4e5; }
+.option.primaire.niveau-jaune { border-color: var(--jaune); background: #fffbe6; }
+.option.primaire.niveau-bleu { border-color: var(--bleu); background: #e8f1fc; }
 .option-entete { display: flex; align-items: center; gap: 0.5rem; }
 .option-icone { font-size: 1.2rem; }
 .option-description, .option-adresse { margin: 0.35rem 0 0; color: var(--discret); }
@@ -161,7 +166,9 @@ button:disabled { opacity: 0.5; cursor: default; }
 }
 .badge.niveau-rouge, .bandeau.niveau-rouge { background: var(--rouge); }
 .badge.niveau-orange, .bandeau.niveau-orange { background: var(--orange); }
-.badge.niveau-vert, .bandeau.niveau-vert { background: var(--vert); }
+/* jaune : texte foncé, le blanc sur jaune se lit mal */
+.badge.niveau-jaune, .bandeau.niveau-jaune { background: var(--jaune); color: var(--texte); }
+.badge.niveau-bleu, .bandeau.niveau-bleu { background: var(--bleu); }
 .badge.en-cours { background: var(--accent); }
 
 .detail { padding: 1.25rem 1.5rem; overflow-y: auto; }
@@ -300,7 +307,8 @@ label input, label select, .recherche, textarea, td input, td select {
 .barre { display: block; height: 100%; background: var(--accent); border-radius: 4px; }
 .barre.niveau-rouge { background: var(--rouge); }
 .barre.niveau-orange { background: var(--orange); }
-.barre.niveau-vert { background: var(--vert); }
+.barre.niveau-jaune { background: var(--jaune); }
+.barre.niveau-bleu { background: var(--bleu); }
 .barre.niveau-non_classe { background: var(--gris); }
 .barre-nombre { text-align: right; font-variant-numeric: tabular-nums; }
 .colonnes { display: flex; align-items: flex-end; gap: 0.3rem; height: 140px; }

@@ -71,7 +71,9 @@ def test_touriste_hors_valais_numeros_seulement(conversation):
 def test_urgence_passe_avant_l_eligibilite(conversation):
     conversation.demarrer()
     conversation.repondre("ja")
-    tour = conversation.repondre("Starke Brustschmerzen")    # avant même la question du pays
+    conversation.repondre("079 123 45 67")         # téléphone
+    conversation.repondre("Starke Brustschmerzen")          # avant même la question du pays
+    tour = conversation.repondre("ja, jetzt")                # « en ce moment ? » -> oui
     assert tour.terminee and tour.niveau == "rouge"
 
 

@@ -68,7 +68,7 @@ def test_non_eligibles_hors_liste_mais_comptes_dans_les_statistiques():
     s = ServiceConversations()
     parcours(s)
     etranger = s.creer("de")["id"]
-    for reponse in ("ja", "Halsweh", "nein"):          # « Befinden Sie sich in der Schweiz? » -> nein
+    for reponse in ("ja", "079 123 45 67", "Halsweh", "nein"):          # « Befinden Sie sich in der Schweiz? » -> nein
         dernier = s.envoyer(etranger, reponse)
     assert dernier["terminee"] and dernier["options"][0]["telephone"] == "112"
     assert len(s.liste_fiches()) == 1

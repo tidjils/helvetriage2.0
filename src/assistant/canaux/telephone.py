@@ -8,5 +8,5 @@ TODO (étape 7) :
   plateforme tout-en-un (Vapi, Retell…) ;
 - adapter l'oral : phrases courtes, répétition des chiffres
   (« 14 sur 9, c'est bien ça ? »), gestion des interruptions ;
-- en cas de niveau rouge : message 15/112 puis transfert vers un humain.
+- en cas de niveau rouge : message 144 (112 depuis l'étranger) puis transfert vers un humain.
 """

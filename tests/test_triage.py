@@ -73,3 +73,122 @@ def test_chaque_regle_a_une_source():
     for regle in regles:
         assert regle.get("source"), regle["id"]
         assert regle.get("statut") in ("source", "a_valider"), regle["id"]
+
+
+def test_quatre_niveaux_et_delais_de_rappel(moteur):
+    assert [n for n in sorted(moteur.niveaux, key=moteur.ordre, reverse=True)] == \
+        ["rouge", "orange", "jaune", "bleu", "non_classe"]
+    assert moteur.delai_rappel("orange") == 15
+    assert moteur.delai_rappel("jaune") == 30
+    assert moteur.delai_rappel("bleu") is None and moteur.delai_rappel("rouge") is None
+
+
+def test_fievre_bebe_selon_age(moteur):
+    def niveau(age, temperature):
+        return moteur.evaluer(DossierPatient(age=age, constantes={"temperature": temperature})).niveau
+    assert niveau(0.1, 38.0) == "orange"      # moins de 3 mois
+    assert niveau(0.4, 38.0) == "orange"      # 3 à 6 mois (à valider)
+    assert niveau(0.4, 37.8) == "non_classe"
+    assert niveau(0.7, 38.5) == "non_classe"  # plus de 6 mois : pas cette règle
+
+
+def test_vertige_jaune_vertige_grave_rouge(moteur):
+    assert moteur.evaluer(DossierPatient(symptomes={"vertige"})).niveau == "jaune"
+    assert moteur.evaluer(DossierPatient(symptomes={"vertige", "vertige_grave"})).niveau == "rouge"
+
+
+# -- Règles ajoutées à partir de sources publiques (NHS, Epi-Suisse…) ------------------
+@pytest.mark.parametrize("symptomes, niveau", [
+    ({"confusion"}, "rouge"),
+    ({"etouffement"}, "rouge"),
+    ({"accouchement"}, "rouge"),
+    ({"eruption_non_effacable"}, "rouge"),
+    ({"fievre", "raideur_nuque"}, "rouge"),
+    ({"chute_hauteur"}, "rouge"),
+    ({"accident_grave"}, "rouge"),
+    ({"choc_tete", "signe_grave_tete"}, "rouge"),
+    ({"selles_noires", "vertige"}, "rouge"),
+    ({"grossesse", "saignement_vaginal", "vertige"}, "rouge"),
+    ({"hypoglycemie"}, "orange"),
+    ({"douleur_testicule"}, "orange"),
+    ({"retention_urinaire"}, "orange"),
+    ({"selles_noires"}, "orange"),
+    ({"grossesse", "saignement_vaginal"}, "orange"),
+    ({"grossesse", "cephalee"}, "orange"),
+    ({"choc_tete", "vomissement"}, "orange"),
+    ({"electrocution"}, "orange"),
+    ({"choc_tete"}, "jaune"),
+    # seuls, ces signes ne servent qu'en combinaison
+    ({"fievre"}, "non_classe"),
+    ({"cephalee"}, "non_classe"),
+    ({"grossesse"}, "non_classe"),
+    ({"saignement_vaginal"}, "non_classe"),
+])
+def test_regles_sources_publiques(moteur, symptomes, niveau):
+    assert moteur.evaluer(DossierPatient(symptomes=symptomes)).niveau == niveau
+
+
+@pytest.mark.parametrize("constantes, niveau", [
+    ({"spo2": 92}, "rouge"),
+    ({"spo2": 95}, "non_classe"),
+    ({"glycemie": 3.5}, "orange"),
+    ({"glycemie": 5.5}, "non_classe"),
+    ({"pas": 185, "pad": 95}, "orange"),
+    ({"pas": 160, "pad": 125}, "orange"),
+])
+def test_constantes_sources_publiques(moteur, constantes, niveau):
+    assert moteur.evaluer(DossierPatient(constantes=constantes)).niveau == niveau
+
+
+def test_chaque_regle_a_une_source(moteur):
+    for regle in moteur.regles:
+        assert regle.get("source"), regle["id"]
+        assert regle.get("statut") in ("source", "a_valider"), regle["id"]
+
+
+@pytest.mark.parametrize("dossier, niveau", [
+    (DossierPatient(symptomes={"hemoptysie"}), "orange"),
+    (DossierPatient(symptomes={"fievre", "chimiotherapie"}), "orange"),
+    (DossierPatient(symptomes={"chimiotherapie"}, constantes={"temperature": 38.2}), "orange"),
+    (DossierPatient(symptomes={"chimiotherapie"}), "non_classe"),
+    (DossierPatient(symptomes={"urgence_oeil"}), "orange"),
+    (DossierPatient(symptomes={"fracture_ouverte"}), "rouge"),
+    (DossierPatient(symptomes={"fracture"}), "orange"),
+    (DossierPatient(symptomes={"plaie"}), "jaune"),
+    (DossierPatient(constantes={"temperature": 40.1}), "jaune"),
+    (DossierPatient(constantes={"temperature": 41}), "orange"),
+    (DossierPatient(constantes={"temperature": 39.5}), "non_classe"),
+])
+def test_deuxieme_passe(moteur, dossier, niveau):
+    assert moteur.evaluer(dossier).niveau == niveau
+
+
+# -- Enfants (NHS, NICE, UKBB, Tox Info Suisse, OFSP) ----------------------------------
+@pytest.mark.parametrize("dossier, niveau", [
+    (DossierPatient(symptomes={"enfant", "fievre", "somnolence"}), "rouge"),
+    (DossierPatient(symptomes={"enfant", "fievre", "peau_marbree"}), "rouge"),
+    (DossierPatient(symptomes={"enfant", "fievre", "respiration_rapide"}), "rouge"),
+    (DossierPatient(symptomes={"enfant", "fievre", "cri_anormal"}), "rouge"),
+    (DossierPatient(symptomes={"enfant", "fievre", "refus_alimentaire"}), "rouge"),
+    (DossierPatient(symptomes={"enfant", "fievre", "mou"}), "rouge"),
+    (DossierPatient(symptomes={"fievre", "photophobie"}), "rouge"),
+    (DossierPatient(symptomes={"fievre", "fontanelle_bombee"}), "rouge"),
+    (DossierPatient(symptomes={"choc_tete"}, age=0.5), "rouge"),
+    (DossierPatient(symptomes={"choc_tete"}, age=30), "jaune"),
+    (DossierPatient(symptomes={"pile_bouton"}), "rouge"),
+    (DossierPatient(symptomes={"enfant", "respiration_rapide"}), "orange"),
+    (DossierPatient(symptomes={"enfant", "couches_seches"}), "orange"),
+    (DossierPatient(symptomes={"enfant", "cri_anormal"}), "orange"),
+    (DossierPatient(symptomes={"fontanelle_bombee"}), "orange"),
+    (DossierPatient(symptomes={"enfant"}, constantes={"temperature": 35.5}), "orange"),
+    (DossierPatient(age=0.4, constantes={"temperature": 39.2}), "orange"),
+    (DossierPatient(symptomes={"fievre", "voyage_tropical"}), "orange"),
+    (DossierPatient(symptomes={"enfant", "fievre", "maladie_chronique"}), "orange"),
+    (DossierPatient(symptomes={"enfant", "fievre", "frissons"}), "jaune"),
+    (DossierPatient(symptomes={"enfant", "fievre", "articulation_gonflee"}), "jaune"),
+    # sans « enfant », ces signes seuls ne suffisent pas
+    (DossierPatient(symptomes={"respiration_rapide"}), "non_classe"),
+    (DossierPatient(symptomes={"fievre", "frissons"}), "non_classe"),
+])
+def test_regles_enfants(moteur, dossier, niveau):
+    assert moteur.evaluer(dossier).niveau == niveau

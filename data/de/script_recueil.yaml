@@ -6,7 +6,11 @@
 #  - constante : true -> la valeur va dans dossier.constantes (pour le triage)
 #  - urgence_si: réponse (oui/non) qui déclenche immédiatement le niveau rouge
 #  - si        : la question n'est posée que si la réponse à un autre champ
-#                contient l'un des mots indiqués (minuscules)
+#                contient l'un des mots indiqués (minuscules),
+#                ou, avec « symptome », si ce symptôme a été repéré
+#                (« sauf_symptome » : sauf si celui-ci l'est déjà)
+#  - symptome_si_non / symptome_si_oui : symptôme ajouté au dossier selon la réponse
+#  Une question peut figurer deux fois : elle n'est posée qu'une seule fois.
 #  Version de départ : à compléter avec l'expérience terrain.
 # =============================================================================
 
@@ -16,8 +20,17 @@ questions:
     urgence_si: non
     question: "Bevor wir beginnen: Atmet die betroffene Person normal und ist sie bei Bewusstsein? (Ja/Nein)"
 
+  # Numéro de rappel tout de suite : même en cas d'urgence, l'équipe peut rappeler
+  - {champ: telephone, type: telephone, question: "Unter welcher Telefonnummer können wir Sie zurückrufen? (Falls keine: «keine»)"}
+
   # Le motif tout de suite : les signes d'alerte sont repérés le plus tôt possible
   - {champ: motif_texte, type: texte, question: "Was führt Sie heute zu uns? Beschreiben Sie bitte Ihre Beschwerden."}
+
+  - champ: deplacement_sans_aide      # question complémentaire : vertige
+    type: oui_non
+    si: {symptome: vertige, sauf_symptome: vertige_grave}
+    symptome_si_non: vertige_grave      # ne peut pas se déplacer seul -> signe d'AVC (rouge)
+    question: "Können Sie sich ohne fremde Hilfe fortbewegen, zum Beispiel durch den Raum gehen? (Ja/Nein)"
 
   # Éligibilité (audit) : en Suisse ? sinon seulement le 112
   - {champ: en_suisse, type: oui_non, eligibilite: pays, question: "Befinden Sie sich zurzeit in der Schweiz? (Ja/Nein)"}
@@ -40,6 +53,11 @@ questions:
   - {champ: debut, type: texte, question: "Seit wann haben Sie diese Beschwerden?"}
   - {champ: intensite, type: nombre, question: "Wie stark sind die Beschwerden auf einer Skala von 0 bis 10?"}
   - {champ: evolution, type: texte, question: "Werden die Beschwerden schlimmer, bleiben sie gleich oder werden sie besser?"}
+  - champ: deplacement_sans_aide      # question complémentaire : vertige
+    type: oui_non
+    si: {symptome: vertige, sauf_symptome: vertige_grave}
+    symptome_si_non: vertige_grave      # ne peut pas se déplacer seul -> signe d'AVC (rouge)
+    question: "Können Sie sich ohne fremde Hilfe fortbewegen, zum Beispiel durch den Raum gehen? (Ja/Nein)"
 
   - champ: appareils
     type: texte
@@ -81,6 +99,7 @@ questions:
   - {champ: allergies, type: texte, question: "Haben Sie Allergien?"}
   - champ: grossesse
     type: oui_non
+    symptome_si_oui: grossesse          # combiné à un saignement, un mal de tête… (règles)
     si: {champ: sexe, contient: [frau, weiblich]}
     question: "Sind Sie schwanger oder könnten Sie schwanger sein?"
   - {champ: remarques, type: texte, question: "Gibt es noch etwas, das die Ärztin oder der Arzt wissen sollte?"}

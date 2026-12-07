@@ -7,12 +7,23 @@
 #    expressions sans se soucier des majuscules ni des accents.
 #  - Une expression précédée d'une négation proche (« keine », « nicht »,
 #    « pas », « sans »…) est ignorée : « keine Atemnot » ne déclenche rien.
+#    Une conjonction (et, mais, und, aber, and, but…) coupe la négation :
+#    « pas de fièvre mais mal à la poitrine » déclenche bien la douleur.
+#  - peut_etre_passe : si le patient confirme que le symptôme n'est plus présent,
+#    il devient « <id>_passe » (orange : médecin dans les 15 min) au lieu du 144.
+#  - Les tournures où la négation fait partie du symptôme (« n'arrive pas à
+#    respirer ») sont écrites en entier dans la liste.
 #  - Principe de sécurité : en cas de doute, mieux vaut détecter à tort
 #    (sur-triage) que manquer une urgence. Le LLM affinera plus tard.
 #
 #  ⚠️ Liste de départ, à compléter avec l'expérience terrain et à faire
 #  valider par un médecin.
 # =============================================================================
+
+separateurs:   # coupent la négation (début d'une nouvelle proposition)
+  de: [und, aber, sondern, oder, doch, jedoch]
+  fr: [et, mais, ou, puis, sauf, cependant]
+  en: [and, but, or, though, however]
 
 negations:
   de: [kein, keine, keinen, keiner, keinerlei, nicht, ohne, nie]
@@ -21,9 +32,14 @@ negations:
 
 symptomes:
   inconscience:
+    peut_etre_passe: true   # « plus maintenant » -> orange (voir regles_triage.yaml)
     libelle: {de: "Bewusstlos / nicht ansprechbar", fr: "Inconscience / ne répond pas", en: "Unconscious / not responding"}
-    de: [bewusstlos, ohnmaechtig, nicht ansprechbar, reagiert nicht, nicht mehr wach]
-    fr: [inconscient, evanoui, ne repond plus, ne repond pas, ne se reveille pas]
+    de: [bewusstlos, ohnmaechtig, nicht ansprechbar, reagiert nicht, nicht mehr wach, nicht wach zu kriegen,
+         laesst sich nicht wecken, ihn nicht wecken, sie nicht wecken,
+         nicht aufzuwecken]
+    fr: [inconscient, evanoui, ne repond plus, ne repond pas, ne se reveille pas, ne se reveille plus,
+         arrive pas a le reveiller, arrive pas a la reveiller, arrive plus a le reveiller,
+         arrive plus a la reveiller, impossible de le reveiller, impossible de la reveiller]
     en: [unconscious, passed out, fainted, not responding, unresponsive, won t wake up, does not wake up, doesn t wake up]
 
   arret_respiratoire:
@@ -33,6 +49,7 @@ symptomes:
     en: [not breathing, stopped breathing, barely breathing, gasping]
 
   douleur_thoracique:
+    peut_etre_passe: true   # « plus maintenant » -> orange (voir regles_triage.yaml)
     libelle: {de: "Schmerzen / Druck in der Brust", fr: "Douleur / oppression dans la poitrine", en: "Chest pain / pressure"}
     de: [brustschmerz, schmerzen in der brust, schmerz in der brust, druck auf der brust,
          drueckt auf der brust, druck in der brust, engegefuehl in der brust, enge in der brust,
@@ -50,14 +67,19 @@ symptomes:
     en: [radiat, spreads to, spreading to, jaw pain, pain in my jaw, pain in the jaw, pain in my left arm, pain in the left arm, left arm pain]
 
   detresse_respiratoire:
+    peut_etre_passe: true   # « plus maintenant » -> orange (voir regles_triage.yaml)
     libelle: {de: "Atemnot", fr: "Difficulté à respirer", en: "Difficulty breathing"}
     de: [atemnot, keine luft, kaum luft, schwer atmen, schwierigkeiten beim atmen,
-         kurzatmig, erstick, luftnot, atembeschwerden]
+         kurzatmig, erstick, luftnot, atembeschwerden, kann nicht atmen, kann kaum atmen,
+         kriege keine luft, krieg keine luft, bekomme keine luft]
     fr: [essouffle, mal a respirer, difficulte a respirer, difficultes a respirer,
-         manque d air, j etouffe, etouffe, respire mal, souffle court]
+         manque d air, j etouffe, etouffe, respire mal, souffle court,
+         arrive pas a respirer, arrive plus a respirer, peux pas respirer, peux plus respirer,
+         peut pas respirer, peut plus respirer, respire difficilement]
     en: [short of breath, shortness of breath, out of breath, breathless, can t breathe, cant breathe, cannot breathe, hard to breathe, difficulty breathing, trouble breathing, struggling to breathe, chok, suffocat]
 
   cyanose:
+    peut_etre_passe: true   # « plus maintenant » -> orange (voir regles_triage.yaml)
     libelle: {de: "Blaufärbung (Lippen, Haut)", fr: "Coloration bleue (lèvres, peau)", en: "Blue colour (lips, skin)"}
     de: [blaue lippen, blau anlaufen, laeuft blau an, wird blau, blau geworden, blaue haut]
     fr: [levres bleues, devient bleu, devenu bleu, peau bleue, bleuit]
@@ -65,7 +87,8 @@ symptomes:
 
   signes_avc:
     libelle: {de: "Hirnschlag-Zeichen (Lähmung, Sprache, Sehen)", fr: "Signes d'AVC (paralysie, parole, vision)", en: "Stroke signs (paralysis, speech, vision)"}
-    de: [gelaehmt, laehmung, haengender mundwinkel, mundwinkel haengt, gesicht haengt,
+    de: [gelaehmt, laehmung, haengender mundwinkel, haengenden mundwinkel, haengendem mundwinkel, mundwinkel haengt,
+         mundwinkel haengend, haengendes gesicht, haengende gesichtshaelfte, gesicht haengt,
          schief im gesicht, arm ist schwach, kann den arm nicht, bein ist schwach,
          einseitig taub, taubheit auf einer seite, sprachstoerung, kann nicht richtig sprechen,
          kann nicht mehr sprechen, lallt, verwaschene sprache, findet keine worte,
@@ -83,6 +106,13 @@ symptomes:
          vertiges violents]
     en: [can t walk, cannot walk, unable to walk, can t stand, severe dizziness, violent dizziness, very dizzy]
 
+  vertige:
+    libelle: {de: "Schwindel", fr: "Vertige", en: "Dizziness"}
+    # Question complémentaire « déplacement sans aide ? » : non -> vertige_grave (rouge)
+    de: [schwindel, schwindlig, drehschwindel, alles dreht sich]
+    fr: [vertige, tete qui tourne, tete me tourne, tout tourne, etourdi]
+    en: [dizz, vertigo, room is spinning, lightheaded, light headed]
+
   cephalee_brutale:
     libelle: {de: "Plötzlicher, heftiger Kopfschmerz", fr: "Mal de tête soudain et violent", en: "Sudden, severe headache"}
     de: [ploetzlich heftige kopfschmerzen, ploetzliche heftige kopfschmerzen,
@@ -93,6 +123,7 @@ symptomes:
     en: [sudden severe headache, sudden headache, worst headache, thunderclap, headache like never before, worst ever headache]
 
   anaphylaxie:
+    peut_etre_passe: true   # « plus maintenant » -> orange (voir regles_triage.yaml)
     libelle: {de: "Schwere allergische Reaktion", fr: "Réaction allergique grave", en: "Severe allergic reaction"}
     de: [anaphyla, allergischer schock, zunge geschwollen, zunge ist geschwollen, zunge schwillt,
          geschwollene zunge, gesicht geschwollen, gesicht ist geschwollen, gesicht schwillt,
@@ -104,6 +135,7 @@ symptomes:
     en: [anaphyla, allergic shock, swollen tongue, tongue is swollen, tongue swelling, swollen face, face is swollen, face swelling, throat is closing, throat swelling, swollen throat, swollen lips, lips are swollen]
 
   hemorragie_grave:
+    peut_etre_passe: true   # « plus maintenant » -> orange (voir regles_triage.yaml)
     libelle: {de: "Starke Blutung", fr: "Saignement important", en: "Heavy bleeding"}
     de: [starke blutung, blutet stark, blutet sehr, viel blut, hoert nicht auf zu bluten,
          blutung hoert nicht auf, blut erbrochen, erbricht blut]
@@ -158,3 +190,281 @@ symptomes:
     fr: [ne boit plus, ne boit pas, n arrive pas a boire, vomit sans arret, vomit tout,
          vomissements continus]
     en: [not drinking, won t drink, can t drink, cannot keep anything down, vomiting constantly, keeps vomiting, constant vomiting, throwing up everything]
+
+  # ===========================================================================
+  #  Ajouts (déc. 2026) : signes d'alerte tirés de sources publiques
+  #  (voir data/regles_triage.yaml). Certains ne servent qu'en combinaison
+  #  (fièvre, mal de tête, vomissements, grossesse).
+  # ===========================================================================
+  confusion:
+    peut_etre_passe: true   # « plus maintenant » -> orange (voir regles_triage.yaml)
+    libelle: {de: "Plötzliche Verwirrtheit", fr: "Confusion soudaine", en: "Sudden confusion"}
+    de: [verwirrt, desorientiert, weiss nicht mehr wo, erkennt uns nicht mehr, redet wirr]
+    fr: [confus, desoriente, ne sait plus ou il est, ne sait plus ou elle est, ne reconnait plus,
+         dit n importe quoi]
+    en: [confused, disorientated, disoriented, doesn t know where, does not know where]
+
+  etouffement:
+    peut_etre_passe: true   # « plus maintenant » -> orange (voir regles_triage.yaml)
+    libelle: {de: "Ersticken / Fremdkörper", fr: "Étouffement / corps étranger", en: "Choking / foreign body"}
+    de: [verschluckt, steckt im hals, etwas im hals, fremdkoerper]
+    fr: [s etouffe avec, avale de travers, coince dans la gorge, bloque dans la gorge, corps etranger]
+    en: [something stuck in, stuck in my throat, stuck in his throat, stuck in her throat, swallowed a]
+
+  accouchement:
+    libelle: {de: "Geburt im Gang", fr: "Accouchement en cours", en: "Labour"}
+    de: [wehen, fruchtblase, baby kommt, geburt hat begonnen]
+    fr: [perdu les eaux, poche des eaux, le bebe arrive, je vais accoucher, en train d accoucher,
+         contractions toutes les, contractions rapprochees, contractions regulieres]
+    en: [waters broke, waters have broken, in labour, in labor, baby is coming, contractions every]
+
+  eruption_non_effacable:
+    libelle: {de: "Hautflecken, die auf Druck nicht verschwinden", fr: "Taches qui ne s'effacent pas à la pression",
+              en: "Rash that does not fade under pressure"}
+    de: [petechien, glastest, flecken die nicht verschwinden, flecken verschwinden nicht,
+         punkte die nicht verschwinden, purpura]
+    fr: [taches qui ne disparaissent pas, taches qui ne s effacent pas, ne s efface pas, ne s effacent pas,
+         test du verre, purpura, petechie]
+    en: [rash does not fade, rash doesn t fade, rash that does not fade, non blanching, glass test,
+         purple spots, petechia]
+
+  fievre:
+    libelle: {de: "Fieber", fr: "Fièvre", en: "Fever"}
+    de: [fieber, fiebrig]
+    fr: [fievre, fiev, de la temperature]
+    en: [fever, high temperature]
+
+  chute_hauteur:
+    libelle: {de: "Sturz aus der Höhe", fr: "Chute de hauteur", en: "Fall from height"}
+    de: [von der leiter, vom balkon, aus grosser hoehe, treppe hinunter, treppe runtergefallen,
+         die treppe runter, vom dach]
+    fr: [tombe de l echelle, tombe d une echelle, tombe du balcon, tombe dans les escaliers,
+         chute dans les escaliers, tombe du toit, chute de plus d un metre, chute de hauteur]
+    en: [fell off a ladder, fell from a ladder, fell down the stairs, fell from height,
+         fell off the roof, fall from height]
+
+  accident_grave:
+    libelle: {de: "Schwerer Unfall", fr: "Accident grave", en: "Serious accident"}
+    de: [autounfall, verkehrsunfall, angefahren, motorradunfall, schwerer unfall]
+    fr: [accident de voiture, accident de la route, accident de moto, renverse par, percute par,
+         accident grave]
+    en: [car accident, car crash, road accident, hit by a car, motorbike accident, serious accident]
+
+  choc_tete:
+    libelle: {de: "Kopfverletzung", fr: "Choc à la tête", en: "Head injury"}
+    de: [kopf angeschlagen, auf den kopf gefallen, schlag auf den kopf, kopfverletzung,
+         gehirnerschuetterung, kopf gestossen]
+    fr: [cogne la tete, coup a la tete, coup sur la tete, tombe sur la tete, choc a la tete, commotion]
+    en: [hit my head, hit his head, hit her head, head injury, banged my head, bumped my head, concussion]
+
+  signe_grave_tete:
+    libelle: {de: "Ausfluss aus Ohr/Nase nach Kopfverletzung", fr: "Écoulement oreille/nez après un choc",
+              en: "Fluid or blood from ear/nose after head injury"}
+    de: [fluessigkeit aus dem ohr, fluessigkeit aus der nase, blut aus dem ohr, blutet aus dem ohr]
+    fr: [liquide qui coule du nez, liquide qui coule de l oreille, saigne de l oreille,
+         sang qui coule de l oreille, du sang dans l oreille]
+    en: [fluid from his ear, fluid from her ear, fluid from my ear, fluid from the nose,
+         bleeding from the ear, bleeding from his ear, bleeding from her ear]
+
+  selles_noires:
+    libelle: {de: "Schwarzer Stuhl", fr: "Selles noires", en: "Black stools"}
+    de: [schwarzer stuhl, teerstuhl, stuhl ist schwarz, stuhlgang ist schwarz]
+    fr: [selles noires, caca noir, selles comme du goudron]
+    en: [black stool, black poo, tarry stool, black poop]
+
+  grossesse:
+    libelle: {de: "Schwanger", fr: "Enceinte", en: "Pregnant"}
+    de: [schwanger]
+    fr: [enceinte]
+    en: [pregnan]
+
+  saignement_vaginal:
+    libelle: {de: "Vaginale Blutung", fr: "Saignement vaginal", en: "Vaginal bleeding"}
+    de: [vaginale blutung, blutung aus der scheide, blute aus der scheide, blutungen aus der scheide]
+    fr: [saignement vaginal, saignements vaginaux, saigne du vagin, pertes de sang]
+    en: [vaginal bleeding, bleeding from my vagina, spotting]
+
+  cephalee:
+    libelle: {de: "Kopfschmerzen", fr: "Mal de tête", en: "Headache"}
+    de: [kopfschmerz, kopfweh, migraene]
+    fr: [mal de tete, maux de tete, migraine, cephalee]
+    en: [headache, migraine]
+
+  vomissement:
+    libelle: {de: "Erbrechen", fr: "Vomissements", en: "Vomiting"}
+    de: [erbroch, erbrech, erbricht, kotz]
+    fr: [vomi, vomis, vomit]
+    en: [vomit, threw up, throwing up, been sick]
+
+  hypoglycemie:
+    libelle: {de: "Unterzuckerung", fr: "Hypoglycémie", en: "Hypoglycaemia"}
+    de: [unterzucker, hypoglyk]
+    fr: [hypoglyc, fais une hypo, sucre est bas, glycemie basse, glycemie est basse]
+    en: [hypoglyc, having a hypo, low blood sugar, blood sugar is low]
+
+  douleur_testicule:
+    libelle: {de: "Hodenschmerzen", fr: "Douleur au testicule", en: "Testicle pain"}
+    de: [hodenschmerz, schmerzen im hoden, hoden tut weh, hoden schmerzt]
+    fr: [douleur au testicule, douleur aux testicules, mal au testicule, mal aux testicules,
+         douleur testiculaire]
+    en: [testicle pain, testicular pain, pain in my testicle, pain in his testicle]
+
+  retention_urinaire:
+    libelle: {de: "Kann kein Wasser lösen", fr: "Impossible d'uriner", en: "Unable to pass urine"}
+    de: [kann nicht wasser loesen, kann kein wasser loesen, kann nicht pinkeln, kann nicht urinieren,
+         harnverhalt]
+    fr: [n arrive pas a uriner, n arrive plus a uriner, peux pas uriner, peux plus uriner,
+         n arrive pas a faire pipi, peux pas faire pipi, retention urinaire]
+    en: [can t pee, can t urinate, cannot pee, cannot urinate, unable to urinate, unable to pee]
+
+  electrocution:
+    libelle: {de: "Stromunfall", fr: "Électrocution", en: "Electric shock"}
+    de: [stromschlag, strom bekommen, elektrisiert, stromunfall]
+    fr: [electrocut, decharge electrique, coup de jus]
+    en: [electric shock, electrocuted]
+
+  # --- Deuxième passe ------------------------------------------------------------
+  hemoptysie:
+    libelle: {de: "Bluthusten", fr: "Toux avec du sang", en: "Coughing up blood"}
+    de: [hustet blut, blut gehustet, blut husten, blut im auswurf, bluthusten]
+    fr: [tousse du sang, crache du sang, toux avec du sang, sang dans les crachats]
+    en: [coughing up blood, coughed up blood, cough up blood, blood in my phlegm, blood in my sputum]
+
+  chimiotherapie:
+    libelle: {de: "Chemotherapie / Immunsuppression", fr: "Chimiothérapie / immunosuppression",
+              en: "Chemotherapy / immunosuppression"}
+    contexte: true     # aussi repéré dans les antécédents et les traitements
+    de: [chemo, immunsuppress]
+    fr: [chimio, immunosuppress, immunodepress]
+    en: [chemo, immunosuppress]
+
+  urgence_oeil:
+    libelle: {de: "Augennotfall", fr: "Urgence de l'œil", en: "Eye emergency"}
+    de: [etwas im auge, chemikalie im auge, putzmittel im auge, ins auge gespritzt, augenverletzung,
+         lichtblitze, schatten vor dem auge, vorhang vor dem auge]
+    fr: [produit dans l oeil, produit chimique dans l oeil, javel dans l oeil, quelque chose dans l oeil,
+         blesse a l oeil, blessure a l oeil, eclairs lumineux, voile devant l oeil, rideau devant l oeil]
+    en: [something in my eye, chemical in my eye, bleach in my eye, eye injury, flashing lights,
+         flashes of light, curtain over my vision]
+
+  fracture_ouverte:
+    libelle: {de: "Offener Bruch", fr: "Fracture ouverte", en: "Open fracture"}
+    de: [knochen schaut heraus, knochen ragt heraus, knochen sichtbar, offener bruch]
+    fr: [os qui sort, l os sort, os visible, fracture ouverte]
+    en: [bone sticking out, bone is sticking out, bone poking out, open fracture]
+
+  fracture:
+    libelle: {de: "Wahrscheinlicher Bruch", fr: "Fracture probable", en: "Probable fracture"}
+    de: [knochenbruch, ist gebrochen, arm gebrochen, bein gebrochen, handgelenk gebrochen,
+         gebrochener arm, gebrochenes bein, steht schief]
+    fr: [casse le bras, casse la jambe, bras casse, jambe cassee, fracture, membre tordu, bras tordu,
+         jambe tordue]
+    en: [broken arm, broken leg, broken wrist, broken bone, fracture, bent at an odd angle]
+
+  plaie:
+    libelle: {de: "Tiefe Wunde", fr: "Plaie profonde", en: "Deep wound"}
+    de: [tiefe wunde, klaffende wunde, muss genaeht werden, tiefer schnitt, schnittwunde]
+    fr: [plaie profonde, plaie beante, coupure profonde, besoin de points, faut des points, entaille]
+    en: [deep cut, gaping wound, needs stitches, need stitches, deep wound]
+
+  # ===========================================================================
+  #  Enfants (sources : NHS, UKBB, Kinderspital Zürich, Tox Info Suisse)
+  #  « enfant » est aussi ajouté automatiquement si l'âge est < 16 ans.
+  # ===========================================================================
+  enfant:
+    libelle: {de: "Kind", fr: "Enfant", en: "Child"}
+    de: [mein sohn, meine tochter, unser sohn, unsere tochter, mein kind, unser kind, mein baby,
+         unser baby, das baby, saeugling, kleinkind]
+    fr: [mon fils, ma fille, notre fils, notre fille, mon enfant, notre enfant, mon bebe, notre bebe,
+         le bebe, nourrisson]
+    en: [my son, my daughter, our son, our daughter, my child, our child, my baby, our baby, the baby,
+         toddler, infant]
+
+  respiration_rapide:
+    libelle: {de: "Schnelle Atmung / Einziehungen", fr: "Respire vite / tirage", en: "Fast breathing / grunting"}
+    de: [atmet schnell, atmet sehr schnell, schnelle atmung, einziehungen, stoehnt beim atmen, nasenfluegeln]
+    fr: [respire vite, respire tres vite, respire rapidement, tire sous les cotes, creuse le ventre,
+         geint en respirant]
+    en: [breathing fast, breathing very fast, fast breathing, grunting, sucking in]
+
+  peau_marbree:
+    libelle: {de: "Haut marmoriert, grau oder sehr blass", fr: "Peau marbrée, grise ou très pâle",
+              en: "Mottled, grey or very pale skin"}
+    de: [marmoriert, grau im gesicht, sehr blass, ganz blass, kalte haende, kalte fuesse]
+    fr: [marbre, peau grise, tout gris, toute grise, tres pale, tout pale, toute pale, mains froides,
+         pieds froids]
+    en: [mottled, blotchy skin, grey skin, gray skin, very pale, cold hands, cold feet]
+
+  cri_anormal:
+    libelle: {de: "Schrilles oder ununterbrochenes Schreien", fr: "Cri aigu, faible ou incessant",
+              en: "High-pitched, weak or continuous cry"}
+    de: [schreit ununterbrochen, weint ununterbrochen, schreit schrill, schrilles schreien, untroestlich,
+         wimmert]
+    fr: [pleure sans arret, pleure sans cesse, cri aigu, cris aigus, inconsolable, gemit]
+    en: [high pitched cry, won t stop crying, weak cry, inconsolable, crying nonstop, whimpering]
+
+  couches_seches:
+    libelle: {de: "Keine nasse Windel (kein Urin)", fr: "Couches sèches (pas de pipi)", en: "Dry nappies (no wee)"}
+    de: [trockene windel, keine nasse windel, nicht gepinkelt]
+    fr: [couche seche, couches seches, pas fait pipi, pas de pipi depuis]
+    en: [dry nappy, dry nappies, dry diaper, no wet nappies, no wet diapers, hasn t had a wee, hasn t peed]
+
+  fontanelle_bombee:
+    libelle: {de: "Gewölbte Fontanelle", fr: "Fontanelle bombée", en: "Bulging soft spot"}
+    de: [fontanelle gewoelbt, gewoelbte fontanelle, vorgewoelbte fontanelle, gespannte fontanelle]
+    fr: [fontanelle bombee, fontanelle gonflee, fontanelle tendue]
+    en: [bulging soft spot, bulging fontanelle, swollen soft spot]
+
+  mou:
+    libelle: {de: "Schlaff", fr: "Tout mou", en: "Floppy"}
+    de: [schlaff, ganz schlapp]
+    fr: [tout mou, toute molle, hypoton, poupee de chiffon]
+    en: [floppy, limp]
+
+  photophobie:
+    libelle: {de: "Lichtempfindlich", fr: "Gêné par la lumière", en: "Bothered by light"}
+    de: [lichtempfindlich, lichtscheu, licht tut weh]
+    fr: [supporte pas la lumiere, supporte plus la lumiere, lumiere lui fait mal, lumiere me fait mal,
+         photophob]
+    en: [bothered by light, light hurts, sensitive to light, dislike of bright light]
+
+  refus_alimentaire:
+    libelle: {de: "Will nicht trinken / essen", fr: "Refuse de boire ou de manger", en: "Refusing feeds"}
+    de: [verweigert die flasche, trinkt nicht mehr an der brust, will nicht trinken, isst nichts mehr]
+    fr: [refuse le biberon, refuse de manger, ne mange plus, refuse le sein, ne tete plus]
+    en: [won t feed, not feeding, refusing feeds, refuses feeds, not eating]
+
+  pile_bouton:
+    libelle: {de: "Knopfbatterie verschluckt", fr: "Pile bouton avalée", en: "Button battery swallowed"}
+    de: [knopfbatterie, knopfzelle]
+    fr: [pile bouton, piles bouton]
+    en: [button battery, coin battery]
+
+  voyage_tropical:
+    libelle: {de: "Reise in ein Malariagebiet", fr: "Voyage en zone de paludisme", en: "Travel to a malaria area"}
+    contexte: true
+    de: [malaria, tropenreise, tropen, malariagebiet, zurueck aus afrika, aus afrika zurueck]
+    fr: [paludisme, malaria, zone tropicale, pays tropical, retour d afrique, rentre d afrique]
+    en: [malaria, tropical trip, back from africa, malaria area]
+
+  frissons:
+    libelle: {de: "Schüttelfrost", fr: "Frissons violents", en: "Shaking chills"}
+    de: [schuettelfrost, bett wackelt, zittert am ganzen]
+    fr: [frissons violents, grelotte, tremble de froid, gros frissons]
+    en: [shaking chills, rigors, shivering uncontrollably]
+
+  articulation_gonflee:
+    libelle: {de: "Geschwollenes Gelenk / will nicht auftreten", fr: "Articulation gonflée / refuse de marcher",
+              en: "Swollen joint / won't bear weight"}
+    de: [knie geschwollen, gelenk geschwollen, geschwollenes gelenk, geschwollenes knie, will nicht auftreten, hinkt]
+    fr: [genou gonfle, articulation gonflee, hanche gonflee, refuse de marcher, ne veut plus marcher, boite]
+    en: [swollen knee, swollen joint, limping, won t put weight, won t walk]
+
+  maladie_chronique:
+    libelle: {de: "Grunderkrankung (Herz, Niere, Stoffwechsel)", fr: "Maladie chronique (cœur, reins, métabolisme)",
+              en: "Underlying condition (heart, kidney, metabolic)"}
+    contexte: true
+    de: [herzfehler, herzkrank, nierenkrank, niereninsuffizienz, stoffwechselkrank, stoffwechselerkrankung]
+    fr: [malformation cardiaque, maladie cardiaque, maladie renale, insuffisance renale, maladie metabolique]
+    en: [heart defect, heart condition, kidney disease, metabolic disease]
+

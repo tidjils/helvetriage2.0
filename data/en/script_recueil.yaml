@@ -15,7 +15,16 @@ questions:
     urgence_si: non
     question: "Before we start: is the person breathing normally and conscious? (Yes/No)"
 
+  # Numéro de rappel tout de suite : même en cas d'urgence, l'équipe peut rappeler
+  - {champ: telephone, type: telephone, question: "What phone number can we call you back on? (If none: «none»)"}
+
   - {champ: motif_texte, type: texte, question: "What brings you to us today? Please describe your symptoms."}
+
+  - champ: deplacement_sans_aide      # question complémentaire : vertige
+    type: oui_non
+    si: {symptome: vertige, sauf_symptome: vertige_grave}
+    symptome_si_non: vertige_grave      # ne peut pas se déplacer seul -> signe d'AVC (rouge)
+    question: "Can you move around without help from anyone, for example walk across the room? (Yes/No)"
 
   # Éligibilité (audit) : en Suisse ? sinon seulement le 112
   - {champ: en_suisse, type: oui_non, eligibilite: pays, question: "Are you currently in Switzerland? (Yes/No)"}
@@ -37,6 +46,11 @@ questions:
   - {champ: debut, type: texte, question: "Since when have you had these symptoms?"}
   - {champ: intensite, type: nombre, question: "How severe are the symptoms on a scale from 0 to 10?"}
   - {champ: evolution, type: texte, question: "Are the symptoms getting worse, staying the same or getting better?"}
+  - champ: deplacement_sans_aide      # question complémentaire : vertige
+    type: oui_non
+    si: {symptome: vertige, sauf_symptome: vertige_grave}
+    symptome_si_non: vertige_grave      # ne peut pas se déplacer seul -> signe d'AVC (rouge)
+    question: "Can you move around without help from anyone, for example walk across the room? (Yes/No)"
 
   - champ: appareils
     type: texte
@@ -78,6 +92,7 @@ questions:
   - {champ: allergies, type: texte, question: "Do you have any allergies?"}
   - champ: grossesse
     type: oui_non
+    symptome_si_oui: grossesse          # combiné à un saignement, un mal de tête… (règles)
     si: {champ: sexe, contient: [woman, female, lady]}
     question: "Are you pregnant or could you be pregnant?"
   - {champ: remarques, type: texte, question: "Is there anything else the doctor should know?"}

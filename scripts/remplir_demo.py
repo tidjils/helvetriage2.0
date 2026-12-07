@@ -34,6 +34,8 @@ def jouer(service: ServiceConversations, cas: dict) -> str:
             break
         if conversation.phase == "creneau":
             service.envoyer(ident, "1")
+        elif conversation.phase == "actuel":
+            service.envoyer(ident, str(cas["reponses"].get("actuel", "ja")))
         elif conversation.phase == "carte":
             service.envoyer(ident, str(cas.get("carte", "nicht dabei")))
         else:

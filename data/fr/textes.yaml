@@ -18,9 +18,11 @@ refus_date: [sais pas, sait pas, aucune idée, préfère pas]
 mois: [janvier, fevrier, mars, avril, mai, juin, juillet, aout, septembre, octobre, novembre, decembre]
 
 refus_email: [aucune, pas de, pas d, n'en ai pas, sais pas]
+refus_telephone: [aucun, aucune, pas de, sais pas]
 
 relances:
   email: "Cette adresse e-mail ne semble pas correcte. Vérifiez-la (par ex. nom@exemple.ch)."
+  telephone: "Ce numéro ne semble pas complet. Indiquez-le avec l'indicatif, par ex. 079 123 45 67."
   date: "Excusez-moi, je n'ai pas compris cette date. Merci de l'écrire au format JJ.MM.AAAA, par ex. 14.03.1965."
   lieu_code_postal: "Excusez-moi, je n'ai pas reconnu ce lieu. Quel est votre code postal (4 chiffres, par ex. 1004) ?"
   lieu_ville: "Excusez-moi, je n'ai pas reconnu ce lieu. Quelle est la grande ville la plus proche (par ex. Lausanne, Genève, Fribourg, Neuchâtel, Sion) ?"
@@ -28,8 +30,13 @@ relances:
   oui_non: "Excusez-moi, pouvez-vous répondre par oui ou par non ?"
   terminee: "L'échange est terminé. Si votre état s'aggrave, appelez le {urgence}."
 
-alerte_orange: "Important : vos informations sont transmises en priorité à un médecin. Si l'état s'aggrave, appelez immédiatement le {urgence}."
+alerte_rappel: "Important : un médecin vous rappelle dans les {delai} prochaines minutes. Si l'état s'aggrave, appelez immédiatement le {urgence}."
 alerte_numero: "Appelez aussi maintenant le {numero} ({libelle})."
+suivi_rouge: "Notre équipe médicale est informée et vous rappellera ensuite au {telephone} pour le suivi."
+
+actuel:
+  question: "Pour être sûr de bien vous orienter : « {symptomes} », est-ce que c'est en ce moment ? (Oui/Non)"
+  passe: [plus, passe, passee, hier, avant, termine, fini, avait]
 
 creneau:
   question: "Merci pour vos réponses. Quand le médecin doit-il vous rappeler ? Choisissez un créneau :"
@@ -67,11 +74,16 @@ messages:
     Votre situation nécessite une prise en charge immédiate. Appelez le {urgence}
     (ou le {general}) maintenant. Si vous êtes avec quelqu'un, demandez-lui de rester à vos côtés.
   orange: >-
-    Merci, j'ai transmis vos informations à un médecin en priorité. Il vous recontacte
-    rapidement. Si votre état s'aggrave d'ici là, appelez le {urgence}.
-  vert: >-
-    Merci, votre dossier est complet et a été transmis au médecin, qui vous recontactera.
-    Si de nouveaux symptômes apparaissent ou si votre état s'aggrave, appelez le {urgence}.
+    Merci, j'ai transmis vos informations en priorité : un médecin vous rappelle dans les
+    {delai} prochaines minutes. Gardez votre téléphone près de vous. Si votre état s'aggrave
+    d'ici là, appelez le {urgence}.
+  jaune: >-
+    Merci, j'ai transmis vos informations : un médecin vous rappelle dans les {delai}
+    prochaines minutes. Gardez votre téléphone près de vous. Si votre état s'aggrave
+    d'ici là, appelez le {urgence}.
+  bleu: >-
+    Merci, votre dossier est complet et a été transmis : un médecin vous rappelle au créneau
+    prévu. Si de nouveaux symptômes apparaissent ou si votre état s'aggrave, appelez le {urgence}.
   non_classe: >-
     Merci, un membre de l'équipe va examiner votre demande et revenir vers vous.
     Si votre état s'aggrave, appelez le {urgence}.
@@ -99,8 +111,8 @@ options:
     - "Ouvrez la porte d'entrée et allumez la lumière pour que l'ambulance vous trouve vite."
     - "Préparez la liste de vos médicaments et votre carte d'assurance."
   numero_utile: "Appelez aussi ce numéro."
-  rappel_prioritaire_titre: "Rappel prioritaire par un médecin"
-  rappel_prioritaire: "Vos informations ont été transmises en priorité. Un médecin vous rappelle rapidement."
+  rappel_prioritaire_titre: "Rappel par un médecin dans les {delai} min"
+  rappel_prioritaire: "Vos informations ont été transmises en priorité. Gardez votre téléphone près de vous."
   rappel_titre: "Rappel par un médecin"
   rappel: "Vos informations ont été transmises. Un professionnel vous recontacte."
   medecin_traitant_titre: "Votre médecin traitant"
@@ -113,10 +125,11 @@ options:
   localisation_manquante: "Indiquez votre code postal ou votre localité pour voir les services d'urgences les plus proches."
 
 niveaux:
-  rouge: {libelle: "ROUGE", action: "Orienter immédiatement vers le 144 / 112"}
-  orange: {libelle: "ORANGE", action: "Médecin en priorité + consignes de sécurité"}
-  vert: {libelle: "VERT", action: "File d'attente normale + consignes de sécurité"}
-  non_classe: {libelle: "NON CLASSÉ", action: "Revue par un humain"}
+  rouge: {libelle: "ROUGE", action: "144 : ambulance, puis rappel de suivi par un médecin"}
+  orange: {libelle: "ORANGE", action: "Rappeler dans les 15 minutes"}
+  jaune: {libelle: "JAUNE", action: "Rappeler dans les 30 minutes"}
+  bleu: {libelle: "BLEU", action: "Pas d'urgence : rappel au prochain créneau libre"}
+  non_classe: {libelle: "NON CLASSÉ", action: "Échange interrompu ou hors service : revue par un humain"}
 
 fiche:
   titre: "FICHE DE PRÉ-CONSULTATION"
@@ -126,6 +139,7 @@ fiche:
   non_renseigne: "non renseigné"
   nom: "Nom"
   email: "E-mail"
+  telephone: "Téléphone"
   date_naissance: "Date de naissance"
   patient: "Patient"
   ans: "ans"
