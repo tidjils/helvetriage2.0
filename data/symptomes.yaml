@@ -200,7 +200,9 @@ symptomes:
     peut_etre_passe: true   # « plus maintenant » -> orange (voir regles_triage.yaml)
     libelle: {de: "Plötzliche Verwirrtheit", fr: "Confusion soudaine", en: "Sudden confusion"}
     de: [verwirrt, desorientiert, weiss nicht mehr wo, erkennt uns nicht mehr, redet wirr]
-    fr: [confus, desoriente, ne sait plus ou il est, ne sait plus ou elle est, ne reconnait plus,
+    # « confus » seul : faux ami (« je suis confus de vous déranger ») -> tournures précises
+    fr: [est confus, est confuse, devenu confus, devenue confuse, tout confus, toute confuse, tres confus,
+         desoriente, ne sait plus ou il est, ne sait plus ou elle est, ne reconnait plus,
          dit n importe quoi]
     en: [confused, disorientated, disoriented, doesn t know where, does not know where]
 

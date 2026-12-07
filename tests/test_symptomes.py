@@ -60,7 +60,8 @@ def test_nouveaux_signes(detecteur, texte, attendus):
     assert attendus <= detecteur.detecter(texte)
 
 
-@pytest.mark.parametrize("texte", ["hypotension connue", "les douleurs ne disparaissent pas", "pas de fièvre"])
+@pytest.mark.parametrize("texte", ["hypotension connue", "les douleurs ne disparaissent pas", "pas de fièvre",
+                                   "je suis confus de vous déranger"])
 def test_pas_de_faux_positif(detecteur, texte):
     assert detecteur.detecter(texte) == set()
 
@@ -78,3 +79,8 @@ def test_deuxieme_passe(detecteur, texte, attendu):
 
 def test_hernie_pas_une_fracture(detecteur):
     assert "fracture" not in detecteur.detecter("Ich habe einen Leistenbruch")
+
+
+def test_confusion_vraie_toujours_reperee(detecteur):
+    assert "confusion" in detecteur.detecter("mon père est confus depuis ce matin")
+    assert "confusion" in detecteur.detecter("elle est toute confuse et désorientée")
