@@ -14,7 +14,7 @@ Un assistant d'accueil pour la télémédecine en **Suisse**. Il fait le travail
 
 ## Aperçu
 
-*Captures réalisées avec des données entièrement fictives (`scripts/generer_cas_demo.py`).*
+*Captures réalisées avec des données entièrement fictives (`scripts/generer-cas-demo.ts`).*
 
 ### Côté patient (mobile)
 
@@ -149,11 +149,11 @@ Les mots-clés ratent les fautes, le suisse-allemand et les tournures indirectes
 - en cas de panne (réseau, crédits épuisés), l'assistant continue avec les mots-clés ;
 - seul le message en cours est envoyé (jamais le nom, la date de naissance ni l'adresse).
 
-**Activer :** il suffit de définir la clé dans la variable d'environnement `LLM_API_KEY` **avant** de lancer le serveur (`llm.fournisseur: auto` dans `config/settings.yaml`, modèle `claude-haiku-5-5`). Au démarrage, le serveur affiche « 🤖 LLM actif » ; sans clé, il fonctionne avec les mots-clés seuls. `factice` désactive le LLM même avec une clé.
+**Activer :** il suffit de définir la variable d'environnement `LLM_API_KEY` (sur Netlify : *Project configuration → Environment variables*, puis redéployer ; `llm.fournisseur: auto` dans `config/settings.yaml`, modèle `claude-haiku-5-5`). `GET /api/sante` indique `"llm": true` quand il est actif ; sans clé, l'assistant fonctionne avec les mots-clés seuls. `factice` désactive le LLM même avec une clé.
 
 ```bash
 export LLM_API_KEY=sk-ant-...            # PowerShell : $env:LLM_API_KEY="sk-ant-..."
-python scripts/evaluer_llm.py            # compare mots-clés seuls / mots-clés + Claude
+npx tsx scripts/evaluer-llm.ts           # compare mots-clés seuls / mots-clés + Claude
 ```
 
 ⚠️ Données fictives uniquement : avec de vrais patients, un contrat de traitement des données (LPD) est nécessaire avant tout envoi à une API externe.
@@ -166,12 +166,16 @@ React (web/)                         Téléphone (à venir)
  └─ tableau de bord médecin (#/arzt)        │
           │  HTTP /api                       │
           ▼                                  ▼
-API FastAPI (src/assistant/api.py) ──► Service des conversations
+API TypeScript (Netlify Function, netlify/functions/api.mts) ──► Service des conversations
                                             │
            Cœur : recueil guidé + moteur de triage + orientation + fiche
                                             │
                      (LLM en option : compréhension et reformulation)
+                                            │
+                          Netlify Blobs (patients, conversations, notes, comptes)
 ```
+
+Tout le projet est en **TypeScript** : le site (React, `web/`) et l'API (`server/`, servie par une fonction Netlify). Une fonction Netlify ne garde rien en mémoire entre deux requêtes : après chaque message, l'**état complet de la conversation** est enregistré, puis rechargé au message suivant.
 
 Ordre des questions : sécurité → **motif** (les signes d'alerte sont repérés dès la 2e question) → en Suisse ? → **adresse** → assuré en Suisse ? → nom, prénom, date de naissance → sexe, e-mail → détails des symptômes, constantes, antécédents.
 
@@ -189,7 +193,7 @@ Ordre des questions : sécurité → **motif** (les signes d'alerte sont repér�
 
 Les pages de l'équipe sont protégées par un mot de passe : **Fälle** (cas), **Agenda** (rappels des 7 prochains jours), **Statistik**, et **Benutzer** (comptes, administrateur seulement).
 
-- **Premier démarrage** : le serveur crée le compte `admin` et affiche son mot de passe **une seule fois** dans la fenêtre du serveur. Mot de passe perdu : `python scripts/reinitialiser_admin.py`.
+- **Premier démarrage** : à la première connexion, l'API crée le compte `admin` avec le mot de passe de la variable d'environnement `ADMIN_MOT_DE_PASSE` (à définir sur Netlify, 8 caractères minimum). Sans cette variable, un mot de passe est tiré au hasard et écrit **une seule fois** dans le journal de la fonction (*Logs → Functions → api*). Mot de passe perdu : `npx tsx scripts/reinitialiser-admin.ts`.
 - **Rôles** : `operateur` (accueil), `medecin`, `admin` (gère aussi les comptes).
 - **Mots de passe** : jamais stockés en clair (hachage PBKDF2 salé) ; connexion valable 12 h ; blocage de 5 minutes après 5 erreurs.
 - **Dossier patient** : un même patient (nom + prénom + date de naissance) est retrouvé d'un appel à l'autre ; l'équipe voit ses demandes précédentes, ajoute des **notes** et change le **statut** (nouveau, à rappeler, en cours, traité).
@@ -197,106 +201,89 @@ Les pages de l'équipe sont protégées par un mot de passe : **Fälle** (cas), 
 
 ## Base de données
 
-Tout est enregistré dans **`data/patients.db`** (SQLite, un seul fichier, inclus dans Python) après **chaque message** : rien n'est perdu au redémarrage. Tables : `patients`, `conversations`, `notes`, `utilisateurs`, `jetons`.
+Tout est enregistré dans **Netlify Blobs** (magasin `helvetriage`, cohérence forte) après **chaque message** : rien n'est perdu entre deux requêtes. Une valeur JSON par enregistrement : `conversations/…`, `patients/…`, `notes/…`, `utilisateurs/…`, `jetons/…`, `agenda/…` (créneaux réservés). Compteurs et réservations utilisent des écritures conditionnelles : deux requêtes simultanées ne s'écrasent pas. Le code d'accès est isolé dans `server/magasin.ts` (une version en mémoire sert aux tests).
 
-⚠️ Ce fichier contient des données de santé : il est exclu de Git (`.gitignore`), ne jamais l'envoyer ni le publier. Pour de vrais patients : PostgreSQL hébergé en Suisse, chiffré et sauvegardé (le SQL de `src/assistant/stockage.py` s'adapte facilement).
+⚠️ Données de santé : ce démonstrateur est fait pour des **données fictives**. Pour de vrais patients : base hébergée en Suisse, chiffrée et sauvegardée, avec journal des accès (LPD) — il suffit d'écrire une autre implémentation de `Magasin`.
 
 Le recueil fonctionne **sans LLM** (mode guidé : une question, une réponse interprétée). Le LLM viendra améliorer la compréhension des réponses libres, sans jamais décider du niveau d'urgence.
 
 
 ### Données de démonstration (fictives)
 
-Deux étapes : Python **génère** des cas variés dans un fichier YAML, puis les **joue** dans le vrai assistant (questions, triage, agenda), comme des patients dans le chat.
+Deux étapes : un script **génère** des cas variés dans un fichier YAML, puis les **joue** dans le vrai assistant (questions, triage, agenda), comme des patients dans le chat. Les cas sont écrits dans la base du site Netlify relié (`netlify login` puis `netlify link`).
 
 ```bash
-python scripts/generer_cas_demo.py 50 --graine 42   # -> data/demo/cas_demo.yaml (modifiable à la main)
-python scripts/remplir_demo.py                      # joue le fichier -> data/patients.db
-python scripts/remplir_demo.py --vider              # efface tous les cas (garde les comptes)
+npm run demo:generer -- 50 --graine 42   # -> data/demo/cas_demo.yaml (modifiable à la main)
+npm run demo:remplir                     # joue le fichier dans la base Netlify
+npm run demo:remplir -- --vider          # efface tous les cas (garde les comptes)
 ```
 
-Arrêter le serveur avant, le relancer après. Scénarios : cas simples (bleu), jaune (vertige), orange (bébé fiévreux, enfant somnolent, intoxication, douleur 9/10…), rouge (douleur thoracique, AVC, vertige sans pouvoir marcher, anaphylaxie…), touristes en Valais (acceptés), touristes ailleurs (numéros seulement), personnes à l'étranger (112), en DE / FR / EN.
+Scénarios : cas simples (bleu), jaune (vertige), orange (bébé fiévreux, enfant somnolent, intoxication, douleur 9/10…), rouge (douleur thoracique, AVC, vertige sans pouvoir marcher, anaphylaxie…), touristes en Valais (acceptés), touristes ailleurs (numéros seulement), personnes à l'étranger (112), en DE / FR / EN.
 ## Structure du projet
 
 ```
 helvetriage2.0/
+├── package.json                 # un seul projet Node (site + API + scripts)
+├── netlify.toml                 # build, dossier publié, fonctions
 ├── config/
-│   ├── settings.yaml            # langue (de), LLM, orientation
+│   ├── settings.yaml            # langue (de), LLM, orientation, agenda
 │   └── numeros_urgence.yaml     # 144, 112 et médecins de garde par canton
 ├── data/
-│   ├── de/                      # allemand (langue par défaut)
-│   │   ├── script_recueil.yaml  # les questions, dans l'ordre, avec conditions
-│   │   └── textes.yaml          # messages, orientation, libellés de la fiche
-│   ├── fr/                      # français
-│   ├── en/                      # anglais (mêmes clés, testé automatiquement)
+│   ├── de/ fr/ en/              # script_recueil.yaml (questions) et textes.yaml, par langue
 │   ├── symptomes.yaml           # lexique des signes d'alerte (de + fr + en)
-│   ├── localites_principales.yaml   # grandes villes (repli)
 │   ├── regles_triage.yaml       # symptômes × valeurs → niveau, avec sources
+│   ├── localites_principales.yaml   # grandes villes (repli)
 │   └── annuaire_etablissements.csv  # généré par scripts/, puis vérifié
-├── scripts/
-│   ├── construire_annuaire.py   # hôpitaux et cliniques de Suisse (OpenStreetMap)
-│   ├── construire_localites.py  # codes postaux de Suisse (swisstopo)
-│   └── reinitialiser_admin.py   # nouveau mot de passe pour « admin »
-├── src/assistant/
-│   ├── api.py                   # API FastAPI (routes patient publiques, routes équipe protégées)
-│   ├── service.py               # logique : conversations, fiches, agenda, statistiques, export
-│   ├── stockage.py              # base de données SQLite (patients, conversations, notes…)
-│   ├── auth.py                  # comptes, mots de passe, rôles, jetons
+├── netlify/functions/api.mts    # la fonction Netlify : toute l'API /api/*
+├── server/                      # l'API en TypeScript
+│   ├── routes.ts                # routes patient publiques, routes équipe protégées
+│   ├── service.ts               # logique : conversations, fiches, agenda, statistiques, export
+│   ├── stockage.ts              # patients, conversations, notes, réservations
+│   ├── magasin.ts               # accès aux données (Netlify Blobs ou mémoire)
+│   ├── auth.ts                  # comptes, mots de passe, rôles, jetons
+│   ├── donnees.ts               # les YAML, compilés en JSON au build (npm run donnees)
 │   ├── core/
-│   │   ├── conversation.py      # recueil guidé, interprétation des réponses
-│   │   ├── symptomes.py         # détection des symptômes (mots-clés, négations)
-│   │   ├── triage.py            # moteur de règles
-│   │   ├── orientation.py       # numéros + urgences les plus proches
-│   │   ├── fiche_medecin.py     # fiche pour le médecin
-│   │   ├── dossier.py           # dossier patient
-│   │   └── langue.py            # contenus multilingues
-│   ├── llm/                     # interface LLM (à brancher)
-│   └── canaux/telephone.py      # canal vocal (à venir)
+│   │   ├── conversation.ts      # recueil guidé, interprétation des réponses
+│   │   ├── symptomes.ts         # détection des symptômes (mots-clés, négations)
+│   │   ├── triage.ts            # moteur de règles
+│   │   ├── orientation.ts       # numéros + urgences les plus proches
+│   │   ├── agenda.ts            # créneaux de rappel (fuseau Europe/Zurich)
+│   │   ├── fiche-medecin.ts     # fiche pour le médecin
+│   │   └── dossier.ts, dates.ts, localisation.ts, assurance.ts
+│   └── llm/                     # interface LLM + connecteur Claude
+├── scripts/                     # données de démo, annuaire, localités, évaluation LLM, admin
 ├── web/                         # interface React + TypeScript (Vite)
-│   └── src/
-│       ├── App.tsx              # navigation, connexion, langue, bouton 144 fixe
-│       ├── api.ts               # appels à l'API
-│       ├── i18n.ts / session.ts # textes DE/FR/EN, session de l'équipe
-│       └── components/          # PatientChat, Connexion, ArztDashboard, FicheDetail,
-│                                # AgendaEquipe, Statistiques, Administration
-└── tests/                       # triage, orientation, conversation, service
+│   └── src/                     # App, api.ts, i18n, composants (chat, tableau de bord…)
+└── tests/                       # Vitest : service, API, connexion
 ```
 
 ## Lancer le projet
 
-**1. L'API (Python 3.10+)**
+**En ligne** : chaque push sur `main` est déployé automatiquement par Netlify (build : `npm run build`, dossier publié : `web/dist`, API : `netlify/functions/`). Variables d'environnement à définir sur Netlify : `ADMIN_MOT_DE_PASSE` (conseillé) et `LLM_API_KEY` (facultatif).
+
+**En local (Node.js 22+)** :
 
 ```bash
-pip install -r requirements.txt
-uvicorn assistant.api:app --reload --app-dir src
-```
-
-Documentation interactive de l'API : http://localhost:8000/docs
-
-**2. L'interface (Node.js 18+)**, dans un second terminal :
-
-```bash
-cd web
 npm install
-npm run dev
+npm run dev        # netlify dev : site + API ensemble, sur http://localhost:8888
 ```
 
-Puis ouvrir http://localhost:5173 (chat patient) et http://localhost:5173/#/arzt (espace de l'équipe : se connecter avec `admin` et le mot de passe affiché au premier démarrage du serveur).
+Puis ouvrir http://localhost:8888 (chat patient) et http://localhost:8888/#/arzt (espace de l'équipe : `admin`).
 
-**3. Les données de localisation (une fois, avec internet)**
-
-Pour que l'assistant affiche les Notfallstationen les plus proches avec leur téléphone :
+**Données de localisation (une fois, avec internet)** — pour afficher les Notfallstationen les plus proches :
 
 ```bash
-python scripts/construire_localites.py   # codes postaux -> localité, canton, position (swisstopo)
-python scripts/construire_annuaire.py    # hôpitaux et cliniques de Suisse (OpenStreetMap)
+npx tsx scripts/construire-localites.ts   # codes postaux -> localité, canton, position (swisstopo)
+npx tsx scripts/construire-annuaire.ts    # hôpitaux et cliniques de Suisse (OpenStreetMap)
 ```
 
 Sans ces fichiers, l'assistant reconnaît seulement les grandes villes et ne peut pas lister les hôpitaux. L'annuaire généré est à **vérifier** avant toute utilisation réelle.
 
-**Tests**
+**Tests et vérification des types**
 
 ```bash
-pytest
+npm test
+npm run typecheck
 ```
 
 ## Feuille de route
@@ -309,12 +296,12 @@ pytest
       s'affiche dans la langue choisie par le médecin (réponses du patient telles quelles,
       badge de la langue du patient sur chaque cas)
 - [x] Orientation : 144 / 112, numéros complémentaires (143, 145), médecins de garde (VD, NE, VS, ZH)
-- [x] API FastAPI et interface React : chat patient + tableau de bord médecin
+- [x] API et interface React, tout en TypeScript, déployés sur Netlify : chat patient + tableau de bord médecin
 - [x] Script de construction de l'annuaire des hôpitaux et cliniques suisses
 - [x] Solutions multiples sous forme de cartes (appel, itinéraire), localisation par code postal ou ville (avec relance)
 - [x] Choix d'un créneau de rappel et saisie vérifiée de la carte d'assurance
 - [x] Identité : nom, prénom, date de naissance (âge calculé automatiquement), e-mail vérifié
-- [x] Base de données (SQLite), dossier patient avec historique, notes et statuts
+- [x] Base de données (Netlify Blobs), dossier patient avec historique, notes et statuts
 - [x] Connexion de l'équipe avec rôles, agenda d'équipe, statistiques, export PDF / CSV
 - [x] Accès réservé (résidents assurés, touristes en Valais) ; 112 depuis l'étranger ; adresse pour tous
 - [ ] Production : PostgreSQL hébergé en Suisse, chiffré, sauvegardes, journal des accès (LPD)

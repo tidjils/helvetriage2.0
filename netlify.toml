@@ -1,0 +1,17 @@
+# Déploiement Netlify : site React (web/) + API TypeScript (netlify/functions/api.mts).
+[build]
+  command = "npm run build"
+  publish = "web/dist"
+
+[build.environment]
+  NODE_VERSION = "22"
+
+[functions]
+  directory = "netlify/functions"
+  node_bundler = "esbuild"
+
+# En local : « npm run dev » (= netlify dev) lance le site et l'API ensemble.
+[dev]
+  command = "npx vite web"
+  targetPort = 5173
+  framework = "#custom"

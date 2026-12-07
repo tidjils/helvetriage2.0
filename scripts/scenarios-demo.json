@@ -1,0 +1,428 @@
+{
+ "NOMS": [
+  "Muster",
+  "Meier",
+  "Keller",
+  "Brunner",
+  "Baumann",
+  "Frei",
+  "Huber",
+  "Gerber",
+  "Moser",
+  "Widmer",
+  "Favre",
+  "Rochat",
+  "Girard",
+  "Perret",
+  "Bonvin",
+  "Rey",
+  "Fournier",
+  "Smith",
+  "Taylor",
+  "Rossi",
+  "Bianchi",
+  "Schmid",
+  "Graf",
+  "Lehmann",
+  "Steiner",
+  "Zimmermann",
+  "Bühler",
+  "Roth",
+  "Studer",
+  "Pittet"
+ ],
+ "PRENOMS_F": [
+  "Anna",
+  "Lea",
+  "Laura",
+  "Sarah",
+  "Nina",
+  "Julie",
+  "Camille",
+  "Emma",
+  "Chloé",
+  "Mia",
+  "Sofia",
+  "Elena",
+  "Claire",
+  "Sophie",
+  "Lina"
+ ],
+ "PRENOMS_M": [
+  "Lukas",
+  "Noah",
+  "David",
+  "Marco",
+  "Thomas",
+  "Luca",
+  "Julien",
+  "Nicolas",
+  "Hugo",
+  "Leon",
+  "Daniel",
+  "Simon",
+  "Pierre",
+  "James",
+  "Elias"
+ ],
+ "ADRESSES": {
+  "BE": [
+   "Bundesgasse 12, 3011 Bern",
+   "Marktgasse 4, 3800 Interlaken",
+   "Bahnhofstrasse 8, Biel"
+  ],
+  "ZH": [
+   "Seestrasse 21, 8002 Zürich",
+   "Stadthausstrasse 3, Winterthur"
+  ],
+  "VD": [
+   "Rue du Lac 4, 1003 Lausanne",
+   "Grand-Rue 18, Montreux"
+  ],
+  "GE": [
+   "Rue de Berne 5, 1201 Genève"
+  ],
+  "BS": [
+   "Freie Strasse 7, Basel"
+  ],
+  "LU": [
+   "Pilatusstrasse 9, Luzern"
+  ],
+  "VS": [
+   "Avenue de la Gare 10, 1950 Sion",
+   "Bahnhofstrasse 2, Zermatt",
+   "Rue du Bourg 6, Martigny",
+   "Kantonsstrasse 15, Brig",
+   "Route de Crans 3, Crans-Montana"
+  ]
+ },
+ "MOTS": {
+  "de": {
+   "oui": "ja",
+   "non": "nein",
+   "aucun": "keine",
+   "femme": "Frau",
+   "homme": "Mann",
+   "fille": "Mädchen",
+   "garcon": "Junge",
+   "debut": [
+    "seit gestern",
+    "seit 3 Tagen",
+    "seit heute Morgen",
+    "seit einer Woche"
+   ],
+   "evolution": [
+    "gleich",
+    "schlimmer",
+    "besser"
+   ],
+   "pas_carte": "nicht dabei",
+   "appareils_tension": "Ja, ein Blutdruckmessgerät",
+   "appareils_temp": "ein Fieberthermometer"
+  },
+  "fr": {
+   "oui": "oui",
+   "non": "non",
+   "aucun": "aucun",
+   "femme": "Femme",
+   "homme": "Homme",
+   "fille": "Fille",
+   "garcon": "Garçon",
+   "debut": [
+    "depuis hier",
+    "depuis 3 jours",
+    "depuis ce matin",
+    "depuis une semaine"
+   ],
+   "evolution": [
+    "pareil",
+    "pire",
+    "mieux"
+   ],
+   "pas_carte": "je ne l'ai pas sur moi",
+   "appareils_tension": "oui, un tensiomètre",
+   "appareils_temp": "un thermomètre"
+  },
+  "en": {
+   "oui": "yes",
+   "non": "no",
+   "aucun": "none",
+   "femme": "Woman",
+   "homme": "Man",
+   "fille": "Girl",
+   "garcon": "Boy",
+   "debut": [
+    "since yesterday",
+    "for 3 days",
+    "since this morning",
+    "for a week"
+   ],
+   "evolution": [
+    "the same",
+    "worse",
+    "better"
+   ],
+   "pas_carte": "not with me",
+   "appareils_tension": "yes, a blood pressure monitor",
+   "appareils_temp": "a thermometer"
+  }
+ },
+ "SCENARIOS": [
+  {
+   "nom": "mal_de_gorge",
+   "poids": 6,
+   "motif": {
+    "de": "Halsweh und Schluckbeschwerden",
+    "fr": "Mal de gorge",
+    "en": "Sore throat"
+   }
+  },
+  {
+   "nom": "dos",
+   "poids": 5,
+   "motif": {
+    "de": "Rückenschmerzen nach dem Heben",
+    "fr": "Mal de dos",
+    "en": "Back pain"
+   },
+   "intensite": 5
+  },
+  {
+   "nom": "toux",
+   "poids": 4,
+   "motif": {
+    "de": "Husten und Schnupfen",
+    "fr": "Toux et nez qui coule",
+    "en": "Cough and runny nose"
+   }
+  },
+  {
+   "nom": "oreille",
+   "poids": 3,
+   "motif": {
+    "de": "Ohrenschmerzen links",
+    "fr": "Mal à l'oreille",
+    "en": "Earache"
+   }
+  },
+  {
+   "nom": "eruption",
+   "poids": 3,
+   "motif": {
+    "de": "Hautausschlag am Arm",
+    "fr": "Plaques rouges sur le bras",
+    "en": "Rash on my arm"
+   }
+  },
+  {
+   "nom": "genou_ski",
+   "poids": 3,
+   "motif": {
+    "de": "Knie beim Skifahren verdreht",
+    "fr": "Entorse du genou au ski",
+    "en": "Twisted my knee skiing"
+   },
+   "intensite": 6
+  },
+  {
+   "nom": "mal_de_tete_leger",
+   "poids": 2,
+   "motif": {
+    "de": "Leichte Kopfschmerzen",
+    "fr": "Léger mal de tête",
+    "en": "Mild headache"
+   }
+  },
+  {
+   "nom": "fievre",
+   "poids": 2,
+   "motif": {
+    "de": "Fieber seit gestern",
+    "fr": "Fièvre depuis hier",
+    "en": "Fever since yesterday"
+   },
+   "appareils": "temp",
+   "temperature": "38.6"
+  },
+  {
+   "nom": "urinaire",
+   "poids": 2,
+   "motif": {
+    "de": "Brennen beim Wasserlösen",
+    "fr": "Brûlures en urinant",
+    "en": "Burning when urinating"
+   },
+   "sexe": "femme"
+  },
+  {
+   "nom": "vertige_marche",
+   "poids": 2,
+   "motif": {
+    "de": "Mir ist seit gestern schwindlig",
+    "fr": "J'ai des vertiges depuis hier",
+    "en": "I have been dizzy since yesterday"
+   }
+  },
+  {
+   "nom": "bebe_fievre",
+   "poids": 1,
+   "motif": {
+    "de": "Unser Baby hat Fieber",
+    "fr": "Notre bébé a de la fièvre",
+    "en": "Our baby has a fever"
+   },
+   "bebe": true,
+   "appareils": "temp",
+   "temperature": "38.4"
+  },
+  {
+   "nom": "enfant_somnolent",
+   "poids": 2,
+   "motif": {
+    "de": "Mein Sohn ist sehr schläfrig und trinkt nichts",
+    "fr": "Mon fils est très somnolent et ne boit plus",
+    "en": "My son is very drowsy and not drinking"
+   },
+   "enfant": true,
+   "sexe": "homme"
+  },
+  {
+   "nom": "ventre_intense",
+   "poids": 2,
+   "motif": {
+    "de": "Starke Bauchschmerzen",
+    "fr": "Très forte douleur au ventre",
+    "en": "Severe stomach pain"
+   },
+   "intensite": 9
+  },
+  {
+   "nom": "intoxication_enfant",
+   "poids": 1,
+   "motif": {
+    "de": "Meine Tochter hat Putzmittel getrunken",
+    "fr": "Ma fille a avalé un produit ménager",
+    "en": "My daughter drank bleach"
+   },
+   "enfant": true,
+   "sexe": "femme"
+  },
+  {
+   "nom": "nuque_raide",
+   "poids": 1,
+   "motif": {
+    "de": "Kopfschmerzen und steifer Nacken",
+    "fr": "Mal de tête et nuque raide",
+    "en": "Headache and stiff neck"
+   }
+  },
+  {
+   "nom": "tension_basse_pouls_rapide",
+   "poids": 1,
+   "motif": {
+    "de": "Schwindel und schwach",
+    "fr": "Vertiges et faiblesse",
+    "en": "Dizzy and weak"
+   },
+   "appareils": "tension",
+   "pas": "95",
+   "fc": "118"
+  },
+  {
+   "nom": "vertige_sans_marche",
+   "poids": 1,
+   "motif": {
+    "de": "Plötzlich starker Schwindel",
+    "fr": "Vertige d'un coup, tout tourne",
+    "en": "Sudden dizziness, the room is spinning"
+   },
+   "deplacement": "non"
+  },
+  {
+   "nom": "douleur_thoracique",
+   "poids": 2,
+   "motif": {
+    "de": "Starke Brustschmerzen, strahlt in den linken Arm",
+    "fr": "Douleur dans la poitrine qui irradie dans le bras",
+    "en": "Chest pain spreading to my left arm"
+   }
+  },
+  {
+   "nom": "avc",
+   "poids": 1,
+   "motif": {
+    "de": "Mein Vater spricht plötzlich undeutlich, Mundwinkel hängt",
+    "fr": "Mon père parle bizarrement, la bouche de travers",
+    "en": "My father suddenly has slurred speech, face drooping"
+   }
+  },
+  {
+   "nom": "douleur_passee",
+   "poids": 2,
+   "motif": {
+    "de": "Ich hatte gestern Brustschmerzen",
+    "fr": "J'ai eu mal à la poitrine hier",
+    "en": "I had chest pain yesterday"
+   },
+   "passe": true
+  },
+  {
+   "nom": "anaphylaxie",
+   "poids": 1,
+   "motif": {
+    "de": "Nach Wespenstich ist die Zunge geschwollen",
+    "fr": "Après une piqûre, la langue gonflée",
+    "en": "After a wasp sting my tongue is swollen"
+   }
+  },
+  {
+   "nom": "ne_respire_pas",
+   "poids": 1,
+   "securite": "non"
+  },
+  {
+   "nom": "etranger",
+   "poids": 2,
+   "motif": {
+    "de": "Halsweh",
+    "fr": "Mal de gorge",
+    "en": "Sore throat"
+   },
+   "etranger": true
+  },
+  {
+   "nom": "touriste_valais",
+   "poids": 3,
+   "motif": {
+    "de": "Knöchel verstaucht beim Wandern",
+    "fr": "Cheville tordue en randonnée",
+    "en": "Sprained ankle while hiking"
+   },
+   "touriste": "VS"
+  },
+  {
+   "nom": "touriste_zurich",
+   "poids": 2,
+   "motif": {
+    "de": "Magen-Darm-Grippe",
+    "fr": "Gastro",
+    "en": "Stomach bug"
+   },
+   "touriste": "ZH"
+  }
+ ],
+ "STATUTS": [
+  "nouveau",
+  "a_rappeler",
+  "en_cours",
+  "traite"
+ ],
+ "NOTES": [
+  "Patient/in zurückgerufen, Zustand stabil.",
+  "Rezept an Apotheke geschickt.",
+  "Termin in der Praxis vereinbart.",
+  "Keine Antwort, erneut versuchen.",
+  "Rappel effectué, conseils donnés par le médecin.",
+  "Called back, appointment booked."
+ ]
+}
