@@ -15,6 +15,7 @@ Clé : variable d'environnement LLM_API_KEY (jamais dans le code ni sur GitHub).
 import json
 import os
 import re
+import urllib.error
 import urllib.request
 from collections.abc import Callable
 
@@ -79,7 +80,7 @@ class ClientClaude(ClientLLM):
 
     def analyser(self, message: str, symptomes_connus: dict[str, str], langue: str) -> Analyse:
         liste = "\n".join(f"- {ident} : {libelle}" for ident, libelle in sorted(symptomes_connus.items()))
-        donnees = self._demander(CONSIGNES.format(liste=liste), message, max_tokens=400)
+        donnees = self._demander(CONSIGNES.format(liste=liste), message, max_tokens=2000)
         if not isinstance(donnees, dict) or not isinstance(donnees.get("symptomes"), dict):
             return Analyse()
         # Seuls les identifiants connus et les statuts prévus sont gardés : le LLM ne peut rien inventer
@@ -88,7 +89,7 @@ class ClientClaude(ClientLLM):
 
     def symptome_actuel(self, reponse: str, symptomes: list[str], langue: str) -> str | None:
         donnees = self._demander(CONSIGNES_ACTUEL.format(signes=", ".join(symptomes)), reponse,
-                                 max_tokens=50)
+                                 max_tokens=1000)
         valeur = donnees.get("reponse") if isinstance(donnees, dict) else None
         return valeur if valeur in ("present", "passe") else None
 
@@ -98,7 +99,7 @@ class ClientClaude(ClientLLM):
         corps = {
             "model": self.modele,
             "max_tokens": max_tokens,
-            "temperature": 0,
+            # pas de « temperature » : Haiku 5.5 réfléchit (mode adaptatif), ce qui l'interdit (erreur 400)
             # consignes identiques d'un appel à l'autre : mises en cache (moins cher, plus rapide)
             "system": [{"type": "text", "text": consignes, "cache_control": {"type": "ephemeral"}}],
             "messages": [{"role": "user", "content": message}],
@@ -109,7 +110,14 @@ class ClientClaude(ClientLLM):
             trouve = re.search(r"\{.*\}", texte, re.S)          # tolère un texte autour du JSON
             self.derniere_erreur = None
             return json.loads(trouve.group(0)) if trouve else None
-        except Exception as erreur:                           # réseau, crédits, JSON invalide…
+        except urllib.error.HTTPError as erreur:              # l'API explique la raison dans le corps
+            try:
+                detail = json.loads(erreur.read().decode("utf-8")).get("error", {}).get("message", "")
+            except Exception:
+                detail = ""
+            self.derniere_erreur = f"HTTP {erreur.code} : {detail or erreur.reason}"
+            return None
+        except Exception as erreur:                           # réseau, JSON invalide…
             self.derniere_erreur = f"{type(erreur).__name__}: {erreur}"
             return None
 

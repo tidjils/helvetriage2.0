@@ -36,7 +36,8 @@ def test_analyse_garde_seulement_les_signes_et_statuts_connus():
     assert analyse.symptomes == {"douleur_thoracique": "passe", "fievre": "nie"}
     assert analyse.trouves() == {"douleur_thoracique"}                  # « nié » ignoré
     corps = envoyes[0]
-    assert corps["model"] == "claude-haiku-5-5" and corps["temperature"] == 0
+    assert corps["model"] == "claude-haiku-5-5"
+    assert "temperature" not in corps                     # interdit quand le modèle réfléchit (400)
     # seul le message en cours part vers l'API (pas de nom, d'adresse, de date de naissance)
     assert corps["messages"] == [{"role": "user", "content": "j'avais mal à la poitrine hier, pas de fièvre"}]
 
@@ -152,3 +153,15 @@ def test_service_claude_sans_cle_mode_mots_cles(monkeypatch, tmp_path):
     service = ServiceConversations(base=":memory:")
     service.config["llm"] = {"fournisseur": "claude", "modele": "claude-haiku-5-5"}
     assert service._llm_par_defaut() is None
+
+
+def test_erreur_http_affiche_la_raison_donnee_par_l_api():
+    import io
+    import urllib.error
+
+    def envoyer(corps):
+        corps_erreur = io.BytesIO(b'{"type":"error","error":{"type":"invalid_request_error","message":"model: not found"}}')
+        raise urllib.error.HTTPError("https://api.anthropic.com/v1/messages", 400, "Bad Request", {}, corps_erreur)
+    client = ClientClaude("m", envoyer=envoyer)
+    assert client.analyser("mal à la poitrine", CONNUS, "fr").trouves() == set()
+    assert client.derniere_erreur == "HTTP 400 : model: not found"
