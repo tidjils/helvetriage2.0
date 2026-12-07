@@ -126,6 +126,26 @@ En rouge, les Notfallstationen ne sont pas proposées par défaut : la consigne 
 
 En orange et en jaune, le patient est prévenu **immédiatement** du délai de rappel (ainsi que des numéros utiles comme le 145), puis le recueil continue pour le médecin. En rouge, l'échange s'arrête et seul le 144 est donné.
 
+## Compréhension par LLM (Claude, facultatif)
+
+Les mots-clés ratent les fautes, le suisse-allemand et les tournures indirectes. Sur le jeu d'évaluation (`data/evaluation/phrases.yaml`, 35 phrases fictives), **ils manquent 20 signes d'alerte sur 32**. Le LLM comble ce trou, avec des garde-fous :
+
+- il choisit uniquement dans la liste fermée des signes de `data/symptomes.yaml`, avec leur temps (présent / passé / nié) ;
+- il **ajoute** des signes, il n'en retire jamais : les mots-clés restent actifs ;
+- « passé » ne fait pas baisser le niveau à lui seul : la question « est-ce en ce moment ? » reste posée, le LLM aide seulement à comprendre la réponse ; dans le doute, 144 ;
+- les **règles** décident du niveau, jamais le LLM ;
+- en cas de panne (réseau, crédits épuisés), l'assistant continue avec les mots-clés ;
+- seul le message en cours est envoyé (jamais le nom, la date de naissance ni l'adresse).
+
+**Activer :** dans `config/settings.yaml`, `llm.fournisseur: claude` (modèle par défaut : `claude-haiku-5-5`), puis définir la clé dans la variable d'environnement `LLM_API_KEY` avant de lancer le serveur.
+
+```bash
+export LLM_API_KEY=sk-ant-...            # PowerShell : $env:LLM_API_KEY="sk-ant-..."
+python scripts/evaluer_llm.py            # compare mots-clés seuls / mots-clés + Claude
+```
+
+⚠️ Données fictives uniquement : avec de vrais patients, un contrat de traitement des données (LPD) est nécessaire avant tout envoi à une API externe.
+
 ## Architecture
 
 ```

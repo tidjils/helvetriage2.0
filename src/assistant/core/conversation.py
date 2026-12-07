@@ -145,6 +145,9 @@ class Conversation:
             trouves = self.detecteur.detecter(message_patient)
             if question["champ"] in SANS_DETECTION:      # antécédents… : seulement le contexte
                 trouves &= self.detecteur.contexte
+            # LLM : comprend fautes, dialecte et tournures ; il AJOUTE des signes, n'en retire jamais
+            if question["type"] == "texte" and question["champ"] not in SANS_DETECTION:
+                trouves |= self._analyse_llm(message_patient)
             # un signe déjà confirmé « passé » reste passé s'il est mentionné à nouveau
             trouves = {f"{s}_passe" if s in self._passes else s for s in trouves}
             self.dossier.symptomes |= trouves
@@ -173,6 +176,17 @@ class Conversation:
         question = self._question_courante()
         return self._dire(f"{alerte}\n\n{question}" if alerte else question)
 
+    # -- LLM (facultatif) -------------------------------------------------------------
+    def _symptomes_connus(self) -> dict[str, str]:
+        return {ident: traduire(libelle, self.langue) for ident, libelle in self._libelles().items()
+                if not ident.endswith("_passe")}
+
+    def _analyse_llm(self, message: str) -> set[str]:
+        try:
+            return self.llm.analyser(message, self._symptomes_connus(), self.langue).trouves()
+        except Exception:
+            return set()                              # panne du LLM : les mots-clés suffisent
+
     # -- « Est-ce en ce moment ? » : éviter d'envoyer au 144 pour un signe passé ----------
     def _signes_a_confirmer(self) -> set[str]:
         """Signes à vérifier si, sans eux (rendus « passés »), le cas ne serait plus rouge."""
@@ -197,7 +211,14 @@ class Conversation:
         """Non -> signe « passé » (orange, la consultation continue). Oui ou pas clair -> 144."""
         mots = set(re.findall(r"\w+", texte.lower()))
         indices_passe = set(self.textes["non"]) | set(self.textes["actuel"].get("passe", []))
-        passe = bool(mots & indices_passe) and not mots & set(self.textes["oui"])
+        oui = bool(mots & set(self.textes["oui"]))
+        passe = bool(mots & indices_passe) and not oui
+        if not passe and not oui:                     # pas clair pour les mots-clés : le LLM aide
+            try:
+                libelles = [traduire(self._libelles().get(s, s), self.langue) for s in self._a_confirmer]
+                passe = self.llm.symptome_actuel(texte, libelles, self.langue) == "passe"
+            except Exception:
+                passe = False                         # dans le doute : 144
         self.phase = "recueil"
         signes, self._a_confirmer = self._a_confirmer, set()
         if not passe:

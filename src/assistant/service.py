@@ -60,7 +60,7 @@ class ServiceConversations:
         self.localisateur = Localisateur(racine / self.config["fichiers"]["localites"],
                                          racine / self.config["fichiers"]["localites_repli"])
         self.agenda = Agenda(self.config["agenda"]) if self.config.get("agenda") else None
-        self.llm = llm
+        self.llm = llm if llm is not None else self._llm_par_defaut()
         self.source = source if source is not None else self._source_par_defaut()
         self.sessions: dict[str, Session] = {}
 
@@ -72,6 +72,17 @@ class ServiceConversations:
         if self.agenda:     # les créneaux déjà réservés restent pris après un redémarrage
             for rdv in self.base.rendez_vous_reserves():
                 self.agenda.reserves.add(datetime.fromisoformat(rdv))
+
+    def _llm_par_defaut(self) -> ClientLLM | None:
+        """config/settings.yaml -> llm.fournisseur. Sans clé API : mode mots-clés, sans erreur."""
+        config = self.config.get("llm", {})
+        if config.get("fournisseur") != "claude":
+            return None
+        if not os.environ.get("LLM_API_KEY"):
+            print("⚠️  LLM « claude » configuré mais LLM_API_KEY absente : mode mots-clés seulement.")
+            return None
+        from assistant.llm.claude import ClientClaude
+        return ClientClaude(config.get("modele") or "claude-haiku-5-5")
 
     def _source_par_defaut(self) -> SourceEtablissements | None:
         annuaire = self.racine / self.config["orientation"]["annuaire"]
