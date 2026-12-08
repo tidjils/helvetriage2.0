@@ -59,10 +59,11 @@ export class MagasinBlobs implements Magasin {
   /** Sans options : contexte de la fonction Netlify. Scripts locaux : siteID + token. */
   constructor(private acces: { siteID: string; token: string } | null = null) {}
 
-  // créé à la première utilisation : le contexte Netlify n'existe qu'au moment de la requête
-  private _store: ReturnType<typeof getStore> | null = null;
+  // Recréé à CHAQUE accès : Netlify donne à chaque requête un jeton d'accès temporaire.
+  // Garder le magasin d'une requête à l'autre réutiliserait un jeton expiré
+  // (« Token expired ») dès que la fonction reste allumée un moment.
   private get store() {
-    return (this._store ??= getStore({ name: "helvetriage", consistency: "strong", ...(this.acces ?? {}) }));
+    return getStore({ name: "helvetriage", consistency: "strong", ...(this.acces ?? {}) });
   }
 
   async lire<T>(cle: string): Promise<T | null> {
