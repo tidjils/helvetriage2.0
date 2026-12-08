@@ -259,7 +259,7 @@ helvetriage2.0/
 
 ## Lancer le projet
 
-**En ligne** : chaque push sur `main` est déployé automatiquement par Netlify (build : `npm run build`, dossier publié : `web/dist`, API : `netlify/functions/`). Variables d'environnement à définir sur Netlify : `ADMIN_MOT_DE_PASSE` (conseillé) et `LLM_API_KEY` (facultatif).
+**En ligne** : chaque fusion sur `main` est déployée automatiquement par Netlify. Marche à suivre, variables d'environnement, retour en arrière et dépannage : voir **[DEPLOIEMENT.md](DEPLOIEMENT.md)**.
 
 **En local (Node.js 22+)** :
 
