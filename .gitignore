@@ -1,8 +1,4 @@
-__pycache__/
-*.pyc
-.venv/
 .env
-.pytest_cache/
 
 # Base de données (données de santé) : ne jamais publier
 data/patients.db
@@ -10,3 +6,7 @@ data/patients.db-*
 *.db
 node_modules/
 web/dist/
+
+# Données compilées (npm run donnees)
+server/generated/
+.netlify/

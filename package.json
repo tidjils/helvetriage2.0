@@ -1,0 +1,33 @@
+{
+  "name": "helvetriage",
+  "private": true,
+  "version": "0.3.0",
+  "type": "module",
+  "description": "Assistant de pré-consultation (chat) : recueil des symptômes, triage par règles, fiche médecin. Tout en TypeScript, déployé sur Netlify.",
+  "scripts": {
+    "donnees": "node scripts/compiler-donnees.mjs",
+    "dev": "netlify dev",
+    "build": "npm run donnees && tsc -p web && tsc -p server && vite build web",
+    "test": "npm run donnees && vitest run",
+    "typecheck": "npm run donnees && tsc -p web && tsc -p server",
+    "demo:generer": "tsx scripts/generer-cas-demo.ts",
+    "demo:remplir": "tsx scripts/remplir-demo.ts"
+  },
+  "dependencies": {
+    "@netlify/blobs": "^11.1.12",
+    "react": "^19.0.0",
+    "react-dom": "^19.0.0",
+    "yaml": "^2.9.1"
+  },
+  "devDependencies": {
+    "@netlify/functions": "^6.2.0",
+    "@types/node": "^22.0.0",
+    "@types/react": "^19.0.0",
+    "@types/react-dom": "^19.0.0",
+    "@vitejs/plugin-react": "^4.3.0",
+    "tsx": "^4.23.15",
+    "typescript": "^5.6.0",
+    "vite": "^6.0.0",
+    "vitest": "^5.1.2"
+  }
+}
