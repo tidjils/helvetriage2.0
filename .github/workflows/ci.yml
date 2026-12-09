@@ -1,0 +1,21 @@
+# Pipeline CI : à chaque push et chaque pull request, GitHub vérifie le projet
+# sur une machine propre, exactement comme on le ferait à la main sur son PC.
+# Une ✗ rouge dans la PR = ne pas fusionner avant d'avoir corrigé.
+name: CI
+
+on:
+  push:            # à chaque push, sur n'importe quelle branche
+  pull_request:    # à chaque pull request
+
+jobs:
+  verifier:
+    runs-on: ubuntu-latest           # GitHub prête une machine Linux propre
+    steps:
+      - uses: actions/checkout@v4    # 1. récupérer le code
+      - uses: actions/setup-node@v4  # 2. installer Node.js (même version que Netlify)
+        with:
+          node-version: "22"
+          cache: npm
+      - run: npm ci                  # 3. installer les dépendances (versions exactes de package-lock.json)
+      - run: npm test                # 4. lancer les tests (Netlify ne les lance pas)
+      - run: npm run build           # 5. compiler les YAML, vérifier les types, construire le site (comme Netlify)
